@@ -1383,6 +1383,18 @@ IList<RemoteClusterInfo> connectedServers = await client.GetSharedChannelRemotes
 
 Import `Mattermost.Models.Federation`. These methods require server federation. Listing depends on the caller's channel access, and inviting or uninviting a remote requires permission to manage shared channels. `UninviteRemoteClusterFromChannelAsync` returns `false` if Mattermost reports that the share did not exist.
 
+## Outgoing OAuth connections
+
+```csharp
+await client.UpdateOutgoingOAuthConnectionAsync(connectionId, new OutgoingOAuthConnectionSettings
+{
+    Name = "Reporting integration"
+}, cancellationToken);
+await client.ValidateOutgoingOAuthConnectionAsync(connectionId: connectionId, cancellationToken: cancellationToken);
+```
+
+Import `Mattermost.Models.OAuth`. These methods require an Enterprise license, enabled outgoing OAuth connections, and permission to manage them. The server does not return secrets or passwords. Leave credential fields unset to keep the stored values on update. Validation by ID uses the stored settings and contacts the OAuth provider.
+
 ## Custom brand image
 
 `GetBrandImageAsync` downloads the server's brand image as PNG bytes without authentication. A missing image returns HTTP 404.
