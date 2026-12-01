@@ -11,6 +11,7 @@
         internal const string HealthFindings = version + "/health/findings";
         internal const string Saml = version + "/saml";
         internal const string ComplianceReports = version + "/compliance/reports";
+        internal const string Ldap = version + "/ldap";
         internal const string DataRetention = version + "/data_retention";
         internal const string CustomProfileAttributes = version + "/custom_profile_attributes";
         internal const string Bots = version + "/bots";

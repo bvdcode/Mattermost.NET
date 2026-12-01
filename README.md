@@ -1405,6 +1405,16 @@ int usersToUpdate = await client.ResetSamlAuthDataToEmailAsync(dryRun: true,
 
 Import `Mattermost.Models.Saml`. `GetSamlMetadataAsync` returns the service provider's XML bytes without signing in. Certificate management and identity provider metadata lookup require the corresponding server permissions. Use `dryRun: true` to preview the number of accounts affected by an authentication data reset. Omitting `userIds` selects all eligible SAML users. An empty list is rejected.
 
+## LDAP administration
+
+```csharp
+LdapGroupPage groups = await client.GetLdapGroupsAsync(query: "Engineering", isLinked: true,
+    cancellationToken: cancellationToken);
+await client.TestLdapConfigurationAsync(cancellationToken);
+```
+
+Import `Mattermost.Models.Ldap` for directory groups and diagnostic results. Group listing and linking require licensed LDAP group support and the corresponding permissions. Link and unlink methods take the group's LDAP primary key (`RemoteId`). To test proposed settings without saving them, pass the contents of the native `LdapSettings` configuration section to `TestLdapConnectionAsync` or `TestLdapDiagnosticsAsync`, without the enclosing section key.
+
 ## Custom brand image
 
 `GetBrandImageAsync` downloads the server's brand image as PNG bytes without authentication. A missing image returns HTTP 404.

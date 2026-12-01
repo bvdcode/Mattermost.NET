@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 433/608 (71.2%)
+- Implemented specification operations: 446/608 (73.4%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -27,11 +27,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Emoji | 9 / 9 |
 | Exports | 3 / 4 |
 | Files | 12 / 12 |
-| Groups | 25 / 26 |
+| Groups | 26 / 26 |
 | Health | 3 / 3 |
 | Imports | 2 / 2 |
 | Integration Actions | 1 / 4 |
 | Jobs | 6 / 7 |
+| LDAP | 12 / 12 |
 | Logs | 1 / 1 |
 | Metrics | 1 / 1 |
 | OAuth | 9 / 10 |
@@ -955,8 +956,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## DELETE /api/v4/ldap/groups/{remote_id}/link - Delete a link for LDAP group
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L215) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L215) | `IMattermostClient.UnlinkLdapGroupAsync`
+✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/groups - Get channel groups
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/groups.yaml#L935) | `IMattermostClient.GetChannelGroupsAsync`
@@ -1131,52 +1132,52 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # LDAP
 
 ## DELETE /api/v4/ldap/certificate/private - Remove private key
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L393) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L393) | `IMattermostClient.DeleteLdapPrivateKeyAsync`
+✅ Implemented
 
 ## DELETE /api/v4/ldap/certificate/public - Remove public certificate
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L329) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L329) | `IMattermostClient.DeleteLdapPublicCertificateAsync`
+✅ Implemented
 
 ## GET /api/v4/ldap/groups - Returns a list of LDAP groups
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L137) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L137) | `IMattermostClient.GetLdapGroupsAsync`
+✅ Implemented
 
 ## POST /api/v4/ldap/certificate/private - Upload private key
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L354) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L354) | `IMattermostClient.SetLdapPrivateKeyAsync`
+✅ Implemented
 
 ## POST /api/v4/ldap/certificate/public - Upload public certificate
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L290) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L290) | `IMattermostClient.SetLdapPublicCertificateAsync`
+✅ Implemented
 
 ## POST /api/v4/ldap/groups/{remote_id}/link - Link a LDAP group
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L184) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L184) | `IMattermostClient.LinkLdapGroupAsync`
+✅ Implemented
 
 ## POST /api/v4/ldap/migrateid - Migrate Id LDAP
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L247) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L247) | `IMattermostClient.MigrateLdapIdAsync`
+✅ Implemented
 
 ## POST /api/v4/ldap/sync - Sync with LDAP
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L2) | `IMattermostClient.SyncLdapAsync`
+✅ Implemented
 
 ## POST /api/v4/ldap/test - Test LDAP configuration
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L24) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L24) | `IMattermostClient.TestLdapConfigurationAsync`
+✅ Implemented
 
 ## POST /api/v4/ldap/test_connection - Test LDAP connection with specific settings
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L48) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L48) | `IMattermostClient.TestLdapConnectionAsync`
+✅ Implemented
 
 ## POST /api/v4/ldap/test_diagnostics - Test LDAP diagnostics with specific settings
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L85) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L85) | `IMattermostClient.TestLdapDiagnosticsAsync`
+✅ Implemented
 
 ## POST /api/v4/ldap/users/{user_id}/group_sync_memberships - Create memberships for LDAP configured channels and teams for this user
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L418) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ldap.yaml#L418) | `IMattermostClient.CreateLdapGroupSyncMembershipsAsync`
+✅ Implemented
 
 # Logs
 

@@ -4,6 +4,7 @@ using Mattermost.Models;
 using Mattermost.Models.Compliance;
 using Mattermost.Models.Health;
 using Mattermost.Models.Jobs;
+using Mattermost.Models.Ldap;
 using Mattermost.Models.Notices;
 using Mattermost.Models.Plugins;
 using Mattermost.Models.Responses;
@@ -60,6 +61,34 @@ namespace Mattermost
         /// <returns>The number of affected users, or the number that would be affected in a dry run.</returns>
         Task<int> ResetSamlAuthDataToEmailAsync(bool dryRun, IReadOnlyCollection<string>? userIds = null, bool includeDeleted = false,
             CancellationToken cancellationToken = default);
+
+        /// <summary>Start synchronization using the server's current LDAP configuration.</summary>
+        Task SyncLdapAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Test the server's saved LDAP configuration.</summary>
+        Task TestLdapConfigurationAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Test an LDAP connection without saving configuration. Supply only the native LdapSettings object.</summary>
+        Task TestLdapConnectionAsync(JsonElement settings, CancellationToken cancellationToken = default);
+
+        /// <summary>Run a diagnostic without saving configuration. Supply only the native LdapSettings object.</summary>
+        Task<IList<LdapDiagnosticResult>> TestLdapDiagnosticsAsync(LdapDiagnosticTest test, JsonElement settings,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Migrate the LDAP user identifier to the specified directory attribute.</summary>
+        Task MigrateLdapIdAsync(string toAttribute, CancellationToken cancellationToken = default);
+
+        /// <summary>Upload the public certificate used by the server's LDAP connection.</summary>
+        Task SetLdapPublicCertificateAsync(byte[] certificate, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Upload the private key used by the server's LDAP connection.</summary>
+        Task SetLdapPrivateKeyAsync(byte[] privateKey, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the public certificate used by the server's LDAP connection.</summary>
+        Task DeleteLdapPublicCertificateAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the private key used by the server's LDAP connection.</summary>
+        Task DeleteLdapPrivateKeyAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Read Health Dashboard findings from the last evaluation. Requires Mattermost 12.1 or later, the feature flag, an Enterprise license and manage_system.</summary>
         Task<HealthFindingList> GetHealthFindingsAsync(HealthFindingMuteFilter muted = HealthFindingMuteFilter.Unmuted,
