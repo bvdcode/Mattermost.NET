@@ -1279,6 +1279,24 @@ Requires authentication. The Mattermost server makes a HEAD request without foll
 
 Live checks on Mattermost 12.0.0 passed two actual first-hop redirects, cached repeats and a non-redirect returning an empty string, with independent native response equality. Server configuration was unchanged.
 
+## Channel bookmarks
+
+```csharp
+ChannelBookmark bookmark = await client.CreateChannelBookmarkAsync(channelId, new ChannelBookmark
+{
+    DisplayName = "Runbook",
+    Type = "link",
+    LinkUrl = "https://example.org/runbook"
+}, cancellationToken);
+
+await client.UpdateChannelBookmarkAsync(channelId, bookmark.Id, new ChannelBookmarkPatch { DisplayName = "On-call runbook" }, cancellationToken);
+await client.ReorderChannelBookmarkAsync(channelId, bookmark.Id, 0, cancellationToken);
+IList<ChannelBookmark> bookmarks = await client.GetChannelBookmarksAsync(channelId, cancellationToken: cancellationToken);
+await client.DeleteChannelBookmarkAsync(channelId, bookmark.Id, cancellationToken);
+```
+
+Import `Mattermost.Models.Channels`. Bookmarks require Mattermost 9.5 or later, a license and channel permissions. Use `Type = "file"` with `FileId` for an attachment. A patch omits null properties. An empty `Emoji` or `ImageUrl` clears it. Check the patch result for the updated record and any deleted record it replaced. Pass `bookmarksSince` in Unix milliseconds to read changes, including deleted bookmarks.
+
 ## Custom brand image
 
 `GetBrandImageAsync` downloads the server's brand image as PNG bytes without authentication. A missing image returns HTTP 404.

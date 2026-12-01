@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 354/608 (58.2%)
+- Implemented specification operations: 359/608 (59.0%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -16,6 +16,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 
 | Category | Implemented / total |
 |---|---|
+| Bookmarks | 5 / 5 |
 | Bots | 9 / 9 |
 | Brand | 3 / 3 |
 | Channels | 55 / 61 |
@@ -165,24 +166,24 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Bookmarks
 
 ## DELETE /api/v4/channels/{channel_id}/bookmarks/{bookmark_id} - Delete channel bookmark
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/bookmarks.yaml#L193) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/bookmarks.yaml#L193) | `IMattermostClient.DeleteChannelBookmarkAsync`
+✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/bookmarks - Get channel bookmarks for Channel
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/bookmarks.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/bookmarks.yaml#L2) | `IMattermostClient.GetChannelBookmarksAsync`
+✅ Implemented
 
 ## PATCH /api/v4/channels/{channel_id}/bookmarks/{bookmark_id} - Update channel bookmark
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/bookmarks.yaml#L112) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/bookmarks.yaml#L112) | `IMattermostClient.UpdateChannelBookmarkAsync`
+✅ Implemented
 
 ## POST /api/v4/channels/{channel_id}/bookmarks - Create channel bookmark
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/bookmarks.yaml#L42) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/bookmarks.yaml#L42) | `IMattermostClient.CreateChannelBookmarkAsync`
+✅ Implemented
 
 ## POST /api/v4/channels/{channel_id}/bookmarks/{bookmark_id}/sort_order - Update channel bookmark's order
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/bookmarks.yaml#L239) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/bookmarks.yaml#L239) | `IMattermostClient.ReorderChannelBookmarkAsync`
+✅ Implemented
 
 # Bots
 

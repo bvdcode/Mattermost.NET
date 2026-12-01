@@ -15,6 +15,44 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostChannelsClient
     {
+        /// <summary>List a channel's bookmarks. Requires Mattermost 9.5 or later, a license, and permission to read the channel.</summary>
+        /// <param name="channelId">Channel identifier.</param>
+        /// <param name="bookmarksSince">Optional Unix millisecond timestamp for bookmarks added, changed or deleted since that time.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        Task<IList<ChannelBookmark>> GetChannelBookmarksAsync(string channelId, long? bookmarksSince = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Create a link or file bookmark. Requires permission to add bookmarks in the channel.</summary>
+        /// <param name="channelId">Channel identifier.</param>
+        /// <param name="bookmark">DisplayName and Type, plus LinkUrl for link or FileId for file. The server assigns identifiers and order.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        Task<ChannelBookmark> CreateChannelBookmarkAsync(string channelId, ChannelBookmark bookmark, CancellationToken cancellationToken = default);
+
+        /// <summary>Update selected bookmark fields. Requires permission to edit bookmarks in the channel.</summary>
+        /// <param name="channelId">Channel identifier.</param>
+        /// <param name="bookmarkId">Bookmark identifier.</param>
+        /// <param name="patch">Fields to update. Null properties are omitted. The bookmark type is immutable.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <returns>The updated bookmark and any deleted record it replaced.</returns>
+        Task<UpdateChannelBookmarkResponse> UpdateChannelBookmarkAsync(string channelId, string bookmarkId,
+            ChannelBookmarkPatch patch, CancellationToken cancellationToken = default);
+
+        /// <summary>Reorder a channel bookmark and shift other bookmarks. Requires permission to order bookmarks in the channel.</summary>
+        /// <param name="channelId">Channel identifier.</param>
+        /// <param name="bookmarkId">Bookmark identifier.</param>
+        /// <param name="sortOrder">New sort position, starting at zero.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <returns>Bookmarks returned by the server after reordering.</returns>
+        Task<IList<ChannelBookmark>> ReorderChannelBookmarkAsync(string channelId, string bookmarkId, long sortOrder,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Archive a channel bookmark. Requires permission to delete bookmarks in the channel.</summary>
+        /// <param name="channelId">Channel identifier.</param>
+        /// <param name="bookmarkId">Bookmark identifier.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <returns>The archived bookmark.</returns>
+        Task<ChannelBookmark> DeleteChannelBookmarkAsync(string channelId, string bookmarkId, CancellationToken cancellationToken = default);
+
         /// <summary>Assign a nonempty channel permission scheme to a channel.</summary>
         /// <remarks>Requires manage_system and a license. The scheme must have channel scope; the native endpoint rejects an empty scheme identifier.</remarks>
         Task SetChannelSchemeAsync(string channelId, string schemeId, CancellationToken cancellationToken = default);
