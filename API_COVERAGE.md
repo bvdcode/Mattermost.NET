@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 401/608 (66.0%)
+- Implemented specification operations: 404/608 (66.4%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -28,6 +28,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Exports | 3 / 4 |
 | Files | 12 / 12 |
 | Groups | 25 / 26 |
+| Health | 3 / 3 |
 | Imports | 2 / 2 |
 | Integration Actions | 1 / 4 |
 | Jobs | 6 / 7 |
@@ -1041,16 +1042,16 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Health
 
 ## DELETE /api/v4/health/findings/{fingerprint}/mute - Unmute a health finding
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/health.yaml#L101) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/health.yaml#L101) | `IMattermostClient.UnmuteHealthFindingAsync`
+✅ Implemented
 
 ## GET /api/v4/health/findings - Get health findings
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/health.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/health.yaml#L2) | `IMattermostClient.GetHealthFindingsAsync`
+✅ Implemented
 
 ## POST /api/v4/health/findings/{fingerprint}/mute - Mute a health finding
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/health.yaml#L57) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/health.yaml#L57) | `IMattermostClient.MuteHealthFindingAsync`
+✅ Implemented
 
 # Imports
 

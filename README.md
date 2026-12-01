@@ -1357,6 +1357,14 @@ if (report.Status == "finished")
 
 Import `Mattermost.Models.Compliance`. The interval uses Unix milliseconds. Report generation is asynchronous. The feature must be enabled and licensed. Creating, viewing and downloading reports each require the corresponding permission.
 
+## Health Dashboard
+
+```csharp
+HealthFindingList findings = await client.GetHealthFindingsAsync(HealthFindingMuteFilter.All, cancellationToken);
+```
+
+Import `Mattermost.Models.Health` and `Mattermost.Enums`. Requires Mattermost 12.1 or later, the `HealthDashboard` flag, an Enterprise license, and `manage_system`. `MuteHealthFindingAsync` and `UnmuteHealthFindingAsync` take the finding's fingerprint. By default, the list excludes muted findings.
+
 ## Custom brand image
 
 `GetBrandImageAsync` downloads the server's brand image as PNG bytes without authentication. A missing image returns HTTP 404.

@@ -2,6 +2,7 @@ using Mattermost.Constants;
 using Mattermost.Enums;
 using Mattermost.Models;
 using Mattermost.Models.Compliance;
+using Mattermost.Models.Health;
 using Mattermost.Models.Jobs;
 using Mattermost.Models.Notices;
 using Mattermost.Models.Plugins;
@@ -22,6 +23,16 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostSystemClient
     {
+        /// <summary>Read Health Dashboard findings from the last evaluation. Requires Mattermost 12.1 or later, the feature flag, an Enterprise license and manage_system.</summary>
+        Task<HealthFindingList> GetHealthFindingsAsync(HealthFindingMuteFilter muted = HealthFindingMuteFilter.Unmuted,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Mute the health finding identified by its 32-character fingerprint.</summary>
+        Task MuteHealthFindingAsync(string fingerprint, CancellationToken cancellationToken = default);
+
+        /// <summary>Unmute the health finding identified by its 32-character fingerprint.</summary>
+        Task UnmuteHealthFindingAsync(string fingerprint, CancellationToken cancellationToken = default);
+
         /// <summary>Create an ad hoc compliance report. Timestamps are Unix milliseconds. Requires the corresponding permission and server license.</summary>
         Task<ComplianceReport> CreateComplianceReportAsync(string description, long startAt, long endAt,
             string? keywords = null, string? emails = null, CancellationToken cancellationToken = default);
