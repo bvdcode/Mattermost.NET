@@ -1395,6 +1395,16 @@ await client.ValidateOutgoingOAuthConnectionAsync(connectionId: connectionId, ca
 
 Import `Mattermost.Models.OAuth`. These methods require an Enterprise license, enabled outgoing OAuth connections, and permission to manage them. The server does not return secrets or passwords. Leave credential fields unset to keep the stored values on update. Validation by ID uses the stored settings and contacts the OAuth provider.
 
+## SAML administration
+
+```csharp
+SamlCertificateStatus certificates = await client.GetSamlCertificateStatusAsync(cancellationToken);
+int usersToUpdate = await client.ResetSamlAuthDataToEmailAsync(dryRun: true,
+    userIds: new[] { userId }, cancellationToken: cancellationToken);
+```
+
+Import `Mattermost.Models.Saml`. `GetSamlMetadataAsync` returns the service provider's XML bytes without signing in. Certificate management and identity provider metadata lookup require the corresponding server permissions. Use `dryRun: true` to preview the number of accounts affected by an authentication data reset. Omitting `userIds` selects all eligible SAML users. An empty list is rejected.
+
 ## Custom brand image
 
 `GetBrandImageAsync` downloads the server's brand image as PNG bytes without authentication. A missing image returns HTTP 404.

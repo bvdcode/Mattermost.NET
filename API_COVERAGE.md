@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 423/608 (69.6%)
+- Implemented specification operations: 433/608 (71.2%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -44,6 +44,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Reactions | 3 / 3 |
 | Reports | 2 / 4 |
 | Roles | 5 / 5 |
+| SAML | 10 / 10 |
 | Scheduled Post | 4 / 4 |
 | Schemes | 7 / 7 |
 | Shared Channels | 7 / 7 |
@@ -1638,44 +1639,44 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # SAML
 
 ## DELETE /api/v4/saml/certificate/idp - Remove IDP certificate
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L89) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L89) | `IMattermostClient.DeleteSamlIdentityProviderCertificateAsync`
+✅ Implemented
 
 ## DELETE /api/v4/saml/certificate/private - Remove private key
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L223) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L223) | `IMattermostClient.DeleteSamlPrivateKeyAsync`
+✅ Implemented
 
 ## DELETE /api/v4/saml/certificate/public - Remove public certificate
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L156) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L156) | `IMattermostClient.DeleteSamlPublicCertificateAsync`
+✅ Implemented
 
 ## GET /api/v4/saml/certificate/status - Get certificate status
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L250) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L250) | `IMattermostClient.GetSamlCertificateStatusAsync`
+✅ Implemented
 
 ## GET /api/v4/saml/metadata - Get metadata
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L2) | `IMattermostClient.GetSamlMetadataAsync`
+✅ Implemented
 
 ## POST /api/v4/saml/certificate/idp - Upload IDP certificate
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L49) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L49) | `IMattermostClient.SetSamlIdentityProviderCertificateAsync`
+✅ Implemented
 
 ## POST /api/v4/saml/certificate/private - Upload private key
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L183) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L183) | `IMattermostClient.SetSamlPrivateKeyAsync`
+✅ Implemented
 
 ## POST /api/v4/saml/certificate/public - Upload public certificate
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L116) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L116) | `IMattermostClient.SetSamlPublicCertificateAsync`
+✅ Implemented
 
 ## POST /api/v4/saml/metadatafromidp - Get metadata from Identity Provider
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L21) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L21) | `IMattermostClient.GetSamlIdentityProviderMetadataAsync`
+✅ Implemented
 
 ## POST /api/v4/saml/reset_auth_data - Reset AuthData to Email
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L274) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/saml.yaml#L274) | `IMattermostClient.ResetSamlAuthDataToEmailAsync`
+✅ Implemented
 
 # Scheduled Post
 

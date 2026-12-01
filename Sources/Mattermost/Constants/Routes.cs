@@ -9,6 +9,7 @@
         internal const string Users = version + "/users";
         internal const string PropertyGroups = version + "/properties/groups";
         internal const string HealthFindings = version + "/health/findings";
+        internal const string Saml = version + "/saml";
         internal const string ComplianceReports = version + "/compliance/reports";
         internal const string DataRetention = version + "/data_retention";
         internal const string CustomProfileAttributes = version + "/custom_profile_attributes";

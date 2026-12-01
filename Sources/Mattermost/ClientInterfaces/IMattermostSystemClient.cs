@@ -8,6 +8,7 @@ using Mattermost.Models.Notices;
 using Mattermost.Models.Plugins;
 using Mattermost.Models.Responses;
 using Mattermost.Models.Roles;
+using Mattermost.Models.Saml;
 using Mattermost.Models.Schemes;
 using Mattermost.Models.Users;
 using System;
@@ -23,6 +24,43 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostSystemClient
     {
+        /// <summary>Download the server's SAML service provider metadata as XML bytes, without authentication.</summary>
+        Task<byte[]> GetSamlMetadataAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Ask Mattermost to read an identity provider's metadata from the given HTTP or HTTPS URL.</summary>
+        Task<SamlIdentityProviderMetadata> GetSamlIdentityProviderMetadataAsync(string metadataUrl,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Read which SAML certificates and keys are configured on the server.</summary>
+        Task<SamlCertificateStatus> GetSamlCertificateStatusAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Upload the service provider's public certificate.</summary>
+        Task SetSamlPublicCertificateAsync(byte[] certificate, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Upload the service provider's private key.</summary>
+        Task SetSamlPrivateKeyAsync(byte[] privateKey, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Upload the identity provider's public certificate.</summary>
+        Task SetSamlIdentityProviderCertificateAsync(byte[] certificate, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the service provider's public certificate.</summary>
+        Task DeleteSamlPublicCertificateAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the service provider's private key.</summary>
+        Task DeleteSamlPrivateKeyAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the identity provider's public certificate.</summary>
+        Task DeleteSamlIdentityProviderCertificateAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Reset the selected SAML users' authentication data to their email addresses, or count them in a dry run.</summary>
+        /// <param name="dryRun">If true, count users without changing their authentication data.</param>
+        /// <param name="userIds">User IDs to restrict the operation to. Null selects all eligible SAML users; an empty list is invalid.</param>
+        /// <param name="includeDeleted">Whether to include deleted users.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <returns>The number of affected users, or the number that would be affected in a dry run.</returns>
+        Task<int> ResetSamlAuthDataToEmailAsync(bool dryRun, IReadOnlyCollection<string>? userIds = null, bool includeDeleted = false,
+            CancellationToken cancellationToken = default);
+
         /// <summary>Read Health Dashboard findings from the last evaluation. Requires Mattermost 12.1 or later, the feature flag, an Enterprise license and manage_system.</summary>
         Task<HealthFindingList> GetHealthFindingsAsync(HealthFindingMuteFilter muted = HealthFindingMuteFilter.Unmuted,
             CancellationToken cancellationToken = default);
