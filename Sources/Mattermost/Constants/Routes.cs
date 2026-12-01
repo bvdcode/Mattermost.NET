@@ -26,7 +26,8 @@
         internal const string Roles = version + "/roles";
         internal const string Permissions = version + "/permissions";
         internal const string Teams = version + "/teams";
-        internal const string Files = version + "/files";
+        internal const string PublicFiles = "/files";
+        internal const string Files = version + PublicFiles;
         internal const string Uploads = version + "/uploads";
         internal const string System = version + "/system";
         internal const string ServerLogs = version + "/logs";

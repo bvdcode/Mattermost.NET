@@ -346,6 +346,12 @@ namespace Mattermost
         Task<IList<Job>> GetJobsByTypeAsync(string jobType, int page = 0, int perPage = 60, string? teamId = null,
             CancellationToken cancellationToken = default);
 
+        /// <summary>Download the server's custom brand image as PNG. Does not require authentication.</summary>
+        /// <param name="cancellationToken">Cancels the download.</param>
+        /// <returns>The complete PNG image as bytes.</returns>
+        /// <remarks>The server returns HTTP 404 if no brand image has been uploaded.</remarks>
+        Task<byte[]> GetBrandImageAsync(CancellationToken cancellationToken = default);
+
         /// <summary>Replace the server's custom brand image. Requires edit_brand permission.</summary>
         /// <param name="image">Nonempty image bytes, copied before authentication and buffered in memory. Native file-size, format and resolution limits apply.</param>
         /// <param name="fileName">Multipart filename; surrounding whitespace is removed.</param>

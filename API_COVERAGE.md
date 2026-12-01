@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 351/608 (57.7%)
+- Implemented specification operations: 354/608 (58.2%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -17,12 +17,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Category | Implemented / total |
 |---|---|
 | Bots | 9 / 9 |
-| Brand | 2 / 3 |
+| Brand | 3 / 3 |
 | Channels | 55 / 61 |
 | Commands | 10 / 10 |
 | Emoji | 9 / 9 |
 | Exports | 3 / 4 |
-| Files | 10 / 12 |
+| Files | 12 / 12 |
 | Groups | 25 / 26 |
 | Imports | 2 / 2 |
 | Integration Actions | 1 / 4 |
@@ -229,8 +229,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/brand/image - Get brand image
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/brand.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/brand.yaml#L2) | `IMattermostClient.GetBrandImageAsync`
+✅ Implemented
 
 ## POST /api/v4/brand/image - Upload brand image
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/brand.yaml#L25) | `IMattermostClient.SetBrandImageAsync`
@@ -899,8 +899,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /files/{file_id}/public - Get a public file
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/files.yaml#L371) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/files.yaml#L371) | `IMattermostClient.GetPublicFileAsync`
+✅ Implemented
 
 ## HEAD /api/v4/files/{file_id} - Get file metadata headers
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/files.yaml#L129) | `IMattermostClient.GetFileHeadersAsync`
@@ -915,8 +915,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## HEAD /files/{file_id}/public - Get public file metadata headers
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/files.yaml#L412) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/files.yaml#L412) | `IMattermostClient.GetPublicFileHeadersAsync`
+✅ Implemented
 
 ## POST /api/v4/files - Upload a file
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/files.yaml#L2) | `IMattermostClient.UploadFileAsync`

@@ -1281,13 +1281,16 @@ Live checks on Mattermost 12.0.0 passed two actual first-hop redirects, cached r
 
 ## Custom brand image
 
+`GetBrandImageAsync` downloads the server's brand image as PNG bytes without authentication. A missing image returns HTTP 404.
+
 ```csharp
 byte[] image = await File.ReadAllBytesAsync("brand.png", cancellationToken);
 await client.SetBrandImageAsync(image, "brand.png", cancellationToken);
+byte[] storedImage = await client.GetBrandImageAsync(cancellationToken);
 await client.DeleteBrandImageAsync(cancellationToken);
 ```
 
-These methods manage the server-wide brand image and require `edit_brand`; they do not change a user or team avatar. Upload copies the bytes before authentication, uses the native multipart `image` field, and lets the server validate size, resolution and format. The server stores PNG and may back up a previous image. Neither method enables custom branding or changes server configuration.
+Uploading and deleting the server-wide brand image require `edit_brand`. Upload copies the bytes before authentication, uses the native multipart `image` field, and lets the server validate size, resolution and format. The server stores PNG and may back up a previous image. Neither operation enables custom branding or changes server configuration.
 
 Deletion requires Mattermost 5.6 or later. A missing image returns HTTP 404; deletion does not restore a backup, remove backup files or disable custom branding. Canceling a request does not undo an upload or deletion already accepted by the server.
 
@@ -1590,6 +1593,13 @@ await client.DeleteTeamImageAsync(teamId, cancellationToken);
 Image writes use multipart uploads and require configured file storage. The server validates image format, dimensions and size. Profile-image changes require permission to edit the user; changing a bot image requires its owner's or an administrator's access, not just the bot's own token. Locked or externally synchronized images may be rejected. Removing a profile image restores the generated default. Team-icon management requires `manage_team`; upload/download require Mattermost 4.9+, removal 4.10+. Removing a team icon resets its metadata, but the stored image may remain downloadable; a team without a stored image returns HTTP 404.
 
 Public file links must be enabled on the server. Anyone who has the returned URL can download the file without authentication; share it only when public access is intended. HTTP errors from these methods use `MattermostClientException`, including the status, response body, URL, and method.
+
+Use the file ID and the URL-decoded `h` query parameter from a public link on the client's configured server. Both requests work without authentication.
+
+```csharp
+FileHeaders publicHeaders = await client.GetPublicFileHeadersAsync(fileId, publicLinkHash, cancellationToken);
+byte[] publicFile = await client.GetPublicFileAsync(fileId, publicLinkHash, cancellationToken);
+```
 
 To inspect a file without downloading its content:
 

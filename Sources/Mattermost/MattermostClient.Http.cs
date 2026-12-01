@@ -78,14 +78,15 @@ namespace Mattermost
             return exception;
         }
 
-        private async Task<byte[]> GetBinaryContentAsync(string route, CancellationToken cancellationToken)
+        private async Task<byte[]> GetBinaryContentAsync(string route, CancellationToken cancellationToken,
+            bool requiresAuthorization = true, string? diagnosticRoute = null)
         {
             using HttpResponseMessage response = await SendHttpRequestAsync(HttpMethod.Get, route,
-                cancellationToken: cancellationToken).ConfigureAwait(false);
+                requiresAuthorization: requiresAuthorization, cancellationToken: cancellationToken).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
                 string json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-                throw CreateRequestException(response, json, HttpMethod.Get, route);
+                throw CreateRequestException(response, json, HttpMethod.Get, diagnosticRoute ?? route);
             }
             return await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
         }

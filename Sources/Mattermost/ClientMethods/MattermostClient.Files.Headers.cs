@@ -35,14 +35,15 @@ namespace Mattermost
             return GetFileHeadersCoreAsync(Routes.Files + "/" + id + "/thumbnail", cancellationToken);
         }
 
-        private async Task<FileHeaders> GetFileHeadersCoreAsync(string route, CancellationToken cancellationToken)
+        private async Task<FileHeaders> GetFileHeadersCoreAsync(string route, CancellationToken cancellationToken,
+            bool requiresAuthorization = true, string? diagnosticRoute = null)
         {
             using HttpResponseMessage response = await SendHttpRequestAsync(HttpMethod.Head, route,
-                cancellationToken: cancellationToken).ConfigureAwait(false);
+                requiresAuthorization: requiresAuthorization, cancellationToken: cancellationToken).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
                 string json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
-                throw CreateRequestException(response, json, HttpMethod.Head, route);
+                throw CreateRequestException(response, json, HttpMethod.Head, diagnosticRoute ?? route);
             }
             return new FileHeaders
             {
