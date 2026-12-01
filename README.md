@@ -1297,6 +1297,25 @@ await client.DeleteChannelBookmarkAsync(channelId, bookmark.Id, cancellationToke
 
 Import `Mattermost.Models.Channels`. Bookmarks require Mattermost 9.5 or later, a license and channel permissions. Use `Type = "file"` with `FileId` for an attachment. A patch omits null properties. An empty `Emoji` or `ImageUrl` clears it. Check the patch result for the updated record and any deleted record it replaced. Pass `bookmarksSince` in Unix milliseconds to read changes, including deleted bookmarks.
 
+## Scheduled posts
+
+```csharp
+ScheduledPost scheduled = await client.CreateScheduledPostAsync(new ScheduledPost
+{
+    ChannelId = channelId,
+    Text = "The maintenance window opens in 15 minutes.",
+    ScheduledAt = DateTimeOffset.UtcNow.AddHours(1).ToUnixTimeMilliseconds()
+}, cancellationToken);
+
+IDictionary<string, IList<ScheduledPost>> queue = await client.GetTeamScheduledPostsAsync(teamId,
+    includeDirectChannels: true, cancellationToken: cancellationToken);
+scheduled.Text = "The maintenance window opens in 30 minutes.";
+scheduled = await client.UpdateScheduledPostAsync(scheduled, cancellationToken);
+await client.DeleteScheduledPostAsync(scheduled.Id, cancellationToken);
+```
+
+Import `Mattermost.Models.Posts`. Scheduled posts require Mattermost 10.3 or later, a license and an enabled scheduled-post feature. The list is keyed by team ID, with `directChannels` when requested. For full updates, start with a post returned by the server so its owner and creation time are preserved. Servers with weekly recurrence accept `RepeatType = "weekly"` and an IANA `RepeatTimezone`. On updates use `null` to leave recurrence unchanged or an empty `RepeatType` to stop it.
+
 ## Custom brand image
 
 `GetBrandImageAsync` downloads the server's brand image as PNG bytes without authentication. A missing image returns HTTP 404.

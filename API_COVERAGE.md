@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 359/608 (59.0%)
+- Implemented specification operations: 363/608 (59.7%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -38,6 +38,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Reactions | 3 / 3 |
 | Reports | 2 / 4 |
 | Roles | 5 / 5 |
+| Scheduled Post | 4 / 4 |
 | Schemes | 7 / 7 |
 | Shared Channels | 1 / 7 |
 | Status | 6 / 7 |
@@ -1672,20 +1673,20 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Scheduled Post
 
 ## DELETE /api/v4/posts/schedule/{scheduled_post_id} - Delete a scheduled post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_post.yaml#L183) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_post.yaml#L183) | `IMattermostClient.DeleteScheduledPostAsync`
+✅ Implemented
 
 ## GET /api/v4/posts/scheduled/team/{team_id} - Gets all scheduled posts for a user for the specified team..
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_post.yaml#L70) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_post.yaml#L70) | `IMattermostClient.GetTeamScheduledPostsAsync`
+✅ Implemented
 
 ## POST /api/v4/posts/schedule - Creates a scheduled post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_post.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_post.yaml#L2) | `IMattermostClient.CreateScheduledPostAsync`
+✅ Implemented
 
 ## PUT /api/v4/posts/schedule/{scheduled_post_id} - Update a scheduled post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_post.yaml#L112) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_post.yaml#L112) | `IMattermostClient.UpdateScheduledPostAsync`
+✅ Implemented
 
 # Scheduled recaps
 

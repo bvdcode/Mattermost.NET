@@ -321,6 +321,33 @@ namespace Mattermost
         /// <remarks>Requires AllowSyncedDrafts. Does not delete posted messages.</remarks>
         Task DeleteDraftAsync(string channelId, string? threadId = null, CancellationToken cancellationToken = default);
 
+        /// <summary>Queue a message for delivery. Requires Mattermost 10.3 or later, a license, and enabled scheduled posts.</summary>
+        /// <param name="post">Destination, delivery timestamp and message or attachments. Weekly recurrence also requires server support and a time zone.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <returns>The scheduled post with its server-assigned identifier and owner.</returns>
+        Task<ScheduledPost> CreateScheduledPostAsync(ScheduledPost post, CancellationToken cancellationToken = default);
+
+        /// <summary>List the authenticated user's scheduled posts for a team. Requires enabled scheduled posts and team access.</summary>
+        /// <param name="teamId">Team identifier.</param>
+        /// <param name="includeDirectChannels">Include scheduled posts in direct and group message channels.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <returns>Lists keyed by team identifier and, when requested, directChannels.</returns>
+        Task<IDictionary<string, IList<ScheduledPost>>> GetTeamScheduledPostsAsync(string teamId,
+            bool includeDirectChannels = false, CancellationToken cancellationToken = default);
+
+        /// <summary>Update the authenticated user's scheduled post before delivery.</summary>
+        /// <param name="post">A previously read scheduled post with its edited fields. Preserve its identifier, channel, owner and creation time.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <remarks>Replaces editable message fields. Set RepeatType to null to omit recurrence changes, or to an empty string to stop recurrence.</remarks>
+        /// <returns>The updated scheduled post.</returns>
+        Task<ScheduledPost> UpdateScheduledPostAsync(ScheduledPost post, CancellationToken cancellationToken = default);
+
+        /// <summary>Cancel and delete one of the authenticated user's scheduled posts.</summary>
+        /// <param name="scheduledPostId">Scheduled post identifier.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <returns>The deleted scheduled post.</returns>
+        Task<ScheduledPost> DeleteScheduledPostAsync(string scheduledPostId, CancellationToken cancellationToken = default);
+
         /// <summary>Get followed threads and aggregate unread counts. Requires Mattermost 5.29 or later and access to the team.</summary>
         /// <param name="userId">User identifier or me. Access to another user requires edit_other_users.</param>
         /// <param name="teamId">Team identifier. Direct and group messages are included unless excludeDirect is true.</param>
