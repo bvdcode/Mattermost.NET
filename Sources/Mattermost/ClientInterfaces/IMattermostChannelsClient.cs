@@ -4,6 +4,7 @@ using Mattermost.Models.Channels;
 using Mattermost.Models.Federation;
 using Mattermost.Models.Responses;
 using Mattermost.Models.Teams;
+using Mattermost.Models.Users;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -16,6 +17,28 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostChannelsClient
     {
+        /// <summary>List member counts for groups represented in a channel. Requires a server license.</summary>
+        Task<IList<ChannelMemberCountByGroup>> GetChannelMemberCountsByGroupAsync(string channelId, bool includeTimezones = false,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>List channel members who are not in any of the specified Mattermost groups.</summary>
+        Task<UsersWithGroupsPage> GetChannelMembersOutsideGroupsAsync(string channelId, IReadOnlyCollection<string> groupIds,
+            int page = 0, int perPage = 60, CancellationToken cancellationToken = default);
+
+        /// <summary>Get a channel's moderation settings and role availability. Requires a server license.</summary>
+        Task<IList<ChannelModeration>> GetChannelModerationsAsync(string channelId, CancellationToken cancellationToken = default);
+
+        /// <summary>Update selected channel moderation roles. Null role values leave their permissions unchanged.</summary>
+        Task<IList<ChannelModeration>> PatchChannelModerationsAsync(string channelId, IReadOnlyCollection<ChannelModerationPatch> patches,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Read the channel ID to managed category name map for a team. Requires the feature and an Enterprise license.</summary>
+        Task<IDictionary<string, string>> GetTeamManagedChannelCategoriesAsync(string teamId, CancellationToken cancellationToken = default);
+
+        /// <summary>Set whether automatic translation is disabled for this user in the channel.</summary>
+        Task SetChannelMemberAutoTranslationDisabledAsync(string channelId, string userId, bool disabled,
+            CancellationToken cancellationToken = default);
+
         /// <summary>List a channel's views. The server supplies the total only when requested.</summary>
         Task<ChannelViewPage> GetChannelViewsAsync(string channelId, int page = 0, int perPage = 60, bool includeTotalCount = false,
             CancellationToken cancellationToken = default);

@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 446/608 (73.4%)
+- Implemented specification operations: 453/608 (74.5%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -19,7 +19,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Bookmarks | 5 / 5 |
 | Bots | 9 / 9 |
 | Brand | 3 / 3 |
-| Channels | 55 / 61 |
+| Channels | 61 / 61 |
 | Commands | 10 / 10 |
 | Compliance | 4 / 4 |
 | Custom Profile Attributes | 8 / 8 |
@@ -51,7 +51,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Shared Channels | 7 / 7 |
 | Status | 6 / 7 |
 | System | 33 / 51 |
-| Teams | 33 / 38 |
+| Teams | 34 / 38 |
 | Terms Of Service | 2 / 2 |
 | Threads | 7 / 7 |
 | Uploads | 3 / 3 |
@@ -288,24 +288,24 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/member_counts_by_group - Channel members counts for each group that has atleast one member in the channel
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L2464) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L2464) | `IMattermostClient.GetChannelMemberCountsByGroupAsync`
+✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/members - Get channel members
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L1377) | `IMattermostClient.GetChannelMembersAsync`
 ✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/members_minus_group_members - Channel members minus group members.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L2407) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L2407) | `IMattermostClient.GetChannelMembersOutsideGroupsAsync`
+✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/members/{user_id} - Get channel member
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L1696) | `IMattermostClient.GetChannelMemberAsync`
 ✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/moderations - Get information about channel's moderation.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L2500) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L2500) | `IMattermostClient.GetChannelModerationsAsync`
+✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/pinned - Get a channel's pinned posts
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L882) | `IMattermostClient.GetPinnedPostsAsync`
@@ -332,8 +332,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/teams/{team_id}/channels/managed_categories - Get managed category mappings
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L1197) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L1197) | `IMattermostClient.GetTeamManagedChannelCategoriesAsync`
+✅ Implemented
 
 ## GET /api/v4/teams/{team_id}/channels/name/{channel_name} - Get a channel by name
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L1293) | `IMattermostClient.FindChannelByNameAsync`
@@ -456,8 +456,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## PUT /api/v4/channels/{channel_id}/members/{user_id}/autotranslation - Update channel member autotranslation setting
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L1929) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L1929) | `IMattermostClient.SetChannelMemberAutoTranslationDisabledAsync`
+✅ Implemented
 
 ## PUT /api/v4/channels/{channel_id}/members/{user_id}/notify_props - Update channel notifications
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L1882) | `IMattermostClient.UpdateChannelMemberNotifyPropsAsync`
@@ -472,8 +472,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## PUT /api/v4/channels/{channel_id}/moderations/patch - Update a channel's moderation settings.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L2535) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L2535) | `IMattermostClient.PatchChannelModerationsAsync`
+✅ Implemented
 
 ## PUT /api/v4/channels/{channel_id}/patch - Patch a channel
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/channels.yaml#L612) | `IMattermostClient.PatchChannelAsync`
@@ -2066,8 +2066,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/teams/{team_id}/members_minus_group_members - Team members minus group members.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L1670) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L1670) | `IMattermostClient.GetTeamMembersOutsideGroupsAsync`
+✅ Implemented
 
 ## GET /api/v4/teams/{team_id}/members/{user_id} - Get a team member
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L797) | `IMattermostClient.GetTeamMemberAsync`

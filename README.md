@@ -1415,6 +1415,16 @@ await client.TestLdapConfigurationAsync(cancellationToken);
 
 Import `Mattermost.Models.Ldap` for directory groups and diagnostic results. Group listing and linking require licensed LDAP group support and the corresponding permissions. Link and unlink methods take the group's LDAP primary key (`RemoteId`). To test proposed settings without saving them, pass the contents of the native `LdapSettings` configuration section to `TestLdapConnectionAsync` or `TestLdapDiagnosticsAsync`, without the enclosing section key.
 
+## Channel administration
+
+```csharp
+UsersWithGroupsPage members = await client.GetChannelMembersOutsideGroupsAsync(channelId, new[] { groupId },
+    cancellationToken: cancellationToken);
+IList<ChannelModeration> roles = await client.GetChannelModerationsAsync(channelId, cancellationToken);
+```
+
+Import `Mattermost.Models.Channels` and `Mattermost.Models.Users`. The channel and team membership queries return members outside the specified groups and a total count. When patching moderation, supply a permission name and only the guest or member values to change. A null role value leaves it unchanged. Moderation and group counts require a license. Managed categories and per-member autotranslation also require their respective server features.
+
 ## Custom brand image
 
 `GetBrandImageAsync` downloads the server's brand image as PNG bytes without authentication. A missing image returns HTTP 404.
