@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 404/608 (66.4%)
+- Implemented specification operations: 411/608 (67.6%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -54,6 +54,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Uploads | 3 / 3 |
 | Usage | 3 / 3 |
 | Users | 60 / 77 |
+| Views | 7 / 7 |
 | Webhooks | 11 / 11 |
 
 ## Legend
@@ -2554,32 +2555,32 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Views
 
 ## DELETE /api/v4/channels/{channel_id}/views/{view_id} - Delete a channel view
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/views.yaml#L243) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/views.yaml#L243) | `IMattermostClient.DeleteChannelViewAsync`
+✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/views - List channel views
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/views.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/views.yaml#L2) | `IMattermostClient.GetChannelViewsAsync`
+✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/views/{view_id} - Get a channel view
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/views.yaml#L145) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/views.yaml#L145) | `IMattermostClient.GetChannelViewAsync`
+✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/views/{view_id}/posts - Get posts for a view
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/views.yaml#L289) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/views.yaml#L289) | `IMattermostClient.GetPostsForChannelViewAsync`
+✅ Implemented
 
 ## PATCH /api/v4/channels/{channel_id}/views/{view_id} - Update a channel view
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/views.yaml#L190) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/views.yaml#L190) | `IMattermostClient.PatchChannelViewAsync`
+✅ Implemented
 
 ## POST /api/v4/channels/{channel_id}/views - Create channel view
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/views.yaml#L73) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/views.yaml#L73) | `IMattermostClient.CreateChannelViewAsync`
+✅ Implemented
 
 ## POST /api/v4/channels/{channel_id}/views/{view_id}/sort_order - Update a channel view's sort order
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/views.yaml#L361) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/views.yaml#L361) | `IMattermostClient.ReorderChannelViewAsync`
+✅ Implemented
 
 # Webhooks
 

@@ -1365,6 +1365,15 @@ HealthFindingList findings = await client.GetHealthFindingsAsync(HealthFindingMu
 
 Import `Mattermost.Models.Health` and `Mattermost.Enums`. Requires Mattermost 12.1 or later, the `HealthDashboard` flag, an Enterprise license, and `manage_system`. `MuteHealthFindingAsync` and `UnmuteHealthFindingAsync` take the finding's fingerprint. By default, the list excludes muted findings.
 
+## Channel views
+
+```csharp
+ChannelViewPage views = await client.GetChannelViewsAsync(channelId, includeTotalCount: true,
+    cancellationToken: cancellationToken);
+```
+
+Import `Mattermost.Models.Channels`. Channel views require the `IntegratedBoards` feature flag. `TotalCount` is null unless requested. `GetPostsForChannelViewAsync` can include property values from a specific property group. In Mattermost's current view API, this route pages through the channel's posts without applying the view's filters.
+
 ## Custom brand image
 
 `GetBrandImageAsync` downloads the server's brand image as PNG bytes without authentication. A missing image returns HTTP 404.

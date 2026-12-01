@@ -15,6 +15,31 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostChannelsClient
     {
+        /// <summary>List a channel's views. The server supplies the total only when requested.</summary>
+        Task<ChannelViewPage> GetChannelViewsAsync(string channelId, int page = 0, int perPage = 60, bool includeTotalCount = false,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Read one view from the specified channel.</summary>
+        Task<ChannelView> GetChannelViewAsync(string channelId, string viewId, CancellationToken cancellationToken = default);
+
+        /// <summary>Create a view in a channel. Supply its title, type and any view-specific properties.</summary>
+        Task<ChannelView> CreateChannelViewAsync(string channelId, ChannelView view, CancellationToken cancellationToken = default);
+
+        /// <summary>Update selected view fields. Null patch properties are omitted.</summary>
+        Task<ChannelView> PatchChannelViewAsync(string channelId, string viewId, ChannelViewPatch patch,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Delete a view without deleting its channel or posts.</summary>
+        Task DeleteChannelViewAsync(string channelId, string viewId, CancellationToken cancellationToken = default);
+
+        /// <summary>Move a view to the specified nonnegative position and return the affected views.</summary>
+        Task<IList<ChannelView>> ReorderChannelViewAsync(string channelId, string viewId, long sortOrder,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Read the posts for a view, with optional property metadata from one property group.</summary>
+        Task<ChannelViewPostsResponse> GetPostsForChannelViewAsync(string channelId, string viewId, int page = 0, int perPage = 60,
+            string? propertyGroup = null, CancellationToken cancellationToken = default);
+
         /// <summary>List a channel's bookmarks. Requires Mattermost 9.5 or later, a license, and permission to read the channel.</summary>
         /// <param name="channelId">Channel identifier.</param>
         /// <param name="bookmarksSince">Optional Unix millisecond timestamp for bookmarks added, changed or deleted since that time.</param>
