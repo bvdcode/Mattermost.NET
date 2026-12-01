@@ -18,6 +18,7 @@ namespace Mattermost
         IMattermostFilesClient,
         IMattermostIntegrationsClient,
         IMattermostEmojisClient,
+        IMattermostPropertiesClient,
         IMattermostSystemClient
     {
         /// <summary>

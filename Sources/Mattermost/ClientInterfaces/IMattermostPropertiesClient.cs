@@ -1,0 +1,47 @@
+using Mattermost.Models.PropertySystem;
+using System.Collections.Generic;
+using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Mattermost
+{
+    /// <summary>Property field and value operations. Availability depends on the property group, server features and permissions.</summary>
+    public interface IMattermostPropertiesClient
+    {
+        /// <summary>List fields for one object type in a property group. Specify a channel, team, or exact scope.</summary>
+        Task<IList<PropertyField>> GetPropertyFieldsAsync(string groupName, string objectType, PropertyFieldQuery query,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Search property fields across the supplied object types in the specified scope.</summary>
+        Task<IList<PropertyField>> SearchPropertyFieldsAsync(string groupName, IEnumerable<string> objectTypes, PropertyFieldQuery query,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Create a field in the named group for the specified object type. The server assigns its identifier and timestamps.</summary>
+        Task<PropertyField> CreatePropertyFieldAsync(string groupName, string objectType, PropertyField field,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Change selected property field settings. Null patch properties are omitted.</summary>
+        Task<PropertyField> PatchPropertyFieldAsync(string groupName, string objectType, string fieldId, PropertyFieldPatch patch,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Delete a property field in the named group and object type.</summary>
+        Task DeletePropertyFieldAsync(string groupName, string objectType, string fieldId, CancellationToken cancellationToken = default);
+
+        /// <summary>List property values attached to a non-system object.</summary>
+        Task<IList<PropertyValue>> GetPropertyValuesAsync(string groupName, string objectType, string targetId,
+            PropertyPageOptions? page = null, CancellationToken cancellationToken = default);
+
+        /// <summary>List system-level property values in a group.</summary>
+        Task<IList<PropertyValue>> GetSystemPropertyValuesAsync(string groupName, PropertyPageOptions? page = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Set selected property values for a non-system object using field IDs as keys. Unlisted fields are left unchanged.</summary>
+        Task<IList<PropertyValue>> PatchPropertyValuesAsync(string groupName, string objectType, string targetId,
+            IReadOnlyDictionary<string, JsonElement> values, CancellationToken cancellationToken = default);
+
+        /// <summary>Set selected system-level property values using field IDs as keys. Unlisted fields are left unchanged.</summary>
+        Task<IList<PropertyValue>> PatchSystemPropertyValuesAsync(string groupName, IReadOnlyDictionary<string, JsonElement> values,
+            CancellationToken cancellationToken = default);
+    }
+}

@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 363/608 (59.7%)
+- Implemented specification operations: 372/608 (61.2%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -35,6 +35,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Plugins | 5 / 13 |
 | Posts | 21 / 28 |
 | Preferences | 5 / 5 |
+| Properties | 9 / 9 |
 | Reactions | 3 / 3 |
 | Reports | 2 / 4 |
 | Roles | 5 / 5 |
@@ -1449,40 +1450,40 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Properties
 
 ## DELETE /api/v4/properties/groups/{group_name}/{object_type}/fields/{field_id} - Delete a property field
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L450) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L450) | `IMattermostClient.DeletePropertyFieldAsync`
+✅ Implemented
 
 ## GET /api/v4/properties/groups/{group_name}/{object_type}/fields - Get property fields
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L112) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L112) | `IMattermostClient.GetPropertyFieldsAsync`
+✅ Implemented
 
 ## GET /api/v4/properties/groups/{group_name}/{object_type}/values/{target_id} - Get property values for a target
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L499) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L499) | `IMattermostClient.GetPropertyValuesAsync`
+✅ Implemented
 
 ## GET /api/v4/properties/groups/{group_name}/system/values - Get property values for the system
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L648) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L648) | `IMattermostClient.GetSystemPropertyValuesAsync`
+✅ Implemented
 
 ## PATCH /api/v4/properties/groups/{group_name}/{object_type}/fields/{field_id} - Update a property field
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L385) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L385) | `IMattermostClient.PatchPropertyFieldAsync`
+✅ Implemented
 
 ## PATCH /api/v4/properties/groups/{group_name}/{object_type}/values/{target_id} - Update property values for a target
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L586) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L586) | `IMattermostClient.PatchPropertyValuesAsync`
+✅ Implemented
 
 ## PATCH /api/v4/properties/groups/{group_name}/system/values - Update property values for the system
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L722) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L722) | `IMattermostClient.PatchSystemPropertyValuesAsync`
+✅ Implemented
 
 ## POST /api/v4/properties/groups/{group_name}/{object_type}/fields - Create a property field
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L2) | `IMattermostClient.CreatePropertyFieldAsync`
+✅ Implemented
 
 ## POST /api/v4/properties/groups/{group_name}/fields/search - Search property fields across multiple object types
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L251) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/properties.yaml#L251) | `IMattermostClient.SearchPropertyFieldsAsync`
+✅ Implemented
 
 # Reactions
 
