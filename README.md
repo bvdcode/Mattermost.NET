@@ -1425,6 +1425,18 @@ IList<ChannelModeration> roles = await client.GetChannelModerationsAsync(channel
 
 Import `Mattermost.Models.Channels` and `Mattermost.Models.Users`. The channel and team membership queries return members outside the specified groups and a total count. When patching moderation, supply a permission name and only the guest or member values to change. A null role value leaves it unchanged. Moderation and group counts require a license. Managed categories and per-member autotranslation also require their respective server features.
 
+## Reports and job results
+
+```csharp
+PostReportPage page = await client.GetPostReportAsync(channelId, includeMetadata: true, cancellationToken: cancellationToken);
+if (page.NextCursor is string cursor)
+{
+    page = await client.GetPostReportAsync(channelId, cursor: cursor, includeMetadata: true, cancellationToken: cancellationToken);
+}
+```
+
+Import `Mattermost.Models.Posts`. Post reporting requires a system administrator and an Enterprise license. Pass the cursor unchanged with the same channel ID. The cursor carries the original filters, but each request can choose the page size and whether to include metadata. `StartUserReportExportAsync` requires a Professional license or higher. It starts a background export and returns no job ID. `DownloadJobResultsAsync` returns ZIP bytes from a downloadable compliance export job; Mattermost does not use that endpoint for user report exports.
+
 ## Custom brand image
 
 `GetBrandImageAsync` downloads the server's brand image as PNG bytes without authentication. A missing image returns HTTP 404.

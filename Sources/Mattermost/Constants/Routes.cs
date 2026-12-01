@@ -51,6 +51,7 @@
         internal const string NotificationTest = version + "/notifications/test";
         internal const string Usage = version + "/usage";
         internal const string UserReports = version + "/reports/users";
+        internal const string PostReports = version + "/reports/posts";
         internal const string EnterpriseUpgrade = version + "/upgrade_to_enterprise";
         internal const string Imports = version + "/imports";
         internal const string Exports = version + "/exports";

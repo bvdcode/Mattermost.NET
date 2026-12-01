@@ -25,6 +25,9 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostSystemClient
     {
+        /// <summary>Download the ZIP results of a completed downloadable compliance export job.</summary>
+        Task<byte[]> DownloadJobResultsAsync(string jobId, CancellationToken cancellationToken = default);
+
         /// <summary>Download the server's SAML service provider metadata as XML bytes, without authentication.</summary>
         Task<byte[]> GetSamlMetadataAsync(CancellationToken cancellationToken = default);
 

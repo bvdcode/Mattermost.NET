@@ -149,6 +149,12 @@ namespace Mattermost
             bool hideActive = false, bool hideInactive = false, string? searchTerm = null,
             UserReportGuestFilter? guestFilter = null, CancellationToken cancellationToken = default);
 
+        /// <summary>Start an asynchronous user report export. Requires a system administrator and at least a Professional license.</summary>
+        /// <remarks>The server does not return a job ID.</remarks>
+        Task StartUserReportExportAsync(UserReportDateRange dateRange = UserReportDateRange.AllTime, string? teamId = null,
+            string? role = null, bool hideActive = false, bool hideInactive = false, string? searchTerm = null,
+            UserReportGuestFilter? guestFilter = null, CancellationToken cancellationToken = default);
+
         /// <summary>Count users matching administrator filters. Requires Mattermost 5.26 or later.</summary>
         /// <param name="teamId">Optional team filter.</param>
         /// <param name="channelId">Optional channel filter.</param>

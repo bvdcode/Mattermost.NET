@@ -16,6 +16,13 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostPostsClient
     {
+        /// <summary>Get a page of posts for reporting. Requires a system administrator and a supporting server license.</summary>
+        /// <remarks>Reuse the channel ID and pass the returned cursor unchanged. With a cursor, Mattermost uses the original filters,
+        /// while page size and metadata options are read from each request.</remarks>
+        Task<PostReportPage> GetPostReportAsync(string channelId, string? cursor = null, int perPage = 100, long startTime = 0,
+            PostReportTimeField timeField = PostReportTimeField.CreatedAt, bool descending = false, bool includeDeleted = false,
+            bool excludeSystemPosts = false, bool includeMetadata = false, CancellationToken cancellationToken = default);
+
         /// <summary>Send an ephemeral message visible only to one user.</summary>
         /// <param name="userId">Actual recipient user identifier; the me alias is not supported.</param>
         /// <param name="channelId">Channel in which the message is displayed.</param>

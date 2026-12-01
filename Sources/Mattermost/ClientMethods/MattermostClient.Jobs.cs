@@ -11,6 +11,15 @@ namespace Mattermost
     public partial class MattermostClient
     {
         /// <inheritdoc />
+        public Task<byte[]> DownloadJobResultsAsync(string jobId, CancellationToken cancellationToken = default)
+        {
+            CheckDisposed();
+            string route = Routes.Jobs + "/" + EscapeReadIdentifier(jobId, nameof(jobId)) + "/download";
+            cancellationToken.ThrowIfCancellationRequested();
+            return GetBinaryContentAsync(route, cancellationToken);
+        }
+
+        /// <inheritdoc />
         public Task<IList<Job>> GetJobsAsync(int page = 0, int perPage = 60, string? jobType = null, string? status = null,
             CancellationToken cancellationToken = default)
         {

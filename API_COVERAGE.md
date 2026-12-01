@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 453/608 (74.5%)
+- Implemented specification operations: 456/608 (75.0%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -31,7 +31,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Health | 3 / 3 |
 | Imports | 2 / 2 |
 | Integration Actions | 1 / 4 |
-| Jobs | 6 / 7 |
+| Jobs | 7 / 7 |
 | LDAP | 12 / 12 |
 | Logs | 1 / 1 |
 | Metrics | 1 / 1 |
@@ -43,7 +43,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Preferences | 5 / 5 |
 | Properties | 9 / 9 |
 | Reactions | 3 / 3 |
-| Reports | 2 / 4 |
+| Reports | 4 / 4 |
 | Roles | 5 / 5 |
 | SAML | 10 / 10 |
 | Scheduled Post | 4 / 4 |
@@ -1110,8 +1110,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/jobs/{job_id}/download - Download the results of a job.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/jobs.yaml#L156) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/jobs.yaml#L156) | `IMattermostClient.DownloadJobResultsAsync`
+✅ Implemented
 
 ## GET /api/v4/jobs/type/{job_type} - Get the jobs of the given type.
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/jobs.yaml#L224) | `IMattermostClient.GetJobsByTypeAsync`
@@ -1602,12 +1602,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/reports/posts - Get posts for reporting and compliance purposes using cursor-based pagination
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/reports.yaml#L191) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/reports.yaml#L191) | `IMattermostClient.GetPostReportAsync`
+✅ Implemented
 
 ## POST /api/v4/reports/users/export - Starts a job to export the users to a report file.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/reports.yaml#L155) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/reports.yaml#L155) | `IMattermostClient.StartUserReportExportAsync`
+✅ Implemented
 
 # Roles
 

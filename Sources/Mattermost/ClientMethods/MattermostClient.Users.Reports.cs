@@ -61,6 +61,18 @@ namespace Mattermost
             return count;
         }
 
+        /// <inheritdoc />
+        public Task StartUserReportExportAsync(UserReportDateRange dateRange = UserReportDateRange.AllTime, string? teamId = null,
+            string? role = null, bool hideActive = false, bool hideInactive = false, string? searchTerm = null,
+            UserReportGuestFilter? guestFilter = null, CancellationToken cancellationToken = default)
+        {
+            CheckDisposed();
+            cancellationToken.ThrowIfCancellationRequested();
+            string query = BuildUserReportFilters(teamId, role, false, hideActive, hideInactive, searchTerm, guestFilter)
+                + "&date_range=" + GetUserReportDateRange(dateRange);
+            return SendRequestAsync(HttpMethod.Post, Routes.UserReports + "/export?" + query, cancellationToken: cancellationToken);
+        }
+
         private static string BuildUserReportFilters(string? teamId, string? role, bool hasNoTeam, bool hideActive,
             bool hideInactive, string? searchTerm, UserReportGuestFilter? guestFilter)
         {
