@@ -1316,13 +1316,16 @@ await client.DeleteScheduledPostAsync(scheduled.Id, cancellationToken);
 
 Import `Mattermost.Models.Posts`. Scheduled posts require Mattermost 10.3 or later, a license and an enabled scheduled-post feature. The list is keyed by team ID, with `directChannels` when requested. For full updates, start with a post returned by the server so its owner and creation time are preserved. Servers with weekly recurrence accept `RepeatType = "weekly"` and an IANA `RepeatTimezone`. On updates use `null` to leave recurrence unchanged or an empty `RepeatType` to stop it.
 
-## Properties
+## Properties and custom profile attributes
 
 ```csharp
 IList<PropertyField> fields = await client.GetPropertyFieldsAsync("access_control", "user",
     new PropertyFieldQuery { TargetType = "system", PerPage = 60 }, cancellationToken);
 IList<PropertyValue> propertyValues = await client.GetPropertyValuesAsync("access_control", "user", userId,
     cancellationToken: cancellationToken);
+
+IList<PropertyField> profileFields = await client.GetCustomProfileAttributeFieldsAsync(cancellationToken);
+IDictionary<string, JsonElement> profileValues = await client.GetUserCustomProfileAttributesAsync(userId, cancellationToken);
 ```
 
 Import `Mattermost.Models.PropertySystem` and `System.Text.Json`. Availability depends on the property group, server features, license, and permissions. Property field lists and searches require a channel, team, or exact scope. For the next page, use the last item's ID and creation time as the cursor. When `Since` is positive, use its update time instead. That mode can include deleted items.

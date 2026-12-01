@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 372/608 (61.2%)
+- Implemented specification operations: 380/608 (62.5%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -21,6 +21,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Brand | 3 / 3 |
 | Channels | 55 / 61 |
 | Commands | 10 / 10 |
+| Custom Profile Attributes | 8 / 8 |
 | Emoji | 9 / 9 |
 | Exports | 3 / 4 |
 | Files | 12 / 12 |
@@ -688,36 +689,36 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Custom Profile Attributes
 
 ## DELETE /api/v4/custom_profile_attributes/fields/{field_id} - Delete a Custom Profile Attribute field
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L243) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L243) | `IMattermostClient.DeleteCustomProfileAttributeFieldAsync`
+✅ Implemented
 
 ## GET /api/v4/custom_profile_attributes/fields - List all the Custom Profile Attributes fields
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L2) | `IMattermostClient.GetCustomProfileAttributeFieldsAsync`
+✅ Implemented
 
 ## GET /api/v4/custom_profile_attributes/group - Get Custom Profile Attribute property group data
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L340) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L340) | `IMattermostClient.GetCustomProfileAttributeGroupIdAsync`
+✅ Implemented
 
 ## GET /api/v4/users/{user_id}/custom_profile_attributes - List Custom Profile Attribute values
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L369) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L369) | `IMattermostClient.GetUserCustomProfileAttributesAsync`
+✅ Implemented
 
 ## PATCH /api/v4/custom_profile_attributes/fields/{field_id} - Patch a Custom Profile Attribute field
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L129) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L129) | `IMattermostClient.PatchCustomProfileAttributeFieldAsync`
+✅ Implemented
 
 ## PATCH /api/v4/custom_profile_attributes/values - Patch Custom Profile Attribute values
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L278) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L278) | `IMattermostClient.PatchMyCustomProfileAttributesAsync`
+✅ Implemented
 
 ## PATCH /api/v4/users/{user_id}/custom_profile_attributes - Update custom profile attribute values for a user
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L408) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L408) | `IMattermostClient.PatchUserCustomProfileAttributesAsync`
+✅ Implemented
 
 ## POST /api/v4/custom_profile_attributes/fields - Create a Custom Profile Attribute field
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L26) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/custom_profile_attributes.yaml#L26) | `IMattermostClient.CreateCustomProfileAttributeFieldAsync`
+✅ Implemented
 
 # Data Retention
 
