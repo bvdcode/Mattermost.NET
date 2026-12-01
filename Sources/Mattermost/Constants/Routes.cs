@@ -8,6 +8,7 @@
         internal const string Dialogs = version + "/actions/dialogs";
         internal const string Users = version + "/users";
         internal const string PropertyGroups = version + "/properties/groups";
+        internal const string ComplianceReports = version + "/compliance/reports";
         internal const string DataRetention = version + "/data_retention";
         internal const string CustomProfileAttributes = version + "/custom_profile_attributes";
         internal const string Bots = version + "/bots";

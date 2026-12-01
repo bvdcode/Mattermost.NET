@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 397/608 (65.3%)
+- Implemented specification operations: 401/608 (66.0%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -21,6 +21,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Brand | 3 / 3 |
 | Channels | 55 / 61 |
 | Commands | 10 / 10 |
+| Compliance | 4 / 4 |
 | Custom Profile Attributes | 8 / 8 |
 | Data Retention | 17 / 17 |
 | Emoji | 9 / 9 |
@@ -614,20 +615,20 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Compliance
 
 ## GET /api/v4/compliance/reports - Get reports
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/compliance.yaml#L26) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/compliance.yaml#L26) | `IMattermostClient.GetComplianceReportsAsync`
+✅ Implemented
 
 ## GET /api/v4/compliance/reports/{report_id} - Get a report
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/compliance.yaml#L69) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/compliance.yaml#L69) | `IMattermostClient.GetComplianceReportAsync`
+✅ Implemented
 
 ## GET /api/v4/compliance/reports/{report_id}/download - Download a report
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/compliance.yaml#L101) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/compliance.yaml#L101) | `IMattermostClient.DownloadComplianceReportAsync`
+✅ Implemented
 
 ## POST /api/v4/compliance/reports - Create report
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/compliance.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/compliance.yaml#L2) | `IMattermostClient.CreateComplianceReportAsync`
+✅ Implemented
 
 # Content Flagging
 

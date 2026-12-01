@@ -1343,6 +1343,20 @@ RetentionPolicyPage<ChannelRetentionPolicy> myChannelPolicies = await client.Get
 
 Import `Mattermost.Models.Retention`. Granular policy operations require an eligible license and the corresponding policy permissions. Policy reads return assignment counts, and the team and channel methods list, search, add, or remove assignments. When patching a policy, omit an argument to keep its current value. Passing an assignment list replaces that scope's assignments, and an empty list clears them. A negative `postDurationDays` means the policy retains posts indefinitely.
 
+## Compliance reports
+
+```csharp
+ComplianceReport report = await client.CreateComplianceReportAsync("Quarterly review", startAt, endAt,
+    cancellationToken: cancellationToken);
+report = await client.GetComplianceReportAsync(report.Id, cancellationToken);
+if (report.Status == "finished")
+{
+    byte[] archive = await client.DownloadComplianceReportAsync(report.Id, cancellationToken);
+}
+```
+
+Import `Mattermost.Models.Compliance`. The interval uses Unix milliseconds. Report generation is asynchronous. The feature must be enabled and licensed. Creating, viewing and downloading reports each require the corresponding permission.
+
 ## Custom brand image
 
 `GetBrandImageAsync` downloads the server's brand image as PNG bytes without authentication. A missing image returns HTTP 404.

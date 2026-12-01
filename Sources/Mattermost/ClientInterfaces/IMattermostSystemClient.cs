@@ -1,6 +1,7 @@
 using Mattermost.Constants;
 using Mattermost.Enums;
 using Mattermost.Models;
+using Mattermost.Models.Compliance;
 using Mattermost.Models.Jobs;
 using Mattermost.Models.Notices;
 using Mattermost.Models.Plugins;
@@ -21,6 +22,19 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostSystemClient
     {
+        /// <summary>Create an ad hoc compliance report. Timestamps are Unix milliseconds. Requires the corresponding permission and server license.</summary>
+        Task<ComplianceReport> CreateComplianceReportAsync(string description, long startAt, long endAt,
+            string? keywords = null, string? emails = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Get a page of compliance reports.</summary>
+        Task<IList<ComplianceReport>> GetComplianceReportsAsync(int page = 0, int perPage = 60, CancellationToken cancellationToken = default);
+
+        /// <summary>Get a compliance report's metadata and current status.</summary>
+        Task<ComplianceReport> GetComplianceReportAsync(string reportId, CancellationToken cancellationToken = default);
+
+        /// <summary>Download the completed compliance report as ZIP archive bytes.</summary>
+        Task<byte[]> DownloadComplianceReportAsync(string reportId, CancellationToken cancellationToken = default);
+
         /// <summary>Get a page of permission schemes. Requires Mattermost 5.0 or later.</summary>
         /// <param name="page">Zero-based page.</param>
         /// <param name="perPage">Positive page size.</param>
