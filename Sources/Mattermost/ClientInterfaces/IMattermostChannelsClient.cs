@@ -1,6 +1,7 @@
 using Mattermost.Enums;
 using Mattermost.Constants;
 using Mattermost.Models.Channels;
+using Mattermost.Models.Federation;
 using Mattermost.Models.Responses;
 using Mattermost.Models.Teams;
 using System;
@@ -39,6 +40,28 @@ namespace Mattermost
         /// <summary>Read the posts for a view, with optional property metadata from one property group.</summary>
         Task<ChannelViewPostsResponse> GetPostsForChannelViewAsync(string channelId, string viewId, int page = 0, int perPage = 60,
             string? propertyGroup = null, CancellationToken cancellationToken = default);
+
+        /// <summary>List shared channels visible to the caller in one team. Requires federation to be available.</summary>
+        Task<IList<SharedChannel>> GetSharedChannelsAsync(string teamId, int page = 0, int perPage = 60,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Get public metadata about a remote server visible through a shared channel.</summary>
+        Task<RemoteClusterInfo> GetRemoteClusterInfoAsync(string remoteId, bool includeDeleted = false,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>List remote servers connected to a shared channel visible to the caller.</summary>
+        Task<IList<RemoteClusterInfo>> GetSharedChannelRemotesAsync(string channelId, CancellationToken cancellationToken = default);
+
+        /// <summary>List channels shared with a remote server and their synchronization status.</summary>
+        Task<IList<SharedChannelRemote>> GetSharedChannelRemotesByRemoteClusterAsync(string remoteId, int page = 0, int perPage = 60,
+            bool includeUnconfirmed = false, bool excludeConfirmed = false, bool excludeHome = false, bool excludeRemote = false,
+            bool includeDeleted = false, CancellationToken cancellationToken = default);
+
+        /// <summary>Invite a connected remote server to a local channel. Requires permission to manage shared channels.</summary>
+        Task InviteRemoteClusterToChannelAsync(string remoteId, string channelId, CancellationToken cancellationToken = default);
+
+        /// <summary>Stop sharing a channel with a remote server. Returns false when the server reports no existing share.</summary>
+        Task<bool> UninviteRemoteClusterFromChannelAsync(string remoteId, string channelId, CancellationToken cancellationToken = default);
 
         /// <summary>List a channel's bookmarks. Requires Mattermost 9.5 or later, a license, and permission to read the channel.</summary>
         /// <param name="channelId">Channel identifier.</param>

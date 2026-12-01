@@ -1374,6 +1374,15 @@ ChannelViewPage views = await client.GetChannelViewsAsync(channelId, includeTota
 
 Import `Mattermost.Models.Channels`. Channel views require the `IntegratedBoards` feature flag. `TotalCount` is null unless requested. `GetPostsForChannelViewAsync` can include property values from a specific property group. In Mattermost's current view API, this route pages through the channel's posts without applying the view's filters.
 
+## Shared channels
+
+```csharp
+IList<SharedChannel> channels = await client.GetSharedChannelsAsync(teamId, cancellationToken: cancellationToken);
+IList<RemoteClusterInfo> connectedServers = await client.GetSharedChannelRemotesAsync(channelId, cancellationToken);
+```
+
+Import `Mattermost.Models.Federation`. These methods require server federation. Listing depends on the caller's channel access, and inviting or uninviting a remote requires permission to manage shared channels. `UninviteRemoteClusterFromChannelAsync` returns `false` if Mattermost reports that the share did not exist.
+
 ## Custom brand image
 
 `GetBrandImageAsync` downloads the server's brand image as PNG bytes without authentication. A missing image returns HTTP 404.

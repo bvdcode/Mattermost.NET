@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 411/608 (67.6%)
+- Implemented specification operations: 417/608 (68.6%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -45,7 +45,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Roles | 5 / 5 |
 | Scheduled Post | 4 / 4 |
 | Schemes | 7 / 7 |
-| Shared Channels | 1 / 7 |
+| Shared Channels | 7 / 7 |
 | Status | 6 / 7 |
 | System | 33 / 51 |
 | Teams | 33 / 38 |
@@ -1757,32 +1757,32 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Shared Channels
 
 ## GET /api/v4/remotecluster/{remote_id}/sharedchannelremotes - Get shared channel remotes by remote cluster.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/sharedchannels.yaml#L52) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/sharedchannels.yaml#L52) | `IMattermostClient.GetSharedChannelRemotesByRemoteClusterAsync`
+✅ Implemented
 
 ## GET /api/v4/sharedchannels/{channel_id}/remotes - Get remote clusters for a shared channel
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/sharedchannels.yaml#L241) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/sharedchannels.yaml#L241) | `IMattermostClient.GetSharedChannelRemotesAsync`
+✅ Implemented
 
 ## GET /api/v4/sharedchannels/{team_id} - Get all shared channels for team.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/sharedchannels.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/sharedchannels.yaml#L2) | `IMattermostClient.GetSharedChannelsAsync`
+✅ Implemented
 
 ## GET /api/v4/sharedchannels/remote_info/{remote_id} - Get remote cluster info by ID for user.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/sharedchannels.yaml#L121) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/sharedchannels.yaml#L121) | `IMattermostClient.GetRemoteClusterInfoAsync`
+✅ Implemented
 
 ## GET /api/v4/sharedchannels/users/{user_id}/can_dm/{other_user_id} - Check if user can DM another user in shared channels context
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/sharedchannels.yaml#L279) | `IMattermostClient.CanUserDirectMessageAsync`
 ✅ Implemented
 
 ## POST /api/v4/remotecluster/{remote_id}/channels/{channel_id}/invite - Invites a remote cluster to a channel.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/sharedchannels.yaml#L163) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/sharedchannels.yaml#L163) | `IMattermostClient.InviteRemoteClusterToChannelAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/{remote_id}/channels/{channel_id}/uninvite - Uninvites a remote cluster to a channel.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/sharedchannels.yaml#L201) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/sharedchannels.yaml#L201) | `IMattermostClient.UninviteRemoteClusterFromChannelAsync`
+✅ Implemented
 
 # Status
 
