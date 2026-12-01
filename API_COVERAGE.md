@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 380/608 (62.5%)
+- Implemented specification operations: 397/608 (65.3%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -22,6 +22,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Channels | 55 / 61 |
 | Commands | 10 / 10 |
 | Custom Profile Attributes | 8 / 8 |
+| Data Retention | 17 / 17 |
 | Emoji | 9 / 9 |
 | Exports | 3 / 4 |
 | Files | 12 / 12 |
@@ -723,72 +724,72 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Data Retention
 
 ## DELETE /api/v4/data_retention/policies/{policy_id} - Delete a granular data retention policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L236) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L236) | `IMattermostClient.DeleteRetentionPolicyAsync`
+✅ Implemented
 
 ## DELETE /api/v4/data_retention/policies/{policy_id}/channels - Delete channels from a granular data retention policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L563) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L563) | `IMattermostClient.RemoveChannelsFromRetentionPolicyAsync`
+✅ Implemented
 
 ## DELETE /api/v4/data_retention/policies/{policy_id}/teams - Delete teams from a granular data retention policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L371) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L371) | `IMattermostClient.RemoveTeamsFromRetentionPolicyAsync`
+✅ Implemented
 
 ## GET /api/v4/data_retention/policies - Get the granular data retention policies
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L71) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L71) | `IMattermostClient.GetRetentionPoliciesAsync`
+✅ Implemented
 
 ## GET /api/v4/data_retention/policies_count - Get the number of granular data retention policies
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L35) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L35) | `IMattermostClient.GetRetentionPoliciesCountAsync`
+✅ Implemented
 
 ## GET /api/v4/data_retention/policies/{policy_id} - Get a granular data retention policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L155) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L155) | `IMattermostClient.GetRetentionPolicyAsync`
+✅ Implemented
 
 ## GET /api/v4/data_retention/policies/{policy_id}/channels - Get the channels for a granular data retention policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L468) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L468) | `IMattermostClient.GetChannelsForRetentionPolicyAsync`
+✅ Implemented
 
 ## GET /api/v4/data_retention/policies/{policy_id}/teams - Get the teams for a granular data retention policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L274) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L274) | `IMattermostClient.GetTeamsForRetentionPolicyAsync`
+✅ Implemented
 
 ## GET /api/v4/data_retention/policy - Get the global data retention policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L2) | `IMattermostClient.GetGlobalRetentionPolicyAsync`
+✅ Implemented
 
 ## GET /api/v4/users/{user_id}/data_retention/channel_policies - Get the policies which are applied to a user's channels
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3899) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3899) | `IMattermostClient.GetChannelRetentionPoliciesForUserAsync`
+✅ Implemented
 
 ## GET /api/v4/users/{user_id}/data_retention/team_policies - Get the policies which are applied to a user's teams
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3849) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3849) | `IMattermostClient.GetTeamRetentionPoliciesForUserAsync`
+✅ Implemented
 
 ## PATCH /api/v4/data_retention/policies/{policy_id} - Patch a granular data retention policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L192) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L192) | `IMattermostClient.PatchRetentionPolicyAsync`
+✅ Implemented
 
 ## POST /api/v4/data_retention/policies - Create a new granular data retention policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L117) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L117) | `IMattermostClient.CreateRetentionPolicyAsync`
+✅ Implemented
 
 ## POST /api/v4/data_retention/policies/{policy_id}/channels - Add channels to a granular data retention policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L517) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L517) | `IMattermostClient.AddChannelsToRetentionPolicyAsync`
+✅ Implemented
 
 ## POST /api/v4/data_retention/policies/{policy_id}/channels/search - Search for the channels in a granular data retention policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L610) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L610) | `IMattermostClient.SearchChannelsForRetentionPolicyAsync`
+✅ Implemented
 
 ## POST /api/v4/data_retention/policies/{policy_id}/teams - Add teams to a granular data retention policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L325) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L325) | `IMattermostClient.AddTeamsToRetentionPolicyAsync`
+✅ Implemented
 
 ## POST /api/v4/data_retention/policies/{policy_id}/teams/search - Search for the teams in a granular data retention policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L418) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/dataretention.yaml#L418) | `IMattermostClient.SearchTeamsForRetentionPolicyAsync`
+✅ Implemented
 
 # Delivery Tracking
 

@@ -1332,6 +1332,17 @@ Import `Mattermost.Models.PropertySystem` and `System.Text.Json`. Availability d
 
 The PATCH value methods take a dictionary of field IDs and native JSON values. Unlisted fields are left unchanged. Use `JsonSerializer.SerializeToElement` to supply a string, an array, or explicit JSON `null` as supported by the field. Field definition patches use `PropertyFieldPatch`, where null properties are omitted.
 
+## Data retention
+
+```csharp
+GlobalRetentionPolicy globalPolicy = await client.GetGlobalRetentionPolicyAsync(cancellationToken);
+RetentionPolicyPage<RetentionPolicy> policies = await client.GetRetentionPoliciesAsync(page: 0, cancellationToken: cancellationToken);
+RetentionPolicyPage<ChannelRetentionPolicy> myChannelPolicies = await client.GetChannelRetentionPoliciesForUserAsync("me",
+    cancellationToken: cancellationToken);
+```
+
+Import `Mattermost.Models.Retention`. Granular policy operations require an eligible license and the corresponding policy permissions. Policy reads return assignment counts, and the team and channel methods list, search, add, or remove assignments. When patching a policy, omit an argument to keep its current value. Passing an assignment list replaces that scope's assignments, and an empty list clears them. A negative `postDurationDays` means the policy retains posts indefinitely.
+
 ## Custom brand image
 
 `GetBrandImageAsync` downloads the server's brand image as PNG bytes without authentication. A missing image returns HTTP 404.
