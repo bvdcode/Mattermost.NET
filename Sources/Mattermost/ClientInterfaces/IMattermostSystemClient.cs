@@ -25,6 +25,35 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostSystemClient
     {
+        /// <summary>Acknowledge a received push notification. Returns the native status or notification object, or null when Mattermost sends no body.</summary>
+        Task<JsonElement?> AcknowledgePushNotificationAsync(PushNotificationAcknowledgement acknowledgement,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Report the outcome of a client-side ephemeral mode cleanup. Requires Enterprise Advanced.</summary>
+        /// <param name="postsDeleted">Number of posts deleted. Required on success.</param>
+        /// <param name="playbookRunsDeleted">Number of playbook runs deleted. Required on success.</param>
+        /// <param name="cleanupAt">Completion time in Unix milliseconds, if known.</param>
+        /// <param name="errorReason">Failure reason. Null reports success; an empty string reports failure without a description.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        Task ReportEphemeralCleanupAsync(long? postsDeleted = null, long? playbookRunsDeleted = null,
+            long? cleanupAt = null, string? errorReason = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Report the outcome of a client-side offline purge. Requires Enterprise Advanced.</summary>
+        /// <param name="offlineTimeMinutes">Time spent offline in minutes. Required on success.</param>
+        /// <param name="purgeAt">Completion time in Unix milliseconds, if known.</param>
+        /// <param name="errorReason">Failure reason. Null reports success; an empty string reports failure without a description.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        Task ReportEphemeralOfflinePurgeAsync(long? offlineTimeMinutes = null, long? purgeAt = null,
+            string? errorReason = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Report the outcome of a client-side wipe after revocation. Does not require an active session. Requires Enterprise Advanced.</summary>
+        /// <param name="signature">The unchanged signature received in the server's wipe notification.</param>
+        /// <param name="wipeAt">Completion time in Unix milliseconds, if known.</param>
+        /// <param name="errorReason">Failure reason. Null reports success; an empty string reports failure without a description.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        Task ReportEphemeralSessionWipeAsync(string signature, long? wipeAt = null,
+            string? errorReason = null, CancellationToken cancellationToken = default);
+
         /// <summary>Get the post delivery audit logging configuration. Requires Enterprise Advanced and Manage System permission.</summary>
         Task<DeliveryTrackingConfig> GetDeliveryTrackingConfigAsync(CancellationToken cancellationToken = default);
 

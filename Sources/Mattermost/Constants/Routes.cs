@@ -14,6 +14,8 @@
         internal const string Ldap = version + "/ldap";
         internal const string DataRetention = version + "/data_retention";
         internal const string DeliveryTrackingConfig = version + "/delivery_tracking/config";
+        internal const string EphemeralMode = version + "/ephemeral_mode";
+        internal const string PushNotificationAck = version + "/notifications/ack";
         internal const string CustomProfileAttributes = version + "/custom_profile_attributes";
         internal const string Bots = version + "/bots";
         internal const string Jobs = version + "/jobs";

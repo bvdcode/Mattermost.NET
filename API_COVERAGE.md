@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 468/608 (77.0%)
+- Implemented specification operations: 472/608 (77.6%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -26,6 +26,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Data Retention | 17 / 17 |
 | Delivery Tracking | 2 / 2 |
 | Emoji | 9 / 9 |
+| Ephemeral Mode | 3 / 3 |
 | Exports | 3 / 4 |
 | Files | 12 / 12 |
 | Groups | 26 / 26 |
@@ -46,6 +47,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Reactions | 3 / 3 |
 | Reports | 4 / 4 |
 | Roles | 5 / 5 |
+| Root | 1 / 1 |
 | SAML | 10 / 10 |
 | Scheduled Post | 4 / 4 |
 | Schemes | 7 / 7 |
@@ -859,16 +861,16 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Ephemeral mode
 
 ## POST /api/v4/ephemeral_mode/cleanup - Log an ephemeral mode cleanup run
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ephemeral_mode.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ephemeral_mode.yaml#L2) | `IMattermostClient.ReportEphemeralCleanupAsync`
+✅ Implemented
 
 ## POST /api/v4/ephemeral_mode/purge - Log an ephemeral mode offline purge
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ephemeral_mode.yaml#L77) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ephemeral_mode.yaml#L77) | `IMattermostClient.ReportEphemeralOfflinePurgeAsync`
+✅ Implemented
 
 ## POST /api/v4/ephemeral_mode/wipe - Log an ephemeral mode session wipe
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ephemeral_mode.yaml#L144) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ephemeral_mode.yaml#L144) | `IMattermostClient.ReportEphemeralSessionWipeAsync`
+✅ Implemented
 
 # Exports
 
@@ -1635,8 +1637,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Root
 
 ## POST /api/v4/notifications/ack - Acknowledge receiving of a notification
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1522) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1522) | `IMattermostClient.AcknowledgePushNotificationAsync`
+✅ Implemented
 
 # SAML
 
