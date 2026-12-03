@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 456/608 (75.0%)
+- Implemented specification operations: 463/608 (76.2%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -39,7 +39,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Outgoing OAuth | 6 / 6 |
 | Permissions | 1 / 1 |
 | Plugins | 5 / 13 |
-| Posts | 21 / 28 |
+| Posts | 28 / 28 |
 | Preferences | 5 / 5 |
 | Properties | 9 / 9 |
 | Reactions | 3 / 3 |
@@ -1326,12 +1326,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## DELETE /api/v4/posts/{post_id}/burn - Burn a burn-on-read post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1432) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1432) | `IMattermostClient.BurnPostAsync`
+✅ Implemented
 
 ## DELETE /api/v4/users/{user_id}/posts/{post_id}/ack - Delete a post acknowledgement
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1232) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1232) | `IMattermostClient.RemovePostAcknowledgementAsync`
+✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/posts - Get posts for a channel
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L700) | `IMattermostClient.GetChannelPostsAsync`
@@ -1354,8 +1354,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/posts/{post_id}/reveal - Reveal a burn-on-read post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1381) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1381) | `IMattermostClient.RevealBurnOnReadPostAsync`
+✅ Implemented
 
 ## GET /api/v4/posts/{post_id}/thread - Get a thread
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L436) | `IMattermostClient.GetThreadPostsAsync`
@@ -1374,12 +1374,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/posts/{post_id}/actions/{action_id} - Perform a post action
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1031) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1031) | `IMattermostClient.PerformPostActionAsync`
+✅ Implemented
 
 ## POST /api/v4/posts/{post_id}/move - Move a post (and any posts within that post's thread)
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1277) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1277) | `IMattermostClient.MovePostThreadAsync`
+✅ Implemented
 
 ## POST /api/v4/posts/{post_id}/pin - Pin a post to the channel
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L966) | `IMattermostClient.PinPostAsync`
@@ -1402,8 +1402,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/posts/rewrite - Rewrite a message using AI
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1484) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1484) | `IMattermostClient.RewritePostAsync`
+✅ Implemented
 
 ## POST /api/v4/posts/search - Search posts across all teams
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L143) | `IMattermostClient.SearchPostsAsync`
@@ -1414,8 +1414,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/{user_id}/posts/{post_id}/ack - Acknowledge a post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1189) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1189) | `IMattermostClient.AcknowledgePostAsync`
+✅ Implemented
 
 ## POST /api/v4/users/{user_id}/posts/{post_id}/reminder - Set a post reminder
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1133) | `IMattermostClient.SetPostReminderAsync`
