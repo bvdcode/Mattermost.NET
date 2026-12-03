@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 466/608 (76.6%)
+- Implemented specification operations: 468/608 (77.0%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -24,6 +24,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Compliance | 4 / 4 |
 | Custom Profile Attributes | 8 / 8 |
 | Data Retention | 17 / 17 |
+| Delivery Tracking | 2 / 2 |
 | Emoji | 9 / 9 |
 | Exports | 3 / 4 |
 | Files | 12 / 12 |
@@ -800,12 +801,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Delivery Tracking
 
 ## GET /api/v4/delivery_tracking/config - Get the post delivery audit logging configuration
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/delivery_tracking.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/delivery_tracking.yaml#L2) | `IMattermostClient.GetDeliveryTrackingConfigAsync`
+✅ Implemented
 
 ## PUT /api/v4/delivery_tracking/config - Update the post delivery audit logging configuration
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/delivery_tracking.yaml#L29) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/delivery_tracking.yaml#L29) | `IMattermostClient.UpdateDeliveryTrackingConfigAsync`
+✅ Implemented
 
 # Elasticsearch
 

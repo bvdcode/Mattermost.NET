@@ -25,6 +25,17 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostSystemClient
     {
+        /// <summary>Get the post delivery audit logging configuration. Requires Enterprise Advanced and Manage System permission.</summary>
+        Task<DeliveryTrackingConfig> GetDeliveryTrackingConfigAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Update the post delivery audit logging configuration. Requires Enterprise Advanced and Manage System permission.</summary>
+        /// <param name="enable">Whether to log post delivery.</param>
+        /// <param name="enableForAllChannels">Whether to track all channels. If false, supply a non-empty channel list.</param>
+        /// <param name="channelIds">Replacement channel list. Null preserves the existing list; an empty list clears it.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        Task UpdateDeliveryTrackingConfigAsync(bool enable, bool enableForAllChannels,
+            IReadOnlyCollection<string>? channelIds = null, CancellationToken cancellationToken = default);
+
         /// <summary>Download the ZIP results of a completed downloadable compliance export job.</summary>
         Task<byte[]> DownloadJobResultsAsync(string jobId, CancellationToken cancellationToken = default);
 
