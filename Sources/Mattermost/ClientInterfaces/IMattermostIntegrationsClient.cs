@@ -49,6 +49,18 @@ namespace Mattermost
         /// <param name="request"> Open dialog request. </param>
         Task OpenInteractiveDialogAsync(OpenInteractiveDialogRequest request);
 
+        /// <summary>Submit, cancel, or refresh a dialog through its integration. Mattermost determines the submitting user and team.</summary>
+        Task<InteractiveDialogResponse> SubmitInteractiveDialogAsync(InteractiveDialogSubmissionRequest request,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Load options for a dynamic dialog field. Put the field name and search text in Submission as selected_field and query.</summary>
+        Task<InteractiveDialogLookupResponse> LookupInteractiveDialogAsync(InteractiveDialogSubmissionRequest request,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Execute a dialog action button and return its trigger identifier.</summary>
+        Task<string> ExecuteInteractiveDialogActionAsync(string url, string channelId,
+            IReadOnlyDictionary<string, string>? context = null, CancellationToken cancellationToken = default);
+
         /// <summary>Get incoming webhooks visible to the authenticated user.</summary>
         /// <param name="teamId">Optional team identifier. Null lists accessible webhooks across teams.</param>
         /// <param name="page">Zero-based page number.</param>

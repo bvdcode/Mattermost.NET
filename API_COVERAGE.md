@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 463/608 (76.2%)
+- Implemented specification operations: 466/608 (76.6%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -30,7 +30,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Groups | 26 / 26 |
 | Health | 3 / 3 |
 | Imports | 2 / 2 |
-| Integration Actions | 1 / 4 |
+| Integration Actions | 4 / 4 |
 | Jobs | 7 / 7 |
 | LDAP | 12 / 12 |
 | Logs | 1 / 1 |
@@ -1070,20 +1070,20 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Integration Actions
 
 ## POST /api/v4/actions/dialogs/execute - Execute a dialog action button
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/actions.yaml#L304) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/actions.yaml#L304) | `IMattermostClient.ExecuteInteractiveDialogActionAsync`
+✅ Implemented
 
 ## POST /api/v4/actions/dialogs/lookup - Lookup dialog elements
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/actions.yaml#L210) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/actions.yaml#L210) | `IMattermostClient.LookupInteractiveDialogAsync`
+✅ Implemented
 
 ## POST /api/v4/actions/dialogs/open - Open a dialog
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/actions.yaml#L2) | `IMattermostClient.OpenInteractiveDialogAsync`
 ✅ Implemented
 
 ## POST /api/v4/actions/dialogs/submit - Submit a dialog
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/actions.yaml#L118) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/actions.yaml#L118) | `IMattermostClient.SubmitInteractiveDialogAsync`
+✅ Implemented
 
 # Ip
 
