@@ -61,6 +61,21 @@ namespace Mattermost
         /// <remarks>Requires channel-read permission or file ownership, and public file links enabled on the server. Anyone with the returned link can access the file.</remarks>
         Task<string> GetPublicFileLinkAsync(string fileId, CancellationToken cancellationToken = default);
 
+        /// <summary>Download a file using its public link. The server must have public file links enabled.</summary>
+        /// <param name="fileId">File identifier from the link.</param>
+        /// <param name="publicLinkHash">Decoded value of the link's h query parameter.</param>
+        /// <param name="cancellationToken">Cancels the download.</param>
+        /// <returns>The complete file as bytes.</returns>
+        /// <remarks>Uses the client's configured server and does not require authentication.</remarks>
+        Task<byte[]> GetPublicFileAsync(string fileId, string publicLinkHash, CancellationToken cancellationToken = default);
+
+        /// <summary>Get a public file's HTTP headers without downloading its content. The server must have public file links enabled.</summary>
+        /// <param name="fileId">File identifier from the link.</param>
+        /// <param name="publicLinkHash">Decoded value of the link's h query parameter.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        /// <remarks>Uses the client's configured server and does not require authentication.</remarks>
+        Task<FileHeaders> GetPublicFileHeadersAsync(string fileId, string publicLinkHash, CancellationToken cancellationToken = default);
+
         /// <summary>Get file HTTP headers without downloading its content. Requires channel-read permission or file ownership.</summary>
         /// <param name="fileId">File identifier.</param>
         /// <param name="cancellationToken">Cancels authentication and the request.</param>

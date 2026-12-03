@@ -1,11 +1,15 @@
 using Mattermost.Constants;
 using Mattermost.Enums;
 using Mattermost.Models;
+using Mattermost.Models.Compliance;
+using Mattermost.Models.Health;
 using Mattermost.Models.Jobs;
+using Mattermost.Models.Ldap;
 using Mattermost.Models.Notices;
 using Mattermost.Models.Plugins;
 using Mattermost.Models.Responses;
 using Mattermost.Models.Roles;
+using Mattermost.Models.Saml;
 using Mattermost.Models.Schemes;
 using Mattermost.Models.Users;
 using System;
@@ -21,6 +25,97 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostSystemClient
     {
+        /// <summary>Download the ZIP results of a completed downloadable compliance export job.</summary>
+        Task<byte[]> DownloadJobResultsAsync(string jobId, CancellationToken cancellationToken = default);
+
+        /// <summary>Download the server's SAML service provider metadata as XML bytes, without authentication.</summary>
+        Task<byte[]> GetSamlMetadataAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Ask Mattermost to read an identity provider's metadata from the given HTTP or HTTPS URL.</summary>
+        Task<SamlIdentityProviderMetadata> GetSamlIdentityProviderMetadataAsync(string metadataUrl,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Read which SAML certificates and keys are configured on the server.</summary>
+        Task<SamlCertificateStatus> GetSamlCertificateStatusAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Upload the service provider's public certificate.</summary>
+        Task SetSamlPublicCertificateAsync(byte[] certificate, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Upload the service provider's private key.</summary>
+        Task SetSamlPrivateKeyAsync(byte[] privateKey, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Upload the identity provider's public certificate.</summary>
+        Task SetSamlIdentityProviderCertificateAsync(byte[] certificate, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the service provider's public certificate.</summary>
+        Task DeleteSamlPublicCertificateAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the service provider's private key.</summary>
+        Task DeleteSamlPrivateKeyAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the identity provider's public certificate.</summary>
+        Task DeleteSamlIdentityProviderCertificateAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Reset the selected SAML users' authentication data to their email addresses, or count them in a dry run.</summary>
+        /// <param name="dryRun">If true, count users without changing their authentication data.</param>
+        /// <param name="userIds">User IDs to restrict the operation to. Null selects all eligible SAML users; an empty list is invalid.</param>
+        /// <param name="includeDeleted">Whether to include deleted users.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <returns>The number of affected users, or the number that would be affected in a dry run.</returns>
+        Task<int> ResetSamlAuthDataToEmailAsync(bool dryRun, IReadOnlyCollection<string>? userIds = null, bool includeDeleted = false,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Start synchronization using the server's current LDAP configuration.</summary>
+        Task SyncLdapAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Test the server's saved LDAP configuration.</summary>
+        Task TestLdapConfigurationAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Test an LDAP connection without saving configuration. Supply only the native LdapSettings object.</summary>
+        Task TestLdapConnectionAsync(JsonElement settings, CancellationToken cancellationToken = default);
+
+        /// <summary>Run a diagnostic without saving configuration. Supply only the native LdapSettings object.</summary>
+        Task<IList<LdapDiagnosticResult>> TestLdapDiagnosticsAsync(LdapDiagnosticTest test, JsonElement settings,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Migrate the LDAP user identifier to the specified directory attribute.</summary>
+        Task MigrateLdapIdAsync(string toAttribute, CancellationToken cancellationToken = default);
+
+        /// <summary>Upload the public certificate used by the server's LDAP connection.</summary>
+        Task SetLdapPublicCertificateAsync(byte[] certificate, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Upload the private key used by the server's LDAP connection.</summary>
+        Task SetLdapPrivateKeyAsync(byte[] privateKey, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the public certificate used by the server's LDAP connection.</summary>
+        Task DeleteLdapPublicCertificateAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the private key used by the server's LDAP connection.</summary>
+        Task DeleteLdapPrivateKeyAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Read Health Dashboard findings from the last evaluation. Requires Mattermost 12.1 or later, the feature flag, an Enterprise license and manage_system.</summary>
+        Task<HealthFindingList> GetHealthFindingsAsync(HealthFindingMuteFilter muted = HealthFindingMuteFilter.Unmuted,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Mute the health finding identified by its 32-character fingerprint.</summary>
+        Task MuteHealthFindingAsync(string fingerprint, CancellationToken cancellationToken = default);
+
+        /// <summary>Unmute the health finding identified by its 32-character fingerprint.</summary>
+        Task UnmuteHealthFindingAsync(string fingerprint, CancellationToken cancellationToken = default);
+
+        /// <summary>Create an ad hoc compliance report. Timestamps are Unix milliseconds. Requires the corresponding permission and server license.</summary>
+        Task<ComplianceReport> CreateComplianceReportAsync(string description, long startAt, long endAt,
+            string? keywords = null, string? emails = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Get a page of compliance reports.</summary>
+        Task<IList<ComplianceReport>> GetComplianceReportsAsync(int page = 0, int perPage = 60, CancellationToken cancellationToken = default);
+
+        /// <summary>Get a compliance report's metadata and current status.</summary>
+        Task<ComplianceReport> GetComplianceReportAsync(string reportId, CancellationToken cancellationToken = default);
+
+        /// <summary>Download the completed compliance report as ZIP archive bytes.</summary>
+        Task<byte[]> DownloadComplianceReportAsync(string reportId, CancellationToken cancellationToken = default);
+
         /// <summary>Get a page of permission schemes. Requires Mattermost 5.0 or later.</summary>
         /// <param name="page">Zero-based page.</param>
         /// <param name="perPage">Positive page size.</param>
@@ -345,6 +440,12 @@ namespace Mattermost
         /// <remarks>Requires permission to read the job type. Team administrators may read access_control_sync jobs for their team with manage_team_access_rules.</remarks>
         Task<IList<Job>> GetJobsByTypeAsync(string jobType, int page = 0, int perPage = 60, string? teamId = null,
             CancellationToken cancellationToken = default);
+
+        /// <summary>Download the server's custom brand image as PNG. Does not require authentication.</summary>
+        /// <param name="cancellationToken">Cancels the download.</param>
+        /// <returns>The complete PNG image as bytes.</returns>
+        /// <remarks>The server returns HTTP 404 if no brand image has been uploaded.</remarks>
+        Task<byte[]> GetBrandImageAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Replace the server's custom brand image. Requires edit_brand permission.</summary>
         /// <param name="image">Nonempty image bytes, copied before authentication and buffered in memory. Native file-size, format and resolution limits apply.</param>

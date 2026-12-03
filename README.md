@@ -1279,15 +1279,176 @@ Requires authentication. The Mattermost server makes a HEAD request without foll
 
 Live checks on Mattermost 12.0.0 passed two actual first-hop redirects, cached repeats and a non-redirect returning an empty string, with independent native response equality. Server configuration was unchanged.
 
+## Channel bookmarks
+
+```csharp
+ChannelBookmark bookmark = await client.CreateChannelBookmarkAsync(channelId, new ChannelBookmark
+{
+    DisplayName = "Runbook",
+    Type = "link",
+    LinkUrl = "https://example.org/runbook"
+}, cancellationToken);
+
+await client.UpdateChannelBookmarkAsync(channelId, bookmark.Id, new ChannelBookmarkPatch { DisplayName = "On-call runbook" }, cancellationToken);
+await client.ReorderChannelBookmarkAsync(channelId, bookmark.Id, 0, cancellationToken);
+IList<ChannelBookmark> bookmarks = await client.GetChannelBookmarksAsync(channelId, cancellationToken: cancellationToken);
+await client.DeleteChannelBookmarkAsync(channelId, bookmark.Id, cancellationToken);
+```
+
+Import `Mattermost.Models.Channels`. Bookmarks require Mattermost 9.5 or later, a license and channel permissions. Use `Type = "file"` with `FileId` for an attachment. A patch omits null properties. An empty `Emoji` or `ImageUrl` clears it. Check the patch result for the updated record and any deleted record it replaced. Pass `bookmarksSince` in Unix milliseconds to read changes, including deleted bookmarks.
+
+## Scheduled posts
+
+```csharp
+ScheduledPost scheduled = await client.CreateScheduledPostAsync(new ScheduledPost
+{
+    ChannelId = channelId,
+    Text = "The maintenance window opens in 15 minutes.",
+    ScheduledAt = DateTimeOffset.UtcNow.AddHours(1).ToUnixTimeMilliseconds()
+}, cancellationToken);
+
+IDictionary<string, IList<ScheduledPost>> queue = await client.GetTeamScheduledPostsAsync(teamId,
+    includeDirectChannels: true, cancellationToken: cancellationToken);
+scheduled.Text = "The maintenance window opens in 30 minutes.";
+scheduled = await client.UpdateScheduledPostAsync(scheduled, cancellationToken);
+await client.DeleteScheduledPostAsync(scheduled.Id, cancellationToken);
+```
+
+Import `Mattermost.Models.Posts`. Scheduled posts require Mattermost 10.3 or later, a license and an enabled scheduled-post feature. The list is keyed by team ID, with `directChannels` when requested. For full updates, start with a post returned by the server so its owner and creation time are preserved. Servers with weekly recurrence accept `RepeatType = "weekly"` and an IANA `RepeatTimezone`. On updates use `null` to leave recurrence unchanged or an empty `RepeatType` to stop it.
+
+## Properties and custom profile attributes
+
+```csharp
+IList<PropertyField> fields = await client.GetPropertyFieldsAsync("access_control", "user",
+    new PropertyFieldQuery { TargetType = "system", PerPage = 60 }, cancellationToken);
+IList<PropertyValue> propertyValues = await client.GetPropertyValuesAsync("access_control", "user", userId,
+    cancellationToken: cancellationToken);
+
+IList<PropertyField> profileFields = await client.GetCustomProfileAttributeFieldsAsync(cancellationToken);
+IDictionary<string, JsonElement> profileValues = await client.GetUserCustomProfileAttributesAsync(userId, cancellationToken);
+```
+
+Import `Mattermost.Models.PropertySystem` and `System.Text.Json`. Availability depends on the property group, server features, license, and permissions. Property field lists and searches require a channel, team, or exact scope. For the next page, use the last item's ID and creation time as the cursor. When `Since` is positive, use its update time instead. That mode can include deleted items.
+
+The PATCH value methods take a dictionary of field IDs and native JSON values. Unlisted fields are left unchanged. Use `JsonSerializer.SerializeToElement` to supply a string, an array, or explicit JSON `null` as supported by the field. Field definition patches use `PropertyFieldPatch`, where null properties are omitted.
+
+## Data retention
+
+```csharp
+GlobalRetentionPolicy globalPolicy = await client.GetGlobalRetentionPolicyAsync(cancellationToken);
+RetentionPolicyPage<RetentionPolicy> policies = await client.GetRetentionPoliciesAsync(page: 0, cancellationToken: cancellationToken);
+RetentionPolicyPage<ChannelRetentionPolicy> myChannelPolicies = await client.GetChannelRetentionPoliciesForUserAsync("me",
+    cancellationToken: cancellationToken);
+```
+
+Import `Mattermost.Models.Retention`. Granular policy operations require an eligible license and the corresponding policy permissions. Policy reads return assignment counts, and the team and channel methods list, search, add, or remove assignments. When patching a policy, omit an argument to keep its current value. Passing an assignment list replaces that scope's assignments, and an empty list clears them. A negative `postDurationDays` means the policy retains posts indefinitely.
+
+## Compliance reports
+
+```csharp
+ComplianceReport report = await client.CreateComplianceReportAsync("Quarterly review", startAt, endAt,
+    cancellationToken: cancellationToken);
+report = await client.GetComplianceReportAsync(report.Id, cancellationToken);
+if (report.Status == "finished")
+{
+    byte[] archive = await client.DownloadComplianceReportAsync(report.Id, cancellationToken);
+}
+```
+
+Import `Mattermost.Models.Compliance`. The interval uses Unix milliseconds. Report generation is asynchronous. The feature must be enabled and licensed. Creating, viewing and downloading reports each require the corresponding permission.
+
+## Health Dashboard
+
+```csharp
+HealthFindingList findings = await client.GetHealthFindingsAsync(HealthFindingMuteFilter.All, cancellationToken);
+```
+
+Import `Mattermost.Models.Health` and `Mattermost.Enums`. Requires Mattermost 12.1 or later, the `HealthDashboard` flag, an Enterprise license, and `manage_system`. `MuteHealthFindingAsync` and `UnmuteHealthFindingAsync` take the finding's fingerprint. By default, the list excludes muted findings.
+
+## Channel views
+
+```csharp
+ChannelViewPage views = await client.GetChannelViewsAsync(channelId, includeTotalCount: true,
+    cancellationToken: cancellationToken);
+```
+
+Import `Mattermost.Models.Channels`. Channel views require the `IntegratedBoards` feature flag. `TotalCount` is null unless requested. `GetPostsForChannelViewAsync` can include property values from a specific property group. In Mattermost's current view API, this route pages through the channel's posts without applying the view's filters.
+
+## Shared channels
+
+```csharp
+IList<SharedChannel> channels = await client.GetSharedChannelsAsync(teamId, cancellationToken: cancellationToken);
+IList<RemoteClusterInfo> connectedServers = await client.GetSharedChannelRemotesAsync(channelId, cancellationToken);
+```
+
+Import `Mattermost.Models.Federation`. These methods require server federation. Listing depends on the caller's channel access, and inviting or uninviting a remote requires permission to manage shared channels. `UninviteRemoteClusterFromChannelAsync` returns `false` if Mattermost reports that the share did not exist.
+
+## Outgoing OAuth connections
+
+```csharp
+await client.UpdateOutgoingOAuthConnectionAsync(connectionId, new OutgoingOAuthConnectionSettings
+{
+    Name = "Reporting integration"
+}, cancellationToken);
+await client.ValidateOutgoingOAuthConnectionAsync(connectionId: connectionId, cancellationToken: cancellationToken);
+```
+
+Import `Mattermost.Models.OAuth`. These methods require an Enterprise license, enabled outgoing OAuth connections, and permission to manage them. The server does not return secrets or passwords. Leave credential fields unset to keep the stored values on update. Validation by ID uses the stored settings and contacts the OAuth provider.
+
+## SAML administration
+
+```csharp
+SamlCertificateStatus certificates = await client.GetSamlCertificateStatusAsync(cancellationToken);
+int usersToUpdate = await client.ResetSamlAuthDataToEmailAsync(dryRun: true,
+    userIds: new[] { userId }, cancellationToken: cancellationToken);
+```
+
+Import `Mattermost.Models.Saml`. `GetSamlMetadataAsync` returns the service provider's XML bytes without signing in. Certificate management and identity provider metadata lookup require the corresponding server permissions. Use `dryRun: true` to preview the number of accounts affected by an authentication data reset. Omitting `userIds` selects all eligible SAML users. An empty list is rejected.
+
+## LDAP administration
+
+```csharp
+LdapGroupPage groups = await client.GetLdapGroupsAsync(query: "Engineering", isLinked: true,
+    cancellationToken: cancellationToken);
+await client.TestLdapConfigurationAsync(cancellationToken);
+```
+
+Import `Mattermost.Models.Ldap` for directory groups and diagnostic results. Group listing and linking require licensed LDAP group support and the corresponding permissions. Link and unlink methods take the group's LDAP primary key (`RemoteId`). To test proposed settings without saving them, pass the contents of the native `LdapSettings` configuration section to `TestLdapConnectionAsync` or `TestLdapDiagnosticsAsync`, without the enclosing section key.
+
+## Channel administration
+
+```csharp
+UsersWithGroupsPage members = await client.GetChannelMembersOutsideGroupsAsync(channelId, new[] { groupId },
+    cancellationToken: cancellationToken);
+IList<ChannelModeration> roles = await client.GetChannelModerationsAsync(channelId, cancellationToken);
+```
+
+Import `Mattermost.Models.Channels` and `Mattermost.Models.Users`. The channel and team membership queries return members outside the specified groups and a total count. When patching moderation, supply a permission name and only the guest or member values to change. A null role value leaves it unchanged. Moderation and group counts require a license. Managed categories and per-member autotranslation also require their respective server features.
+
+## Reports and job results
+
+```csharp
+PostReportPage page = await client.GetPostReportAsync(channelId, includeMetadata: true, cancellationToken: cancellationToken);
+if (page.NextCursor is string cursor)
+{
+    page = await client.GetPostReportAsync(channelId, cursor: cursor, includeMetadata: true, cancellationToken: cancellationToken);
+}
+```
+
+Import `Mattermost.Models.Posts`. Post reporting requires a system administrator and an Enterprise license. Pass the cursor unchanged with the same channel ID. The cursor carries the original filters, but each request can choose the page size and whether to include metadata. `StartUserReportExportAsync` requires a Professional license or higher. It starts a background export and returns no job ID. `DownloadJobResultsAsync` returns ZIP bytes from a downloadable compliance export job; Mattermost does not use that endpoint for user report exports.
+
 ## Custom brand image
+
+`GetBrandImageAsync` downloads the server's brand image as PNG bytes without authentication. A missing image returns HTTP 404.
 
 ```csharp
 byte[] image = await File.ReadAllBytesAsync("brand.png", cancellationToken);
 await client.SetBrandImageAsync(image, "brand.png", cancellationToken);
+byte[] storedImage = await client.GetBrandImageAsync(cancellationToken);
 await client.DeleteBrandImageAsync(cancellationToken);
 ```
 
-These methods manage the server-wide brand image and require `edit_brand`; they do not change a user or team avatar. Upload copies the bytes before authentication, uses the native multipart `image` field, and lets the server validate size, resolution and format. The server stores PNG and may back up a previous image. Neither method enables custom branding or changes server configuration.
+Uploading and deleting the server-wide brand image require `edit_brand`. Upload copies the bytes before authentication, uses the native multipart `image` field, and lets the server validate size, resolution and format. The server stores PNG and may back up a previous image. Neither operation enables custom branding or changes server configuration.
 
 Deletion requires Mattermost 5.6 or later. A missing image returns HTTP 404; deletion does not restore a backup, remove backup files or disable custom branding. Canceling a request does not undo an upload or deletion already accepted by the server.
 
@@ -1590,6 +1751,13 @@ await client.DeleteTeamImageAsync(teamId, cancellationToken);
 Image writes use multipart uploads and require configured file storage. The server validates image format, dimensions and size. Profile-image changes require permission to edit the user; changing a bot image requires its owner's or an administrator's access, not just the bot's own token. Locked or externally synchronized images may be rejected. Removing a profile image restores the generated default. Team-icon management requires `manage_team`; upload/download require Mattermost 4.9+, removal 4.10+. Removing a team icon resets its metadata, but the stored image may remain downloadable; a team without a stored image returns HTTP 404.
 
 Public file links must be enabled on the server. Anyone who has the returned URL can download the file without authentication; share it only when public access is intended. HTTP errors from these methods use `MattermostClientException`, including the status, response body, URL, and method.
+
+Use the file ID and the URL-decoded `h` query parameter from a public link on the client's configured server. Both requests work without authentication.
+
+```csharp
+FileHeaders publicHeaders = await client.GetPublicFileHeadersAsync(fileId, publicLinkHash, cancellationToken);
+byte[] publicFile = await client.GetPublicFileAsync(fileId, publicLinkHash, cancellationToken);
+```
 
 To inspect a file without downloading its content:
 

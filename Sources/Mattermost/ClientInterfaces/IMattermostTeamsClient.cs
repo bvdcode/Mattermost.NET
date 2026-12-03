@@ -1,6 +1,7 @@
 using Mattermost.Constants;
 using Mattermost.Enums;
 using Mattermost.Models.Teams;
+using Mattermost.Models.Users;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -13,6 +14,10 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostTeamsClient
     {
+        /// <summary>List team members who are not in any of the specified Mattermost groups.</summary>
+        Task<UsersWithGroupsPage> GetTeamMembersOutsideGroupsAsync(string teamId, IReadOnlyCollection<string> groupIds,
+            int page = 0, int perPage = 60, CancellationToken cancellationToken = default);
+
         /// <summary>Assign a team permission scheme. Empty schemeId restores the system default.</summary>
         /// <remarks>Requires sysconsole_write_user_management_permissions and a supporting license. A supplied scheme must have team scope; assignment can change effective permissions.</remarks>
         Task SetTeamSchemeAsync(string teamId, string schemeId, CancellationToken cancellationToken = default);

@@ -13,6 +13,28 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostIntegrationsClient
     {
+        /// <summary>List available outgoing OAuth connections. Supply a team for team-scoped permissions, or omit it for system access.</summary>
+        Task<IList<OutgoingOAuthConnection>> GetOutgoingOAuthConnectionsAsync(string? teamId = null, int limit = 10, string? fromId = null,
+            string? audience = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Read a connection's metadata. The server does not return passwords or client secrets.</summary>
+        Task<OutgoingOAuthConnection> GetOutgoingOAuthConnectionAsync(string connectionId, CancellationToken cancellationToken = default);
+
+        /// <summary>Create an outgoing OAuth connection. Requires the configured feature, an Enterprise license, and manage_outgoing_oauth_connections.</summary>
+        Task<OutgoingOAuthConnection> CreateOutgoingOAuthConnectionAsync(OutgoingOAuthConnectionSettings settings,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Update a connection. Omitted credentials preserve the stored values.</summary>
+        Task<OutgoingOAuthConnection> UpdateOutgoingOAuthConnectionAsync(string connectionId, OutgoingOAuthConnectionSettings settings,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Delete an outgoing OAuth connection.</summary>
+        Task DeleteOutgoingOAuthConnectionAsync(string connectionId, CancellationToken cancellationToken = default);
+
+        /// <summary>Ask Mattermost to validate connection credentials with the OAuth provider. Supply settings, an existing connection ID, or both.</summary>
+        Task ValidateOutgoingOAuthConnectionAsync(OutgoingOAuthConnectionSettings? settings = null, string? connectionId = null,
+            CancellationToken cancellationToken = default);
+
         /// <summary>
         /// Open an interactive dialog.
         /// </summary>

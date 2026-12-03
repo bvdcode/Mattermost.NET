@@ -27,7 +27,12 @@ namespace Mattermost.Tests
         [OneTimeSetUp]
         public async Task Setup()
         {
-            string json = File.ReadAllText("secrets.json");
+            const string secretsFileName = "secrets.json";
+            if (!File.Exists(secretsFileName))
+            {
+                Assert.Ignore($"{secretsFileName} not found. Provide local Mattermost credentials to run the live tests.");
+            }
+            string json = await File.ReadAllTextAsync(secretsFileName);
             var secrets = JsonSerializer.Deserialize<Secrets>(json)!;
             email = secrets.Username;
             password = secrets.Password;

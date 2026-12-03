@@ -2,9 +2,11 @@ using Mattermost.Enums;
 using Mattermost.Models.Bots;
 using Mattermost.Models.Channels;
 using Mattermost.Models.Enums;
+using Mattermost.Models.PropertySystem;
 using Mattermost.Models.Users;
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -15,6 +17,33 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostUsersClient
     {
+        /// <summary>List custom profile field definitions visible to the authenticated user.</summary>
+        Task<IList<PropertyField>> GetCustomProfileAttributeFieldsAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Create a custom profile field. Requires system administration rights and an eligible server license.</summary>
+        Task<PropertyField> CreateCustomProfileAttributeFieldAsync(PropertyField field, CancellationToken cancellationToken = default);
+
+        /// <summary>Patch a custom profile field. Null patch properties are omitted.</summary>
+        Task<PropertyField> PatchCustomProfileAttributeFieldAsync(string fieldId, PropertyFieldPatch patch,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Delete a custom profile field and its values, subject to server permissions.</summary>
+        Task DeleteCustomProfileAttributeFieldAsync(string fieldId, CancellationToken cancellationToken = default);
+
+        /// <summary>Get the identifier of the custom profile attribute property group.</summary>
+        Task<string> GetCustomProfileAttributeGroupIdAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Get a user's visible custom profile values, keyed by field ID.</summary>
+        Task<IDictionary<string, JsonElement>> GetUserCustomProfileAttributesAsync(string userId, CancellationToken cancellationToken = default);
+
+        /// <summary>Patch the authenticated user's custom profile values. Unlisted field IDs are left unchanged.</summary>
+        Task<IDictionary<string, JsonElement>> PatchMyCustomProfileAttributesAsync(IReadOnlyDictionary<string, JsonElement> values,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Patch the specified user's custom profile values. Requires permission to edit the user and the affected fields.</summary>
+        Task<IDictionary<string, JsonElement>> PatchUserCustomProfileAttributesAsync(string userId,
+            IReadOnlyDictionary<string, JsonElement> values, CancellationToken cancellationToken = default);
+
         /// <summary>Request a password recovery email without authentication.</summary>
         /// <param name="email">Email address; surrounding whitespace is trimmed.</param>
         /// <param name="cancellationToken">Cancels the request, not an email already sent.</param>
@@ -118,6 +147,12 @@ namespace Mattermost
         /// <remarks>Requires sysconsole_read_user_management_users. Both active and deactivated accounts are included by default. This endpoint does not accept a statistics date range.</remarks>
         Task<long> GetUserReportCountAsync(string? teamId = null, string? role = null, bool hasNoTeam = false,
             bool hideActive = false, bool hideInactive = false, string? searchTerm = null,
+            UserReportGuestFilter? guestFilter = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Start an asynchronous user report export. Requires a system administrator and at least a Professional license.</summary>
+        /// <remarks>The server does not return a job ID.</remarks>
+        Task StartUserReportExportAsync(UserReportDateRange dateRange = UserReportDateRange.AllTime, string? teamId = null,
+            string? role = null, bool hideActive = false, bool hideInactive = false, string? searchTerm = null,
             UserReportGuestFilter? guestFilter = null, CancellationToken cancellationToken = default);
 
         /// <summary>Count users matching administrator filters. Requires Mattermost 5.26 or later.</summary>

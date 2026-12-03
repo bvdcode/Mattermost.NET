@@ -1,4 +1,5 @@
 using Mattermost.Models.Groups;
+using Mattermost.Models.Ldap;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,6 +10,19 @@ namespace Mattermost
     /// <remarks>Group endpoints require an applicable license. Custom groups also require EnableCustomGroups; LDAP links require LDAPGroups. Native feature, permission and visibility checks remain enforced.</remarks>
     public interface IMattermostGroupsClient
     {
+        /// <summary>Get a page of directory groups. Null filters include both linked and unlinked or configured and unconfigured groups.</summary>
+        Task<LdapGroupPage> GetLdapGroupsAsync(int page = 0, int perPage = 60, string? query = null, bool? isLinked = null,
+            bool? isConfigured = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Link a directory group by its LDAP primary key and return the corresponding Mattermost group.</summary>
+        Task<Group> LinkLdapGroupAsync(string remoteId, CancellationToken cancellationToken = default);
+
+        /// <summary>Unlink a directory group by its LDAP primary key.</summary>
+        Task UnlinkLdapGroupAsync(string remoteId, CancellationToken cancellationToken = default);
+
+        /// <summary>Create synchronized team and channel memberships for an eligible LDAP or LDAP-synced SAML user.</summary>
+        Task CreateLdapGroupSyncMembershipsAsync(string userId, CancellationToken cancellationToken = default);
+
         /// <summary>Get a page of visible groups with optional search filters.</summary>
         /// <remarks>Results exclude groups the caller cannot see. Counts and identifiers are optional; no automatic paging or totals request is performed.</remarks>
         Task<IList<Group>> GetGroupsAsync(int page = 0, int perPage = 60, GroupSearchOptions? options = null, CancellationToken cancellationToken = default);

@@ -1,8 +1,10 @@
 using Mattermost.Enums;
 using Mattermost.Constants;
 using Mattermost.Models.Channels;
+using Mattermost.Models.Federation;
 using Mattermost.Models.Responses;
 using Mattermost.Models.Teams;
+using Mattermost.Models.Users;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -15,6 +17,113 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostChannelsClient
     {
+        /// <summary>List member counts for groups represented in a channel. Requires a server license.</summary>
+        Task<IList<ChannelMemberCountByGroup>> GetChannelMemberCountsByGroupAsync(string channelId, bool includeTimezones = false,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>List channel members who are not in any of the specified Mattermost groups.</summary>
+        Task<UsersWithGroupsPage> GetChannelMembersOutsideGroupsAsync(string channelId, IReadOnlyCollection<string> groupIds,
+            int page = 0, int perPage = 60, CancellationToken cancellationToken = default);
+
+        /// <summary>Get a channel's moderation settings and role availability. Requires a server license.</summary>
+        Task<IList<ChannelModeration>> GetChannelModerationsAsync(string channelId, CancellationToken cancellationToken = default);
+
+        /// <summary>Update selected channel moderation roles. Null role values leave their permissions unchanged.</summary>
+        Task<IList<ChannelModeration>> PatchChannelModerationsAsync(string channelId, IReadOnlyCollection<ChannelModerationPatch> patches,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Read the channel ID to managed category name map for a team. Requires the feature and an Enterprise license.</summary>
+        Task<IDictionary<string, string>> GetTeamManagedChannelCategoriesAsync(string teamId, CancellationToken cancellationToken = default);
+
+        /// <summary>Set whether automatic translation is disabled for this user in the channel.</summary>
+        Task SetChannelMemberAutoTranslationDisabledAsync(string channelId, string userId, bool disabled,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>List a channel's views. The server supplies the total only when requested.</summary>
+        Task<ChannelViewPage> GetChannelViewsAsync(string channelId, int page = 0, int perPage = 60, bool includeTotalCount = false,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Read one view from the specified channel.</summary>
+        Task<ChannelView> GetChannelViewAsync(string channelId, string viewId, CancellationToken cancellationToken = default);
+
+        /// <summary>Create a view in a channel. Supply its title, type and any view-specific properties.</summary>
+        Task<ChannelView> CreateChannelViewAsync(string channelId, ChannelView view, CancellationToken cancellationToken = default);
+
+        /// <summary>Update selected view fields. Null patch properties are omitted.</summary>
+        Task<ChannelView> PatchChannelViewAsync(string channelId, string viewId, ChannelViewPatch patch,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Delete a view without deleting its channel or posts.</summary>
+        Task DeleteChannelViewAsync(string channelId, string viewId, CancellationToken cancellationToken = default);
+
+        /// <summary>Move a view to the specified nonnegative position and return the affected views.</summary>
+        Task<IList<ChannelView>> ReorderChannelViewAsync(string channelId, string viewId, long sortOrder,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Read the posts for a view, with optional property metadata from one property group.</summary>
+        Task<ChannelViewPostsResponse> GetPostsForChannelViewAsync(string channelId, string viewId, int page = 0, int perPage = 60,
+            string? propertyGroup = null, CancellationToken cancellationToken = default);
+
+        /// <summary>List shared channels visible to the caller in one team. Requires federation to be available.</summary>
+        Task<IList<SharedChannel>> GetSharedChannelsAsync(string teamId, int page = 0, int perPage = 60,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Get public metadata about a remote server visible through a shared channel.</summary>
+        Task<RemoteClusterInfo> GetRemoteClusterInfoAsync(string remoteId, bool includeDeleted = false,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>List remote servers connected to a shared channel visible to the caller.</summary>
+        Task<IList<RemoteClusterInfo>> GetSharedChannelRemotesAsync(string channelId, CancellationToken cancellationToken = default);
+
+        /// <summary>List channels shared with a remote server and their synchronization status.</summary>
+        Task<IList<SharedChannelRemote>> GetSharedChannelRemotesByRemoteClusterAsync(string remoteId, int page = 0, int perPage = 60,
+            bool includeUnconfirmed = false, bool excludeConfirmed = false, bool excludeHome = false, bool excludeRemote = false,
+            bool includeDeleted = false, CancellationToken cancellationToken = default);
+
+        /// <summary>Invite a connected remote server to a local channel. Requires permission to manage shared channels.</summary>
+        Task InviteRemoteClusterToChannelAsync(string remoteId, string channelId, CancellationToken cancellationToken = default);
+
+        /// <summary>Stop sharing a channel with a remote server. Returns false when the server reports no existing share.</summary>
+        Task<bool> UninviteRemoteClusterFromChannelAsync(string remoteId, string channelId, CancellationToken cancellationToken = default);
+
+        /// <summary>List a channel's bookmarks. Requires Mattermost 9.5 or later, a license, and permission to read the channel.</summary>
+        /// <param name="channelId">Channel identifier.</param>
+        /// <param name="bookmarksSince">Optional Unix millisecond timestamp for bookmarks added, changed or deleted since that time.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        Task<IList<ChannelBookmark>> GetChannelBookmarksAsync(string channelId, long? bookmarksSince = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Create a link or file bookmark. Requires permission to add bookmarks in the channel.</summary>
+        /// <param name="channelId">Channel identifier.</param>
+        /// <param name="bookmark">DisplayName and Type, plus LinkUrl for link or FileId for file. The server assigns identifiers and order.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        Task<ChannelBookmark> CreateChannelBookmarkAsync(string channelId, ChannelBookmark bookmark, CancellationToken cancellationToken = default);
+
+        /// <summary>Update selected bookmark fields. Requires permission to edit bookmarks in the channel.</summary>
+        /// <param name="channelId">Channel identifier.</param>
+        /// <param name="bookmarkId">Bookmark identifier.</param>
+        /// <param name="patch">Fields to update. Null properties are omitted. The bookmark type is immutable.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <returns>The updated bookmark and any deleted record it replaced.</returns>
+        Task<UpdateChannelBookmarkResponse> UpdateChannelBookmarkAsync(string channelId, string bookmarkId,
+            ChannelBookmarkPatch patch, CancellationToken cancellationToken = default);
+
+        /// <summary>Reorder a channel bookmark and shift other bookmarks. Requires permission to order bookmarks in the channel.</summary>
+        /// <param name="channelId">Channel identifier.</param>
+        /// <param name="bookmarkId">Bookmark identifier.</param>
+        /// <param name="sortOrder">New sort position, starting at zero.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <returns>Bookmarks returned by the server after reordering.</returns>
+        Task<IList<ChannelBookmark>> ReorderChannelBookmarkAsync(string channelId, string bookmarkId, long sortOrder,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Archive a channel bookmark. Requires permission to delete bookmarks in the channel.</summary>
+        /// <param name="channelId">Channel identifier.</param>
+        /// <param name="bookmarkId">Bookmark identifier.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <returns>The archived bookmark.</returns>
+        Task<ChannelBookmark> DeleteChannelBookmarkAsync(string channelId, string bookmarkId, CancellationToken cancellationToken = default);
+
         /// <summary>Assign a nonempty channel permission scheme to a channel.</summary>
         /// <remarks>Requires manage_system and a license. The scheme must have channel scope; the native endpoint rejects an empty scheme identifier.</remarks>
         Task SetChannelSchemeAsync(string channelId, string schemeId, CancellationToken cancellationToken = default);

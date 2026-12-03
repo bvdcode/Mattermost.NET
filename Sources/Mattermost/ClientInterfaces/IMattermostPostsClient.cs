@@ -16,6 +16,13 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostPostsClient
     {
+        /// <summary>Get a page of posts for reporting. Requires a system administrator and a supporting server license.</summary>
+        /// <remarks>Reuse the channel ID and pass the returned cursor unchanged. With a cursor, Mattermost uses the original filters,
+        /// while page size and metadata options are read from each request.</remarks>
+        Task<PostReportPage> GetPostReportAsync(string channelId, string? cursor = null, int perPage = 100, long startTime = 0,
+            PostReportTimeField timeField = PostReportTimeField.CreatedAt, bool descending = false, bool includeDeleted = false,
+            bool excludeSystemPosts = false, bool includeMetadata = false, CancellationToken cancellationToken = default);
+
         /// <summary>Send an ephemeral message visible only to one user.</summary>
         /// <param name="userId">Actual recipient user identifier; the me alias is not supported.</param>
         /// <param name="channelId">Channel in which the message is displayed.</param>
@@ -320,6 +327,33 @@ namespace Mattermost
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
         /// <remarks>Requires AllowSyncedDrafts. Does not delete posted messages.</remarks>
         Task DeleteDraftAsync(string channelId, string? threadId = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Queue a message for delivery. Requires Mattermost 10.3 or later, a license, and enabled scheduled posts.</summary>
+        /// <param name="post">Destination, delivery timestamp and message or attachments. Weekly recurrence also requires server support and a time zone.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <returns>The scheduled post with its server-assigned identifier and owner.</returns>
+        Task<ScheduledPost> CreateScheduledPostAsync(ScheduledPost post, CancellationToken cancellationToken = default);
+
+        /// <summary>List the authenticated user's scheduled posts for a team. Requires enabled scheduled posts and team access.</summary>
+        /// <param name="teamId">Team identifier.</param>
+        /// <param name="includeDirectChannels">Include scheduled posts in direct and group message channels.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <returns>Lists keyed by team identifier and, when requested, directChannels.</returns>
+        Task<IDictionary<string, IList<ScheduledPost>>> GetTeamScheduledPostsAsync(string teamId,
+            bool includeDirectChannels = false, CancellationToken cancellationToken = default);
+
+        /// <summary>Update the authenticated user's scheduled post before delivery.</summary>
+        /// <param name="post">A previously read scheduled post with its edited fields. Preserve its identifier, channel, owner and creation time.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <remarks>Replaces editable message fields. Set RepeatType to null to omit recurrence changes, or to an empty string to stop recurrence.</remarks>
+        /// <returns>The updated scheduled post.</returns>
+        Task<ScheduledPost> UpdateScheduledPostAsync(ScheduledPost post, CancellationToken cancellationToken = default);
+
+        /// <summary>Cancel and delete one of the authenticated user's scheduled posts.</summary>
+        /// <param name="scheduledPostId">Scheduled post identifier.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        /// <returns>The deleted scheduled post.</returns>
+        Task<ScheduledPost> DeleteScheduledPostAsync(string scheduledPostId, CancellationToken cancellationToken = default);
 
         /// <summary>Get followed threads and aggregate unread counts. Requires Mattermost 5.29 or later and access to the team.</summary>
         /// <param name="userId">User identifier or me. Access to another user requires edit_other_users.</param>
