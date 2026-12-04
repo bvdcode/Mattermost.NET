@@ -193,6 +193,11 @@ namespace Mattermost
         /// <remarks>Does not authenticate or send saved credentials. RegistrationEndpoint is empty when dynamic registration is disabled.</remarks>
         Task<OAuthServerMetadata> GetOAuthServerMetadataAsync(CancellationToken cancellationToken = default);
 
+        /// <summary>Register an OAuth client without authentication through Mattermost Dynamic Client Registration.</summary>
+        /// <remarks>Requires enabled OAuth and Dynamic Client Registration on the server. Native redirect restrictions apply. Use none for a public client or client_secret_post for a confidential client. Treat any returned client secret as a credential.</remarks>
+        Task<OAuthClientRegistration> RegisterOAuthClientAsync(IReadOnlyCollection<string> redirectUris, string? clientName = null,
+            string? clientUri = null, string? tokenEndpointAuthMethod = null, CancellationToken cancellationToken = default);
+
         /// <summary>List registered OAuth applications, including client secrets. Requires enabled OAuth service provider and manage_oauth.</summary>
         /// <param name="page">Zero-based page.</param>
         /// <param name="perPage">Positive page size.</param>

@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 591/608 (97.2%)
+- Implemented specification operations: 593/608 (97.5%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -19,6 +19,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Access Control | 18 / 18 |
 | Agents | 3 / 3 |
 | Audit Logs | 2 / 2 |
+| Boards | 1 / 1 |
 | Bookmarks | 5 / 5 |
 | Bots | 9 / 9 |
 | Brand | 3 / 3 |
@@ -44,7 +45,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | LDAP | 12 / 12 |
 | Logs | 1 / 1 |
 | Metrics | 1 / 1 |
-| OAuth | 9 / 10 |
+| OAuth | 10 / 10 |
 | Outgoing OAuth | 6 / 6 |
 | Permissions | 1 / 1 |
 | Plugins | 13 / 13 |
@@ -183,8 +184,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Boards
 
 ## POST /api/v4/boards - Create a board channel
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/boards.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/boards.yaml#L2) | `IMattermostClient.CreateBoardAsync`
+✅ Implemented
 
 # Bookmarks
 
@@ -1265,8 +1266,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/oauth/apps/register - Register OAuth client using Dynamic Client Registration
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/oauth.yaml#L358) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/oauth.yaml#L358) | `IMattermostClient.RegisterOAuthClientAsync`
+✅ Implemented
 
 ## PUT /api/v4/oauth/apps/{app_id} - Update an OAuth app
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/oauth.yaml#L142) | `IMattermostClient.UpdateOAuthAppAsync`

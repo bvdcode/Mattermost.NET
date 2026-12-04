@@ -86,6 +86,7 @@
         internal const string License = version + "/license";
         internal const string TrialLicense = version + "/trial-license";
         internal const string Channels = version + "/channels";
+        internal const string Boards = version + "/boards";
         internal const string WebSocket = version + "/websocket";
         internal const string GroupChannels = Channels + "/group";
         internal const string DefaultBaseUrl = "https://community.mattermost.com";
