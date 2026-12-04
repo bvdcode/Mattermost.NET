@@ -27,6 +27,17 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostSystemClient
     {
+        /// <summary>Get status information for the nodes in the server's high-availability cluster.</summary>
+        Task<IReadOnlyList<ClusterNodeStatus>> GetClusterStatusAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Download the server's support packet as a ZIP archive. Requires a supporting license and Manage System permission.</summary>
+        Task<byte[]> DownloadSupportPacketAsync(bool includeServerLogs = true, IReadOnlyCollection<string>? pluginIds = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Run a database integrity check through the Mattermost Local Mode Unix socket.</summary>
+        /// <remarks>Use a client connected to the Local Mode socket. No HTTP session is used. The check can temporarily slow down the server.</remarks>
+        Task<IReadOnlyList<DatabaseIntegrityResult>> CheckDatabaseIntegrityAsync(CancellationToken cancellationToken = default);
+
         /// <summary>Get the workspace's IP filters. Requires a supported Mattermost Cloud workspace and IP filter read permission.</summary>
         Task<IReadOnlyList<AllowedIpRange>> GetIpFiltersAsync(CancellationToken cancellationToken = default);
 

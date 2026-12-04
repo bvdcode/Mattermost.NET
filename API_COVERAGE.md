@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 539/608 (88.7%)
+- Implemented specification operations: 542/608 (89.1%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -22,6 +22,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Bots | 9 / 9 |
 | Brand | 3 / 3 |
 | Channels | 61 / 61 |
+| Cluster | 1 / 1 |
 | Commands | 10 / 10 |
 | Compliance | 4 / 4 |
 | Content Flagging | 14 / 14 |
@@ -59,7 +60,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Schemes | 7 / 7 |
 | Shared Channels | 7 / 7 |
 | Status | 6 / 7 |
-| System | 36 / 51 |
+| System | 38 / 51 |
 | Teams | 36 / 38 |
 | Terms Of Service | 2 / 2 |
 | Threads | 7 / 7 |
@@ -581,8 +582,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Cluster
 
 ## GET /api/v4/cluster/status - Get cluster status
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cluster.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cluster.yaml#L2) | `IMattermostClient.GetClusterStatusAsync`
+✅ Implemented
 
 # Commands
 
@@ -1909,8 +1910,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/system/support_packet - Download a zip file which contains helpful and useful information for troubleshooting your mattermost instance.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1723) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1723) | `IMattermostClient.DownloadSupportPacketAsync`
+✅ Implemented
 
 ## GET /api/v4/system/timezones - Retrieve a list of supported timezones
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L2) | `IMattermostClient.GetSupportedTimezonesAsync`
@@ -1965,8 +1966,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/integrity - Perform a database integrity check
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1697) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1697) | `IMattermostClient.CheckDatabaseIntegrityAsync`
+✅ Implemented
 
 ## POST /api/v4/license - Upload license file
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L853) | `—`
