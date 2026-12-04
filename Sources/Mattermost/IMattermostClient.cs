@@ -17,6 +17,7 @@ namespace Mattermost
         IMattermostRecapsClient,
         IMattermostContentFlaggingClient,
         IMattermostChannelsClient,
+        IMattermostCloudClient,
         IMattermostRemoteClustersClient,
         IMattermostTeamsClient,
         IMattermostFilesClient,

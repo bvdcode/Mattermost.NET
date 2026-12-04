@@ -1,4 +1,5 @@
 using Mattermost.Exceptions;
+using Mattermost.Models.Federation;
 using Mattermost.Models.Users;
 using System.Globalization;
 using System.Net;
@@ -176,6 +177,113 @@ namespace Mattermost.Tests
                 Assert.That(requests[1], Does.StartWith("GET /chat/api/v4/users/me HTTP/1.1\r\n"));
                 Assert.That(requests[1], Does.Contain("\r\nAuthorization: Bearer cloud-session-fixture\r\n"));
             }
+        }
+
+        [Test]
+        public async Task CwsWebhookSendsOnlyCloudCredentialAndDoesNotFollowRedirect()
+        {
+            using TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            using CancellationTokenSource timeout = new CancellationTokenSource(RequestTimeout);
+            const string response = "HTTP/1.1 307 Temporary Redirect\r\nConnection: close\r\nContent-Length: 0\r\n" +
+                "Location: /redirected\r\n\r\n";
+            Task<IList<string>> received = ReceiveAsync(listener, timeout.Token, response);
+            using MattermostClient client = new MattermostClient(GetServerUrl(listener) + "/chat", "user-api-fixture");
+            using JsonDocument payload = JsonDocument.Parse("""{"event":"test-fixture"}""");
+            MattermostClientException? error = await Assert.ThrowsAsync<MattermostClientException>(
+                () => client.PostCwsWebhookAsync("cloud-header-fixture", payload.RootElement, timeout.Token));
+            Assert.That(error!.StatusCode, Is.EqualTo(HttpStatusCode.TemporaryRedirect));
+            string request = (await received).Single();
+            Assert.That(request, Does.StartWith("POST /chat/api/v4/cloud/webhook HTTP/1.1\r\n"));
+            Assert.That(request, Does.Contain("\r\nX-Cloud-Token: cloud-header-fixture\r\n"));
+            Assert.That(request, Does.Not.Contain("\r\nAuthorization:"));
+            Assert.That(request, Does.Not.Contain("\r\nCookie:"));
+            Assert.That(request, Does.EndWith("""{"event":"test-fixture"}"""));
+        }
+
+        [Test]
+        public async Task RestrictedRequestsUseTheConfiguredProxyWithoutRedirectsOrCookies()
+        {
+            using TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            using CancellationTokenSource timeout = new CancellationTokenSource(RequestTimeout);
+            const string redirect = "HTTP/1.1 307 Temporary Redirect\r\nConnection: close\r\nContent-Length: 0\r\n" +
+                "Location: /unexpected\r\nSet-Cookie: MMAUTHTOKEN=redirect-fixture; Path=/\r\n\r\n";
+            const string cws = "HTTP/1.1 302 Found\r\nConnection: close\r\nContent-Length: 0\r\nLocation: /boards\r\n" +
+                "Token: cws-session-fixture\r\nSet-Cookie: MMAUTHTOKEN=login-fixture; Path=/\r\n\r\n";
+            Task<IList<string>> received = ReceiveAsync(listener, timeout.Token, cws, Response(UserJson), redirect, redirect,
+                Response("{\"sent_at\":1,\"recv_at\":2}"));
+            int ordinaryCalls = 0;
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler((request, _) =>
+            {
+                ordinaryCalls++;
+                Assert.That(request.Headers.Authorization?.Parameter, Is.EqualTo("cws-session-fixture"));
+                return Task.FromResult(ApiTestHttp.Json(HttpStatusCode.OK, UserJson));
+            })) { Timeout = RequestTimeout };
+            http.DefaultRequestHeaders.Add("X-Regular-Only", "ordinary-fixture");
+            const string origin = "http://mattermost.example.invalid";
+            Uri server = new Uri(origin + "/chat");
+            using MattermostClient client = new MattermostClient(server, http, handler =>
+            {
+                handler.Proxy = new WebProxy(GetServerUrl(listener));
+                handler.AllowAutoRedirect = true;
+                handler.UseCookies = true;
+                handler.CookieContainer.Add(server, new Cookie("MMAUTHTOKEN", "preexisting-fixture", "/"));
+            });
+
+            CwsLoginResult login = await client.LoginWithCwsTokenAsync("person@example.invalid", "cws-fixture", cancellationToken: timeout.Token);
+            Assert.That(login.RedirectLocation?.OriginalString, Is.EqualTo("/boards"));
+            Assert.That(await client.RunManualTestAsync("general", cancellationToken: timeout.Token), Is.EqualTo(new Uri("/unexpected", UriKind.Relative)));
+            using JsonDocument payload = JsonDocument.Parse("{}");
+            MattermostClientException? error = await Assert.ThrowsAsync<MattermostClientException>(
+                () => client.PostCwsWebhookAsync("cloud-fixture", payload.RootElement, timeout.Token));
+            Assert.That(error!.StatusCode, Is.EqualTo(HttpStatusCode.TemporaryRedirect));
+            RemoteClusterPing ping = await client.PingRemoteClusterAsync(new RemoteClusterCredentials("peer-id", "peer-fixture"), timeout.Token);
+            Assert.That(ping.ReceivedAt, Is.EqualTo(2));
+            Assert.That(ordinaryCalls, Is.Zero);
+            Assert.That((await client.GetMeAsync().WaitAsync(timeout.Token)).Id, Is.EqualTo(login.User.Id));
+            Assert.That(ordinaryCalls, Is.EqualTo(1));
+
+            IList<string> requests = await received;
+            Assert.That(requests[0], Does.StartWith("POST " + origin + "/chat/api/v4/users/login/cws HTTP/1.1\r\n"));
+            Assert.That(requests[1], Does.StartWith("GET " + origin + "/chat/api/v4/users/me HTTP/1.1\r\n"));
+            Assert.That(requests[1], Does.Contain("\r\nAuthorization: Bearer cws-session-fixture\r\n"));
+            Assert.That(requests[2], Does.StartWith("GET " + origin + "/chat/manualtest?test=general HTTP/1.1\r\n"));
+            Assert.That(requests[3], Does.StartWith("POST " + origin + "/chat/api/v4/cloud/webhook HTTP/1.1\r\n"));
+            Assert.That(requests[3], Does.Contain("\r\nX-Cloud-Token: cloud-fixture\r\n"));
+            Assert.That(requests[4], Does.StartWith("POST " + origin + "/chat/api/v4/remotecluster/ping HTTP/1.1\r\n"));
+            Assert.That(requests[4], Does.Contain("\r\nX-RemoteCluster-Token: peer-fixture\r\n"));
+            Assert.That(requests.Where((_, index) => index != 1).All(request => !request.Contains("\r\nAuthorization:", StringComparison.OrdinalIgnoreCase)), Is.True);
+            Assert.That(requests.All(request => !request.Contains("\r\nCookie:", StringComparison.OrdinalIgnoreCase) &&
+                !request.Contains("\r\nX-Regular-Only:", StringComparison.OrdinalIgnoreCase)), Is.True);
+        }
+
+        [Test]
+        public async Task ExternalTransportWithoutRestrictedConfigurationDoesNotSendRestrictedRequests()
+        {
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler((_, _) =>
+                throw new AssertionException("Restricted requests must not use the ordinary transport.")));
+            using MattermostClient client = new MattermostClient("http://127.0.0.1:1", http);
+            using JsonDocument payload = JsonDocument.Parse("{}");
+            await Assert.ThrowsAsync<InvalidOperationException>(() => client.LoginWithCwsTokenAsync("fixture", "cws-fixture"));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => client.RunManualTestAsync("general"));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => client.PostCwsWebhookAsync("cloud-fixture", payload.RootElement));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => client.PingRemoteClusterAsync(new RemoteClusterCredentials("peer-id", "peer-fixture")));
+        }
+
+        [Test]
+        public async Task DisposingClientDisposesOnlyTheOwnedRestrictedTransport()
+        {
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler((_, _) =>
+                Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)))) { Timeout = RequestTimeout };
+            Uri server = new Uri("http://127.0.0.1:1");
+            using MattermostClient client = new MattermostClient(server, "api-fixture", http, handler => handler.UseProxy = false);
+            HttpClient restricted = client.RestrictedHttpClient;
+            Assert.That(restricted.Timeout, Is.EqualTo(RequestTimeout));
+            client.Dispose();
+            await Assert.ThrowsAsync<ObjectDisposedException>(() => restricted.GetAsync(server));
+            using HttpResponseMessage probe = await http.GetAsync(server);
+            Assert.That(probe.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
 
         private static string GetServerUrl(TcpListener listener)

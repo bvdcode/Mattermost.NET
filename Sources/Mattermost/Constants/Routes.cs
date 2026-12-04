@@ -53,6 +53,8 @@
         internal const string Files = version + PublicFiles;
         internal const string Uploads = version + "/uploads";
         internal const string System = version + "/system";
+        internal const string Cloud = version + "/cloud";
+        internal const string HostedCustomer = version + "/hosted_customer";
         internal const string ServerLogs = version + "/logs";
         internal const string ServerAudits = version + "/audits";
         internal const string ServerAnalytics = version + "/analytics/old";

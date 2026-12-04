@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 593/608 (97.5%)
+- Implemented specification operations: 608/608 (100.0%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -24,6 +24,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Bots | 9 / 9 |
 | Brand | 3 / 3 |
 | Channels | 61 / 61 |
+| Cloud | 15 / 15 |
 | Cluster | 1 / 1 |
 | Commands | 10 / 10 |
 | Compliance | 4 / 4 |
@@ -524,64 +525,64 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Cloud
 
 ## GET /api/v4/cloud/check-cws-connection - Check CWS connection
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L382) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L382) | `IMattermostClient.CheckCwsConnectionAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/customer - Get cloud customer
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L62) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L62) | `IMattermostClient.GetCloudCustomerAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/installation - GET endpoint for Installation information
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L273) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L273) | `IMattermostClient.GetCloudInstallationAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/limits - Get cloud workspace limits
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L2) | `IMattermostClient.GetCloudLimitsAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/preview/modal_data - Get cloud preview modal data
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L436) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L436) | `IMattermostClient.GetCloudPreviewModalDataAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/products - Get cloud products
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L30) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L30) | `IMattermostClient.GetCloudProductsAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/subscription - Get cloud subscription
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L243) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L243) | `IMattermostClient.GetCloudSubscriptionAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/subscription/invoices - Get cloud subscription invoices
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L303) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L303) | `IMattermostClient.GetCloudInvoicesAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/subscription/invoices/{invoice_id}/pdf - Get cloud invoice PDF
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L335) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L335) | `IMattermostClient.DownloadCloudInvoicePdfAsync`
+✅ Implemented
 
 ## GET /api/v4/hosted_customer/signup_available - Check hosted signup availability
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L366) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L366) | `IMattermostClient.CheckHostedCustomerSignupAsync`
+✅ Implemented
 
 ## POST /api/v4/cloud/validate-business-email - Validate business email
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L176) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L176) | `IMattermostClient.ValidateCloudBusinessEmailAsync`
+✅ Implemented
 
 ## POST /api/v4/cloud/validate-workspace-business-email - Validate workspace business email
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L216) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L216) | `IMattermostClient.ValidateCloudWorkspaceBusinessEmailAsync`
+✅ Implemented
 
 ## POST /api/v4/cloud/webhook - POST endpoint for CWS Webhooks
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L412) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L412) | `IMattermostClient.PostCwsWebhookAsync`
+✅ Implemented
 
 ## PUT /api/v4/cloud/customer - Update cloud customer
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L91) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L91) | `IMattermostClient.UpdateCloudCustomerAsync`
+✅ Implemented
 
 ## PUT /api/v4/cloud/customer/address - Update cloud customer address
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L139) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L139) | `IMattermostClient.UpdateCloudCustomerAddressAsync`
+✅ Implemented
 
 # Cluster
 
