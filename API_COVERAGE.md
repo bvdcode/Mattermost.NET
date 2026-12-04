@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 512/608 (84.2%)
+- Implemented specification operations: 515/608 (84.7%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -57,7 +57,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Schemes | 7 / 7 |
 | Shared Channels | 7 / 7 |
 | Status | 6 / 7 |
-| System | 33 / 51 |
+| System | 36 / 51 |
 | Teams | 34 / 38 |
 | Terms Of Service | 2 / 2 |
 | Threads | 7 / 7 |
@@ -1835,8 +1835,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## DELETE /api/v4/system/e2e/ai_bridge - Reset AI bridge E2E test helper
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L406) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L406) | `IMattermostClient.ResetAgentBridgeTestAsync`
+✅ Implemented
 
 ## GET /api/v4/analytics/old - Get analytics
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1321) | `IMattermostClient.GetServerAnalyticsAsync`
@@ -1887,8 +1887,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/system/e2e/ai_bridge - Get AI bridge E2E test helper state
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L380) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L380) | `IMattermostClient.GetAgentBridgeTestStateAsync`
+✅ Implemented
 
 ## GET /api/v4/system/notices/{team_id} - Get notices for logged in user in specified team
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L198) | `IMattermostClient.GetProductNoticesAsync`
@@ -2023,8 +2023,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## PUT /api/v4/system/e2e/ai_bridge - Configure AI bridge E2E test helper
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L343) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L343) | `IMattermostClient.ConfigureAgentBridgeTestAsync`
+✅ Implemented
 
 ## PUT /api/v4/system/notices/view - Update notices as 'viewed'
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L249) | `IMattermostClient.MarkProductNoticesViewedAsync`

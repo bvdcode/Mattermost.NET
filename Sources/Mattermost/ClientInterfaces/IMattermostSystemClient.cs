@@ -36,6 +36,17 @@ namespace Mattermost
         /// <summary>List the language-model services available to the signed-in user.</summary>
         Task<IReadOnlyList<AgentService>> GetAgentServicesAsync(CancellationToken cancellationToken = default);
 
+        /// <summary>Read the end-to-end agent bridge fixture and recorded requests. Requires testing mode and Manage System permission.</summary>
+        Task<AgentBridgeTestState> GetAgentBridgeTestStateAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Replace the agent bridge with deterministic responses for an end-to-end test.</summary>
+        /// <remarks>Use only on isolated test servers. The fixture affects all users. Requires testing mode and Manage System permission.</remarks>
+        Task<AgentBridgeTestState> ConfigureAgentBridgeTestAsync(AgentBridgeTestConfiguration configuration,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Clear the agent bridge fixture and its recorded requests. Requires testing mode and Manage System permission.</summary>
+        Task ResetAgentBridgeTestAsync(CancellationToken cancellationToken = default);
+
         /// <summary>Acknowledge a received push notification. Returns the native status or notification object, or null when Mattermost sends no body.</summary>
         Task<JsonElement?> AcknowledgePushNotificationAsync(PushNotificationAcknowledgement acknowledgement,
             CancellationToken cancellationToken = default);
