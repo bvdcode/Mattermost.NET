@@ -17,6 +17,7 @@
         internal const string EphemeralMode = version + "/ephemeral_mode";
         internal const string PushNotificationAck = version + "/notifications/ack";
         internal const string CustomProfileAttributes = version + "/custom_profile_attributes";
+        internal const string ContentFlagging = version + "/content_flagging";
         internal const string Bots = version + "/bots";
         internal const string Jobs = version + "/jobs";
         internal const string CorePlugins = version + "/plugins";

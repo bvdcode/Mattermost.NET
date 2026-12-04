@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 472/608 (77.6%)
+- Implemented specification operations: 486/608 (79.9%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -22,6 +22,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Channels | 61 / 61 |
 | Commands | 10 / 10 |
 | Compliance | 4 / 4 |
+| Content Flagging | 14 / 14 |
 | Custom Profile Attributes | 8 / 8 |
 | Data Retention | 17 / 17 |
 | Delivery Tracking | 2 / 2 |
@@ -641,60 +642,60 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Content Flagging
 
 ## GET /api/v4/content_flagging/config - Get the system content flagging configuration
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L268) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L268) | `IMattermostClient.GetContentFlaggingConfigAsync`
+✅ Implemented
 
 ## GET /api/v4/content_flagging/fields - Get content flagging property fields
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L114) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L114) | `IMattermostClient.GetContentFlaggingFieldsAsync`
+✅ Implemented
 
 ## GET /api/v4/content_flagging/flag/config - Get content flagging configuration
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L2) | `IMattermostClient.GetContentFlaggingReportingOptionsAsync`
+✅ Implemented
 
 ## GET /api/v4/content_flagging/post/{post_id} - Get a flagged post with all its content.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L173) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L173) | `IMattermostClient.GetFlaggedPostAsync`
+✅ Implemented
 
 ## GET /api/v4/content_flagging/post/{post_id}/field_values - Get content flagging property field values for a post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L139) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L139) | `IMattermostClient.GetFlaggedPostFieldValuesAsync`
+✅ Implemented
 
 ## GET /api/v4/content_flagging/team/{team_id}/reviewers/search - Search content reviewers in a team
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L315) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L315) | `IMattermostClient.SearchContentReviewersAsync`
+✅ Implemented
 
 ## GET /api/v4/content_flagging/team/{team_id}/status - Get content flagging status for a team
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L33) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L33) | `IMattermostClient.GetTeamContentFlaggingEnabledAsync`
+✅ Implemented
 
 ## POST /api/v4/content_flagging/post/{post_id}/assign/{content_reviewer_id} - Assign a content reviewer to a flagged post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L356) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L356) | `IMattermostClient.AssignFlaggedPostReviewerAsync`
+✅ Implemented
 
 ## POST /api/v4/content_flagging/post/{post_id}/exposure_report - Generate and download a post exposure report
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L446) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L446) | `IMattermostClient.DownloadFlaggedPostExposureReportAsync`
+✅ Implemented
 
 ## POST /api/v4/content_flagging/post/{post_id}/flag - Flag a post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L68) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L68) | `IMattermostClient.FlagPostAsync`
+✅ Implemented
 
 ## POST /api/v4/content_flagging/post/{post_id}/report - Generate and download a flagged post report
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L395) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L395) | `IMattermostClient.DownloadFlaggedPostReportAsync`
+✅ Implemented
 
 ## PUT /api/v4/content_flagging/config - Update the system content flagging configuration
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L289) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L289) | `IMattermostClient.UpdateContentFlaggingConfigAsync`
+✅ Implemented
 
 ## PUT /api/v4/content_flagging/post/{post_id}/keep - Keep a flagged post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L236) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L236) | `IMattermostClient.KeepFlaggedPostAsync`
+✅ Implemented
 
 ## PUT /api/v4/content_flagging/post/{post_id}/remove - Remove a flagged post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L204) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L204) | `IMattermostClient.RemoveFlaggedPostAsync`
+✅ Implemented
 
 # Custom Profile Attributes
 

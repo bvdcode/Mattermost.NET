@@ -13,6 +13,7 @@ namespace Mattermost
         IMattermostGroupsClient,
         IMattermostUsersClient,
         IMattermostPostsClient,
+        IMattermostContentFlaggingClient,
         IMattermostChannelsClient,
         IMattermostTeamsClient,
         IMattermostFilesClient,
