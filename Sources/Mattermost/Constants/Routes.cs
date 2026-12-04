@@ -20,6 +20,8 @@
         internal const string ContentFlagging = version + "/content_flagging";
         internal const string Agents = version + "/agents";
         internal const string AgentServices = version + "/llmservices";
+        internal const string Recaps = version + "/recaps";
+        internal const string ScheduledRecaps = version + "/scheduled_recaps";
         internal const string Bots = version + "/bots";
         internal const string Jobs = version + "/jobs";
         internal const string CorePlugins = version + "/plugins";

@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 497/608 (81.7%)
+- Implemented specification operations: 512/608 (84.2%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -47,11 +47,13 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Preferences | 5 / 5 |
 | Properties | 9 / 9 |
 | Reactions | 3 / 3 |
+| Recaps | 8 / 8 |
 | Reports | 4 / 4 |
 | Roles | 5 / 5 |
 | Root | 1 / 1 |
 | SAML | 10 / 10 |
 | Scheduled Post | 4 / 4 |
+| Scheduled Recaps | 7 / 7 |
 | Schemes | 7 / 7 |
 | Shared Channels | 7 / 7 |
 | Status | 6 / 7 |
@@ -1515,36 +1517,36 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Recaps
 
 ## DELETE /api/v4/recaps/{recap_id} - Delete a recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L199) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L199) | `IMattermostClient.DeleteRecapAsync`
+✅ Implemented
 
 ## GET /api/v4/recaps - Get current user's recaps
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L56) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L56) | `IMattermostClient.GetRecapsAsync`
+✅ Implemented
 
 ## GET /api/v4/recaps/{recap_id} - Get a specific recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L164) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L164) | `IMattermostClient.GetRecapAsync`
+✅ Implemented
 
 ## GET /api/v4/recaps/limit_status - Get recap limit status for the current user
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L97) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L97) | `IMattermostClient.GetRecapLimitStatusAsync`
+✅ Implemented
 
 ## POST /api/v4/recaps - Create a channel recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L2) | `IMattermostClient.CreateRecapAsync`
+✅ Implemented
 
 ## POST /api/v4/recaps/{recap_id}/read - Mark a recap as read
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L235) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L235) | `IMattermostClient.MarkRecapAsReadAsync`
+✅ Implemented
 
 ## POST /api/v4/recaps/{recap_id}/regenerate - Regenerate a recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L271) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L271) | `IMattermostClient.RegenerateRecapAsync`
+✅ Implemented
 
 ## POST /api/v4/recaps/mark_viewed - Mark all of the authenticated user's finished recaps as viewed
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L124) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L124) | `IMattermostClient.MarkRecapsAsViewedAsync`
+✅ Implemented
 
 # Remote Clusters
 
@@ -1705,32 +1707,32 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Scheduled recaps
 
 ## DELETE /api/v4/scheduled_recaps/{scheduled_recap_id} - Delete a scheduled recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L311) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L311) | `IMattermostClient.DeleteScheduledRecapAsync`
+✅ Implemented
 
 ## GET /api/v4/scheduled_recaps - Get current user's scheduled recaps
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L114) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L114) | `IMattermostClient.GetScheduledRecapsAsync`
+✅ Implemented
 
 ## GET /api/v4/scheduled_recaps/{scheduled_recap_id} - Get a scheduled recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L157) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L157) | `IMattermostClient.GetScheduledRecapAsync`
+✅ Implemented
 
 ## POST /api/v4/scheduled_recaps - Create a scheduled recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L2) | `IMattermostClient.CreateScheduledRecapAsync`
+✅ Implemented
 
 ## POST /api/v4/scheduled_recaps/{scheduled_recap_id}/pause - Pause a scheduled recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L349) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L349) | `IMattermostClient.PauseScheduledRecapAsync`
+✅ Implemented
 
 ## POST /api/v4/scheduled_recaps/{scheduled_recap_id}/resume - Resume a scheduled recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L387) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L387) | `IMattermostClient.ResumeScheduledRecapAsync`
+✅ Implemented
 
 ## PUT /api/v4/scheduled_recaps/{scheduled_recap_id} - Update a scheduled recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L194) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L194) | `IMattermostClient.UpdateScheduledRecapAsync`
+✅ Implemented
 
 # Schemes
 
