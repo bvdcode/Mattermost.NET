@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 542/608 (89.1%)
+- Implemented specification operations: 554/608 (91.1%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -51,6 +51,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Properties | 9 / 9 |
 | Reactions | 3 / 3 |
 | Recaps | 8 / 8 |
+| Remote Clusters | 12 / 12 |
 | Reports | 4 / 4 |
 | Roles | 5 / 5 |
 | Root | 1 / 1 |
@@ -1554,52 +1555,52 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Remote Clusters
 
 ## DELETE /api/v4/remotecluster/{remote_id} - Delete a remote cluster.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L200) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L200) | `IMattermostClient.DeleteRemoteClusterAsync`
+✅ Implemented
 
 ## GET /api/v4/remotecluster - Get a list of remote clusters.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L2) | `IMattermostClient.GetRemoteClustersAsync`
+✅ Implemented
 
 ## GET /api/v4/remotecluster/{remote_id} - Get a remote cluster.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L129) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L129) | `IMattermostClient.GetRemoteClusterAsync`
+✅ Implemented
 
 ## PATCH /api/v4/remotecluster/{remote_id} - Patch a remote cluster.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L159) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L159) | `IMattermostClient.PatchRemoteClusterAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster - Create a new remote cluster.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L72) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L72) | `IMattermostClient.CreateRemoteClusterAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/{remote_id}/generate_invite - Generate invite code.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L228) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L228) | `IMattermostClient.GenerateRemoteClusterInviteAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/{user_id}/image - Set profile image for a remote user.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L439) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L439) | `IMattermostClient.SetRemoteClusterProfileImageAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/accept_invite - Accept a remote cluster invite code.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L262) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L262) | `IMattermostClient.AcceptRemoteClusterInviteAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/confirm_invite - Confirm an invite with a remote cluster.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L367) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L367) | `IMattermostClient.ConfirmRemoteClusterInviteAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/msg - Receive a remote cluster message.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L337) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L337) | `IMattermostClient.SendRemoteClusterMessageAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/ping - Receive a ping from a remote cluster.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L307) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L307) | `IMattermostClient.PingRemoteClusterAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/upload/{upload_id} - Upload file data for a remote upload session.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L393) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L393) | `IMattermostClient.UploadRemoteClusterDataAsync`
+✅ Implemented
 
 # Reports
 

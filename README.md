@@ -249,7 +249,18 @@ new MattermostClient(string serverUrl, HttpClient httpClient);
 new MattermostClient(Uri serverUri, HttpClient httpClient);
 new MattermostClient(string serverUrl, string apiKey, HttpClient httpClient);
 new MattermostClient(Uri serverUri, string apiKey, HttpClient httpClient);
+new MattermostClient(Uri serverUri, HttpClient httpClient, Action<HttpClientHandler> configureRestrictedHttpHandler);
+new MattermostClient(Uri serverUri, string apiKey, HttpClient httpClient, Action<HttpClientHandler> configureRestrictedHttpHandler);
 ```
+
+CWS sign-in, CWS webhooks, manual server tests, and remote cluster peer requests do not follow redirects or use cookies. When supplying an external `HttpClient`, configure a dedicated handler for these calls; they fail before sending if it is not configured. For example, use the same proxy as your ordinary client:
+
+```csharp
+using var client = new MattermostClient(new Uri(server), token, httpClient,
+    restricted => restricted.Proxy = new WebProxy("http://corp-proxy:8080"));
+```
+
+Mattermost.NET owns this separate handler, copies the ordinary client's timeout at construction, and does not copy its default request headers. Clients using the built-in transport do not need additional configuration.
 
 ---
 
