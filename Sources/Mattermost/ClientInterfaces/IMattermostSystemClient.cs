@@ -565,6 +565,16 @@ namespace Mattermost
         /// <remarks>The server returns HTTP 404 if no brand image has been uploaded.</remarks>
         Task<byte[]> GetBrandImageAsync(CancellationToken cancellationToken = default);
 
+        /// <summary>Fetch an image via the configured Mattermost image proxy.</summary>
+        /// <remarks>Requires authentication and an enabled image proxy. Accepts an absolute HTTP(S) URL or a root-relative image path on Mattermost.</remarks>
+        Task<byte[]> GetImageByUrlAsync(string imageUrl, CancellationToken cancellationToken = default);
+
+        /// <summary>Run a native manual test on an isolated Mattermost instance with testing mode enabled.</summary>
+        /// <remarks>Uses a separate transport that does not send or store authentication cookies. A test can create server-side fixtures, including a disposable user and team when both names are provided.</remarks>
+        /// <returns>The native redirect location, without following it, or null when the server completes without redirecting.</returns>
+        Task<Uri?> RunManualTestAsync(string test, string? uniqueId = null, string? username = null, string? teamName = null,
+            CancellationToken cancellationToken = default);
+
         /// <summary>Replace the server's custom brand image. Requires edit_brand permission.</summary>
         /// <param name="image">Nonempty image bytes, copied before authentication and buffered in memory. Native file-size, format and resolution limits apply.</param>
         /// <param name="fileName">Multipart filename; surrounding whitespace is removed.</param>

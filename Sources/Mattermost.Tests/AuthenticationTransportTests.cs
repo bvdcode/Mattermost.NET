@@ -113,6 +113,30 @@ namespace Mattermost.Tests
             await Assert.ThrowsAsync<ObjectDisposedException>(() => http.GetAsync("https://mattermost.example"));
         }
 
+        [Test]
+        public async Task ManualTestReturnsRedirectWithoutFollowingItOrRetainingItsCookie()
+        {
+            using TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            string server = GetServerUrl(listener);
+            using CancellationTokenSource timeout = new CancellationTokenSource(RequestTimeout);
+            const string response = "HTTP/1.1 307 Temporary Redirect\r\nConnection: close\r\nContent-Length: 0\r\n" +
+                "Location: /channels/town-square\r\nSet-Cookie: MMAUTHTOKEN=manual-fixture; Path=/\r\n\r\n";
+            Task<IList<string>> received = ReceiveAsync(listener, timeout.Token, response, Response(UserJson), Response(UserJson));
+            using MattermostClient client = new MattermostClient(server + "/chat", "api-token");
+
+            Uri? location = await client.RunManualTestAsync(" general ", "id&value", "fixture-name", "Team #1", timeout.Token);
+            Assert.That(location?.OriginalString, Is.EqualTo("/channels/town-square"));
+            await client.GetMeAsync().WaitAsync(timeout.Token);
+            IList<string> requests = await received;
+            Assert.That(requests[0], Does.StartWith(
+                "GET /chat/manualtest?test=general&uid=id%26value&username=fixture-name&teamname=Team%20%231 HTTP/1.1\r\n"));
+            Assert.That(requests[0], Does.Not.Contain("\r\nAuthorization:"));
+            Assert.That(requests.Skip(1).All(request => request.StartsWith("GET /chat/api/v4/users/me HTTP/1.1\r\n", StringComparison.Ordinal)), Is.True);
+            Assert.That(requests.Skip(1).All(request => request.Contains("\r\nAuthorization: Bearer api-token\r\n", StringComparison.Ordinal)), Is.True);
+            Assert.That(requests.All(request => !request.Contains("\r\nCookie:", StringComparison.OrdinalIgnoreCase)), Is.True);
+        }
+
         private static string GetServerUrl(TcpListener listener)
         {
             IPEndPoint address = (IPEndPoint)listener.LocalEndpoint;

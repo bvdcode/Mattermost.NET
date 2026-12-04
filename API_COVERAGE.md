@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 574/608 (94.4%)
+- Implemented specification operations: 576/608 (94.7%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -62,7 +62,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Schemes | 7 / 7 |
 | Shared Channels | 7 / 7 |
 | Status | 7 / 7 |
-| System | 49 / 51 |
+| System | 51 / 51 |
 | Teams | 38 / 38 |
 | Terms Of Service | 2 / 2 |
 | Threads | 7 / 7 |
@@ -1864,8 +1864,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/image - Get an image by url
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1574) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1574) | `IMattermostClient.GetImageByUrlAsync`
+✅ Implemented
 
 ## GET /api/v4/latest_version - Get latest public server release information
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1366) | `IMattermostClient.GetLatestServerReleaseAsync`
@@ -1936,8 +1936,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /manualtest - Run manual testing helpers
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L150) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L150) | `IMattermostClient.RunManualTestAsync`
+✅ Implemented
 
 ## POST /api/v4/caches/invalidate - Invalidate all the caches
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1147) | `IMattermostClient.InvalidateServerCachesAsync`

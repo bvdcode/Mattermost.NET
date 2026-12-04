@@ -65,6 +65,8 @@
         internal const string EmailTest = version + "/email/test";
         internal const string AuditLogCertificate = version + "/audit_logs/certificate";
         internal const string ServerRestart = version + "/restart";
+        internal const string ImageProxy = version + "/image";
+        internal const string ManualTest = "/manualtest";
         internal const string NotificationTest = version + "/notifications/test";
         internal const string Usage = version + "/usage";
         internal const string UserReports = version + "/reports/users";
