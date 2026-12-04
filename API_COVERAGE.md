@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 515/608 (84.7%)
+- Implemented specification operations: 536/608 (88.2%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -16,6 +16,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 
 | Category | Implemented / total |
 |---|---|
+| Access Control | 18 / 18 |
 | Agents | 3 / 3 |
 | Bookmarks | 5 / 5 |
 | Bots | 9 / 9 |
@@ -58,12 +59,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Shared Channels | 7 / 7 |
 | Status | 6 / 7 |
 | System | 36 / 51 |
-| Teams | 34 / 38 |
+| Teams | 36 / 38 |
 | Terms Of Service | 2 / 2 |
 | Threads | 7 / 7 |
 | Uploads | 3 / 3 |
 | Usage | 3 / 3 |
-| Users | 60 / 77 |
+| Users | 61 / 77 |
 | Views | 7 / 7 |
 | Webhooks | 11 / 11 |
 
@@ -79,76 +80,76 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Access Control
 
 ## DELETE /api/v4/access_control_policies/{policy_id} - Delete an access control policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L302) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L302) | `IMattermostClient.DeleteAccessControlPolicyAsync`
+✅ Implemented
 
 ## DELETE /api/v4/access_control_policies/{policy_id}/unassign - Unassign an access control policy from channels or teams
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L435) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L435) | `IMattermostClient.UnassignAccessControlPolicyAsync`
+✅ Implemented
 
 ## GET /api/v4/access_control_policies/{policy_id} - Get an access control policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L269) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L269) | `IMattermostClient.GetAccessControlPolicyAsync`
+✅ Implemented
 
 ## GET /api/v4/access_control_policies/{policy_id}/activate - Activate or deactivate an access control policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L336) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L336) | `IMattermostClient.SetAccessControlPolicyAutoAddAsync`
+✅ Implemented
 
 ## GET /api/v4/access_control_policies/{policy_id}/resources/channels - Get channels for an access control policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L489) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L489) | `IMattermostClient.GetAccessControlPolicyChannelsAsync`
+✅ Implemented
 
 ## GET /api/v4/access_control_policies/cel/autocomplete/fields - Get autocomplete fields for access control policies
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L230) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L230) | `IMattermostClient.GetAccessControlAutocompleteFieldsAsync`
+✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/access_control/attributes - Get access control attributes for a channel
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L576) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L576) | `IMattermostClient.GetChannelAccessControlAttributesAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/{policy_id}/assign - Assign an access control policy to channels or teams
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L381) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L381) | `IMattermostClient.AssignAccessControlPolicyAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/{policy_id}/resources/channels/search - Search channels for an access control policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L536) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L536) | `IMattermostClient.SearchAccessControlPolicyChannelsAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/cel/check - Check an access control policy expression
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L33) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L33) | `IMattermostClient.CheckAccessControlExpressionAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/cel/simulate_users - Simulate an access control policy decision for an explicit user list
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L148) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L148) | `IMattermostClient.SimulateAccessControlPolicyAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/cel/test - Test an access control policy expression
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L117) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L117) | `IMattermostClient.TestAccessControlExpressionAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/cel/validate_requester - Validate if the current user matches a CEL expression
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L70) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L70) | `IMattermostClient.ValidateAccessControlExpressionForCurrentUserAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/cel/visual_ast - Get the visual AST for a CEL expression
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L614) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L614) | `IMattermostClient.GetAccessControlVisualExpressionAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/search - Search access control policies
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L199) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L199) | `IMattermostClient.SearchAccessControlPoliciesAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control/decisions/actions/search - Search allowed actions for the current user (render-time decision)
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L679) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L679) | `IMattermostClient.GetChannelAccessControlDecisionsAsync`
+✅ Implemented
 
 ## PUT /api/v4/access_control_policies - Create an access control policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L2) | `IMattermostClient.SaveAccessControlPolicyAsync`
+✅ Implemented
 
 ## PUT /api/v4/access_control_policies/activate - Activate or deactivate access control policies
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L645) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L645) | `IMattermostClient.SetAccessControlPoliciesAutoAddAsync`
+✅ Implemented
 
 # Agents
 
@@ -2057,12 +2058,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/teams/{team_id}/access_control/attributes - Get the access control attributes governing a team
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L992) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L992) | `IMattermostClient.GetTeamAccessControlAttributesAsync`
+✅ Implemented
 
 ## GET /api/v4/teams/{team_id}/access_control/policy - Get the access control policy for a team
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L948) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L948) | `IMattermostClient.GetTeamAccessControlPolicyAsync`
+✅ Implemented
 
 ## GET /api/v4/teams/{team_id}/image - Get the team icon
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L1065) | `IMattermostClient.GetTeamImageAsync`
@@ -2343,8 +2344,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/users/sessions/attributes/manifest - Get the session attributes manifest
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2128) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2128) | `IMattermostClient.GetSessionAttributesManifestAsync`
+✅ Implemented
 
 ## GET /api/v4/users/stats - Get total count of users in the system
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L959) | `IMattermostClient.GetTotalUserCountAsync`
