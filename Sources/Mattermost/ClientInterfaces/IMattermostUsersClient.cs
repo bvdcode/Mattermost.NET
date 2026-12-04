@@ -95,6 +95,10 @@ namespace Mattermost
         Task NotifyAdminAsync(string requiredPlan, string requiredFeature, bool trialNotification = false,
             CancellationToken cancellationToken = default);
 
+        /// <summary>Manually process queued upgrade or trial notification posts for system administrators.</summary>
+        /// <remarks>Requires manage_system and EnableAPITriggerAdminNotifications. The server controls when queued notifications may be sent.</remarks>
+        Task TriggerNotifyAdminPostsAsync(bool trialNotification = false, CancellationToken cancellationToken = default);
+
         /// <summary>Find a user by the exact external authentication identifier.</summary>
         /// <param name="authData">Identifier containing 1 through 128 UTF-8 bytes. Whitespace and case are preserved.</param>
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
@@ -348,6 +352,11 @@ namespace Mattermost
         /// <remarks>Requires manage_system. Does not revoke or modify tokens.</remarks>
         Task<long> GetNonCompliantUserAccessTokenCountAsync(CancellationToken cancellationToken = default);
 
+        /// <summary>Permanently revoke active personal access tokens that violate the server's maximum-lifetime policy, and their sessions.</summary>
+        /// <remarks>Requires manage_system and a configured lifetime policy. Use GetNonCompliantUserAccessTokenCountAsync to preview the number of affected tokens.</remarks>
+        /// <returns>The number of revoked tokens.</returns>
+        Task<long> RevokeNonCompliantUserAccessTokensAsync(CancellationToken cancellationToken = default);
+
         /// <summary>Create an email/password account using the current authenticated session.</summary>
         /// <param name="username">New username.</param>
         /// <param name="email">Email address.</param>
@@ -424,6 +433,22 @@ namespace Mattermost
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
         /// <remarks>Requires ownership or edit_other_users. Does not delete personal access tokens; a valid access token can create a new session.</remarks>
         Task RevokeAllUserSessionsAsync(string userId, CancellationToken cancellationToken = default);
+
+        /// <summary>Revoke every user's current sessions, including the caller's. Requires manage_system.</summary>
+        Task RevokeSessionsFromAllUsersAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Permanently delete all users and their associated data, including posts, through Mattermost Local Mode.</summary>
+        /// <remarks>Use a client connected to the Local Mode Unix socket. The operation is irreversible and sends no HTTP session.</remarks>
+        Task PermanentlyDeleteAllUsersAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Migrate accounts from the specified native authentication provider to LDAP.</summary>
+        /// <remarks>Requires manage_system, an eligible license and a configured LDAP service. The match field is typically email or username. Set force only to proceed when the server reports mismatches.</remarks>
+        Task MigrateAuthToLdapAsync(string from, string matchField, bool force = false, CancellationToken cancellationToken = default);
+
+        /// <summary>Migrate accounts from the specified native authentication provider to SAML.</summary>
+        /// <remarks>Requires manage_system, an eligible license and a configured SAML service. Supply explicit native user mappings, or pass an empty map and request automatic matching only when identities match in both systems.</remarks>
+        Task MigrateAuthToSamlAsync(string from, IReadOnlyDictionary<string, string> matches, bool auto = false,
+            CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get current authorized user information.

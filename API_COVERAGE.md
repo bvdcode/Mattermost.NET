@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 579/608 (95.2%)
+- Implemented specification operations: 585/608 (96.2%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -69,7 +69,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Threads | 7 / 7 |
 | Uploads | 3 / 3 |
 | Usage | 3 / 3 |
-| Users | 65 / 77 |
+| Users | 71 / 77 |
 | Views | 7 / 7 |
 | Webhooks | 11 / 11 |
 
@@ -2261,8 +2261,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Users
 
 ## DELETE /api/v4/users - Permanent delete all users
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L666) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L666) | `IMattermostClient.PermanentlyDeleteAllUsersAsync`
+✅ Implemented
 
 ## DELETE /api/v4/users/{user_id} - Deactivate a user account.
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1157) | `IMattermostClient.DeactivateUserAsync`
@@ -2473,12 +2473,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/migrate_auth/ldap - Migrate user accounts authentication type to LDAP.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3207) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3207) | `IMattermostClient.MigrateAuthToLdapAsync`
+✅ Implemented
 
 ## POST /api/v4/users/migrate_auth/saml - Migrate user accounts authentication type to SAML.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3255) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3255) | `IMattermostClient.MigrateAuthToSamlAsync`
+✅ Implemented
 
 ## POST /api/v4/users/notify-admin - Save notify-admin intent
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L338) | `IMattermostClient.NotifyAdminAsync`
@@ -2497,8 +2497,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/sessions/revoke/all - Revoke all sessions from all users.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3054) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3054) | `IMattermostClient.RevokeSessionsFromAllUsersAsync`
+✅ Implemented
 
 ## POST /api/v4/users/tokens/disable - Disable personal access token
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2729) | `IMattermostClient.DisableUserAccessTokenAsync`
@@ -2509,8 +2509,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/tokens/non_compliant/revoke - Revoke non-compliant personal access tokens
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2650) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2650) | `IMattermostClient.RevokeNonCompliantUserAccessTokensAsync`
+✅ Implemented
 
 ## POST /api/v4/users/tokens/revoke - Revoke a user access token
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2574) | `IMattermostClient.RevokeUserAccessTokenAsync`
@@ -2525,8 +2525,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/trigger-notify-admin-posts - Trigger notify-admin posts
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L366) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L366) | `IMattermostClient.TriggerNotifyAdminPostsAsync`
+✅ Implemented
 
 ## POST /api/v4/users/usernames - Get users by usernames
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L768) | `IMattermostClient.GetUsersByUsernamesAsync`
