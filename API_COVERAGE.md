@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 568/608 (93.4%)
+- Implemented specification operations: 574/608 (94.4%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -62,7 +62,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Schemes | 7 / 7 |
 | Shared Channels | 7 / 7 |
 | Status | 7 / 7 |
-| System | 43 / 51 |
+| System | 49 / 51 |
 | Teams | 38 / 38 |
 | Terms Of Service | 2 / 2 |
 | Threads | 7 / 7 |
@@ -1832,8 +1832,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # System
 
 ## DELETE /api/v4/license - Remove license file
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L892) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L892) | `IMattermostClient.RemoveServerLicenseAsync`
+✅ Implemented
 
 ## DELETE /api/v4/server_busy - Clears the server busy (high load) flag
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1496) | `IMattermostClient.ClearServerBusyAsync`
@@ -1920,8 +1920,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/trial-license/prev - Get last trial license used
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1087) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1087) | `IMattermostClient.GetPreviousTrialLicenseAsync`
+✅ Implemented
 
 ## GET /api/v4/upgrade_to_enterprise/allowed - Check if the user is allowed to upgrade to Enterprise Edition
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1659) | `IMattermostClient.CheckEnterpriseUpgradeAllowedAsync`
@@ -1972,12 +1972,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/license - Upload license file
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L853) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L853) | `IMattermostClient.UploadServerLicenseAsync`
+✅ Implemented
 
 ## POST /api/v4/license/preview - Preview license file
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L916) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L916) | `IMattermostClient.PreviewServerLicenseAsync`
+✅ Implemented
 
 ## POST /api/v4/logs - Add log message
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1207) | `IMattermostClient.AddClientLogAsync`
@@ -2012,12 +2012,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/trial-license - Request and install a trial license for your server
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1051) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1051) | `IMattermostClient.RequestTrialLicenseAsync`
+✅ Implemented
 
 ## POST /api/v4/upgrade_to_enterprise - Executes an inplace upgrade from Team Edition to Enterprise Edition
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1599) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1599) | `IMattermostClient.StartEnterpriseUpgradeAsync`
+✅ Implemented
 
 ## PUT /api/v4/config - Update configuration
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L670) | `IMattermostClient.UpdateServerConfigAsync`

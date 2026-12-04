@@ -6,6 +6,7 @@ using Mattermost.Models.Compliance;
 using Mattermost.Models.Health;
 using Mattermost.Models.Jobs;
 using Mattermost.Models.Ldap;
+using Mattermost.Models.Licensing;
 using Mattermost.Models.Notices;
 using Mattermost.Models.Plugins;
 using Mattermost.Models.Responses;
@@ -375,6 +376,10 @@ namespace Mattermost
         /// <remarks>Requires manage_system. The server may report an upgrade error inside an HTTP 200 response; inspect Error. This read does not start an upgrade or restart the server.</remarks>
         Task<EnterpriseUpgradeStatus> GetEnterpriseUpgradeStatusAsync(CancellationToken cancellationToken = default);
 
+        /// <summary>Start an in-place upgrade from Team Edition to Enterprise Edition. Requires manage_system.</summary>
+        /// <remarks>Successful completion means the server queued the upgrade. Use GetEnterpriseUpgradeStatusAsync to monitor it before requesting a restart.</remarks>
+        Task StartEnterpriseUpgradeAsync(CancellationToken cancellationToken = default);
+
         /// <summary>Read server-reported seat and post-history limits.</summary>
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
         /// <remarks>Requires authentication. User/guest limits and counts require both system administrator status and sysconsole_read_user_management_users; otherwise those fields are zero, while history fields remain available.</remarks>
@@ -682,6 +687,27 @@ namespace Mattermost
         /// <param name="cancellationToken">Cancels the request and, when requested, authentication.</param>
         /// <returns>Native string values. The server determines which license fields are visible.</returns>
         Task<IDictionary<string, string>> GetClientLicenseAsync(bool authenticated = false, CancellationToken cancellationToken = default);
+
+        /// <summary>Validate a signed license file and read its metadata without applying it. Requires Mattermost 10.9 or later.</summary>
+        /// <remarks>Requires manage_license_information and an unrestricted administrator session. Returned metadata can include customer information.</remarks>
+        Task<ServerLicense> PreviewServerLicenseAsync(byte[] licenseFile, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Apply a signed license file and return its metadata.</summary>
+        /// <remarks>Requires manage_license_information and an unrestricted administrator session. Installing a license changes the active entitlements.</remarks>
+        Task<ServerLicense> UploadServerLicenseAsync(byte[] licenseFile, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the active server license. Requires manage_license_information and an unrestricted administrator session.</summary>
+        /// <remarks>The server may fall back to its built-in edition entitlements after removal.</remarks>
+        Task RemoveServerLicenseAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Ask the server to obtain and install an Enterprise trial license.</summary>
+        /// <remarks>Requires manage_license_information, an unrestricted administrator session, and trial eligibility. The server contacts its licensing service and shares server and account details; supplying contact information also includes that data. Explicit terms acceptance is required by the server. Marketing email consent is optional.</remarks>
+        Task RequestTrialLicenseAsync(int users, bool termsAccepted, bool receiveEmailsAccepted = false, TrialLicenseContact? contact = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Read the last trial license as native client license fields.</summary>
+        /// <remarks>Requires an authenticated session. When no previous trial exists, the server reports IsLicensed=false. The server may omit identifying fields based on permissions.</remarks>
+        Task<IDictionary<string, string>> GetPreviousTrialLicenseAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Get the monthly active user load relative to the licensed user limit. Requires authentication and Mattermost 10.8 or later.</summary>
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
