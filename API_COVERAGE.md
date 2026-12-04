@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 456/608 (75.0%)
+- Implemented specification operations: 608/608 (100.0%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -16,47 +16,62 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 
 | Category | Implemented / total |
 |---|---|
+| Access Control | 18 / 18 |
+| Agents | 3 / 3 |
+| Audit Logs | 2 / 2 |
+| Boards | 1 / 1 |
 | Bookmarks | 5 / 5 |
 | Bots | 9 / 9 |
 | Brand | 3 / 3 |
 | Channels | 61 / 61 |
+| Cloud | 15 / 15 |
+| Cluster | 1 / 1 |
 | Commands | 10 / 10 |
 | Compliance | 4 / 4 |
+| Content Flagging | 14 / 14 |
 | Custom Profile Attributes | 8 / 8 |
 | Data Retention | 17 / 17 |
+| Delivery Tracking | 2 / 2 |
+| Elasticsearch | 2 / 2 |
 | Emoji | 9 / 9 |
-| Exports | 3 / 4 |
+| Ephemeral Mode | 3 / 3 |
+| Exports | 4 / 4 |
 | Files | 12 / 12 |
 | Groups | 26 / 26 |
 | Health | 3 / 3 |
 | Imports | 2 / 2 |
-| Integration Actions | 1 / 4 |
+| Integration Actions | 4 / 4 |
+| IP Filtering | 3 / 3 |
 | Jobs | 7 / 7 |
 | LDAP | 12 / 12 |
 | Logs | 1 / 1 |
 | Metrics | 1 / 1 |
-| OAuth | 9 / 10 |
+| OAuth | 10 / 10 |
 | Outgoing OAuth | 6 / 6 |
 | Permissions | 1 / 1 |
-| Plugins | 5 / 13 |
-| Posts | 21 / 28 |
+| Plugins | 13 / 13 |
+| Posts | 28 / 28 |
 | Preferences | 5 / 5 |
 | Properties | 9 / 9 |
 | Reactions | 3 / 3 |
+| Recaps | 8 / 8 |
+| Remote Clusters | 12 / 12 |
 | Reports | 4 / 4 |
 | Roles | 5 / 5 |
+| Root | 1 / 1 |
 | SAML | 10 / 10 |
 | Scheduled Post | 4 / 4 |
+| Scheduled Recaps | 7 / 7 |
 | Schemes | 7 / 7 |
 | Shared Channels | 7 / 7 |
-| Status | 6 / 7 |
-| System | 33 / 51 |
-| Teams | 34 / 38 |
+| Status | 7 / 7 |
+| System | 51 / 51 |
+| Teams | 38 / 38 |
 | Terms Of Service | 2 / 2 |
 | Threads | 7 / 7 |
 | Uploads | 3 / 3 |
 | Usage | 3 / 3 |
-| Users | 60 / 77 |
+| Users | 77 / 77 |
 | Views | 7 / 7 |
 | Webhooks | 11 / 11 |
 
@@ -72,106 +87,106 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Access Control
 
 ## DELETE /api/v4/access_control_policies/{policy_id} - Delete an access control policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L302) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L302) | `IMattermostClient.DeleteAccessControlPolicyAsync`
+✅ Implemented
 
 ## DELETE /api/v4/access_control_policies/{policy_id}/unassign - Unassign an access control policy from channels or teams
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L435) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L435) | `IMattermostClient.UnassignAccessControlPolicyAsync`
+✅ Implemented
 
 ## GET /api/v4/access_control_policies/{policy_id} - Get an access control policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L269) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L269) | `IMattermostClient.GetAccessControlPolicyAsync`
+✅ Implemented
 
 ## GET /api/v4/access_control_policies/{policy_id}/activate - Activate or deactivate an access control policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L336) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L336) | `IMattermostClient.SetAccessControlPolicyAutoAddAsync`
+✅ Implemented
 
 ## GET /api/v4/access_control_policies/{policy_id}/resources/channels - Get channels for an access control policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L489) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L489) | `IMattermostClient.GetAccessControlPolicyChannelsAsync`
+✅ Implemented
 
 ## GET /api/v4/access_control_policies/cel/autocomplete/fields - Get autocomplete fields for access control policies
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L230) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L230) | `IMattermostClient.GetAccessControlAutocompleteFieldsAsync`
+✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/access_control/attributes - Get access control attributes for a channel
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L576) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L576) | `IMattermostClient.GetChannelAccessControlAttributesAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/{policy_id}/assign - Assign an access control policy to channels or teams
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L381) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L381) | `IMattermostClient.AssignAccessControlPolicyAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/{policy_id}/resources/channels/search - Search channels for an access control policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L536) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L536) | `IMattermostClient.SearchAccessControlPolicyChannelsAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/cel/check - Check an access control policy expression
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L33) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L33) | `IMattermostClient.CheckAccessControlExpressionAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/cel/simulate_users - Simulate an access control policy decision for an explicit user list
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L148) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L148) | `IMattermostClient.SimulateAccessControlPolicyAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/cel/test - Test an access control policy expression
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L117) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L117) | `IMattermostClient.TestAccessControlExpressionAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/cel/validate_requester - Validate if the current user matches a CEL expression
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L70) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L70) | `IMattermostClient.ValidateAccessControlExpressionForCurrentUserAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/cel/visual_ast - Get the visual AST for a CEL expression
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L614) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L614) | `IMattermostClient.GetAccessControlVisualExpressionAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control_policies/search - Search access control policies
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L199) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L199) | `IMattermostClient.SearchAccessControlPoliciesAsync`
+✅ Implemented
 
 ## POST /api/v4/access_control/decisions/actions/search - Search allowed actions for the current user (render-time decision)
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L679) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L679) | `IMattermostClient.GetChannelAccessControlDecisionsAsync`
+✅ Implemented
 
 ## PUT /api/v4/access_control_policies - Create an access control policy
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L2) | `IMattermostClient.SaveAccessControlPolicyAsync`
+✅ Implemented
 
 ## PUT /api/v4/access_control_policies/activate - Activate or deactivate access control policies
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L645) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/access_control.yaml#L645) | `IMattermostClient.SetAccessControlPoliciesAutoAddAsync`
+✅ Implemented
 
 # Agents
 
 ## GET /api/v4/agents - Get available agents
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/agents.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/agents.yaml#L2) | `IMattermostClient.GetAgentsAsync`
+✅ Implemented
 
 ## GET /api/v4/agents/status - Get agents bridge status
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/agents.yaml#L28) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/agents.yaml#L28) | `IMattermostClient.GetAgentBridgeStatusAsync`
+✅ Implemented
 
 ## GET /api/v4/llmservices - Get available LLM services
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/agents.yaml#L54) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/agents.yaml#L54) | `IMattermostClient.GetAgentServicesAsync`
+✅ Implemented
 
 # Audit Logs
 
 ## DELETE /api/v4/audit_logs/certificate - Remove audit log certificate
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/audit_logging.yaml#L44) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/audit_logging.yaml#L44) | `IMattermostClient.DeleteAuditLogCertificateAsync`
+✅ Implemented
 
 ## POST /api/v4/audit_logs/certificate - Upload audit log certificate
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/audit_logging.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/audit_logging.yaml#L2) | `IMattermostClient.UploadAuditLogCertificateAsync`
+✅ Implemented
 
 # Boards
 
 ## POST /api/v4/boards - Create a board channel
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/boards.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/boards.yaml#L2) | `IMattermostClient.CreateBoardAsync`
+✅ Implemented
 
 # Bookmarks
 
@@ -510,70 +525,70 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Cloud
 
 ## GET /api/v4/cloud/check-cws-connection - Check CWS connection
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L382) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L382) | `IMattermostClient.CheckCwsConnectionAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/customer - Get cloud customer
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L62) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L62) | `IMattermostClient.GetCloudCustomerAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/installation - GET endpoint for Installation information
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L273) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L273) | `IMattermostClient.GetCloudInstallationAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/limits - Get cloud workspace limits
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L2) | `IMattermostClient.GetCloudLimitsAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/preview/modal_data - Get cloud preview modal data
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L436) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L436) | `IMattermostClient.GetCloudPreviewModalDataAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/products - Get cloud products
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L30) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L30) | `IMattermostClient.GetCloudProductsAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/subscription - Get cloud subscription
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L243) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L243) | `IMattermostClient.GetCloudSubscriptionAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/subscription/invoices - Get cloud subscription invoices
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L303) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L303) | `IMattermostClient.GetCloudInvoicesAsync`
+✅ Implemented
 
 ## GET /api/v4/cloud/subscription/invoices/{invoice_id}/pdf - Get cloud invoice PDF
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L335) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L335) | `IMattermostClient.DownloadCloudInvoicePdfAsync`
+✅ Implemented
 
 ## GET /api/v4/hosted_customer/signup_available - Check hosted signup availability
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L366) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L366) | `IMattermostClient.CheckHostedCustomerSignupAsync`
+✅ Implemented
 
 ## POST /api/v4/cloud/validate-business-email - Validate business email
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L176) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L176) | `IMattermostClient.ValidateCloudBusinessEmailAsync`
+✅ Implemented
 
 ## POST /api/v4/cloud/validate-workspace-business-email - Validate workspace business email
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L216) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L216) | `IMattermostClient.ValidateCloudWorkspaceBusinessEmailAsync`
+✅ Implemented
 
 ## POST /api/v4/cloud/webhook - POST endpoint for CWS Webhooks
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L412) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L412) | `IMattermostClient.PostCwsWebhookAsync`
+✅ Implemented
 
 ## PUT /api/v4/cloud/customer - Update cloud customer
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L91) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L91) | `IMattermostClient.UpdateCloudCustomerAsync`
+✅ Implemented
 
 ## PUT /api/v4/cloud/customer/address - Update cloud customer address
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L139) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cloud.yaml#L139) | `IMattermostClient.UpdateCloudCustomerAddressAsync`
+✅ Implemented
 
 # Cluster
 
 ## GET /api/v4/cluster/status - Get cluster status
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cluster.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/cluster.yaml#L2) | `IMattermostClient.GetClusterStatusAsync`
+✅ Implemented
 
 # Commands
 
@@ -638,60 +653,60 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Content Flagging
 
 ## GET /api/v4/content_flagging/config - Get the system content flagging configuration
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L268) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L268) | `IMattermostClient.GetContentFlaggingConfigAsync`
+✅ Implemented
 
 ## GET /api/v4/content_flagging/fields - Get content flagging property fields
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L114) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L114) | `IMattermostClient.GetContentFlaggingFieldsAsync`
+✅ Implemented
 
 ## GET /api/v4/content_flagging/flag/config - Get content flagging configuration
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L2) | `IMattermostClient.GetContentFlaggingReportingOptionsAsync`
+✅ Implemented
 
 ## GET /api/v4/content_flagging/post/{post_id} - Get a flagged post with all its content.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L173) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L173) | `IMattermostClient.GetFlaggedPostAsync`
+✅ Implemented
 
 ## GET /api/v4/content_flagging/post/{post_id}/field_values - Get content flagging property field values for a post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L139) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L139) | `IMattermostClient.GetFlaggedPostFieldValuesAsync`
+✅ Implemented
 
 ## GET /api/v4/content_flagging/team/{team_id}/reviewers/search - Search content reviewers in a team
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L315) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L315) | `IMattermostClient.SearchContentReviewersAsync`
+✅ Implemented
 
 ## GET /api/v4/content_flagging/team/{team_id}/status - Get content flagging status for a team
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L33) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L33) | `IMattermostClient.GetTeamContentFlaggingEnabledAsync`
+✅ Implemented
 
 ## POST /api/v4/content_flagging/post/{post_id}/assign/{content_reviewer_id} - Assign a content reviewer to a flagged post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L356) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L356) | `IMattermostClient.AssignFlaggedPostReviewerAsync`
+✅ Implemented
 
 ## POST /api/v4/content_flagging/post/{post_id}/exposure_report - Generate and download a post exposure report
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L446) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L446) | `IMattermostClient.DownloadFlaggedPostExposureReportAsync`
+✅ Implemented
 
 ## POST /api/v4/content_flagging/post/{post_id}/flag - Flag a post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L68) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L68) | `IMattermostClient.FlagPostAsync`
+✅ Implemented
 
 ## POST /api/v4/content_flagging/post/{post_id}/report - Generate and download a flagged post report
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L395) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L395) | `IMattermostClient.DownloadFlaggedPostReportAsync`
+✅ Implemented
 
 ## PUT /api/v4/content_flagging/config - Update the system content flagging configuration
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L289) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L289) | `IMattermostClient.UpdateContentFlaggingConfigAsync`
+✅ Implemented
 
 ## PUT /api/v4/content_flagging/post/{post_id}/keep - Keep a flagged post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L236) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L236) | `IMattermostClient.KeepFlaggedPostAsync`
+✅ Implemented
 
 ## PUT /api/v4/content_flagging/post/{post_id}/remove - Remove a flagged post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L204) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/content_flagging.yaml#L204) | `IMattermostClient.RemoveFlaggedPostAsync`
+✅ Implemented
 
 # Custom Profile Attributes
 
@@ -800,22 +815,22 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Delivery Tracking
 
 ## GET /api/v4/delivery_tracking/config - Get the post delivery audit logging configuration
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/delivery_tracking.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/delivery_tracking.yaml#L2) | `IMattermostClient.GetDeliveryTrackingConfigAsync`
+✅ Implemented
 
 ## PUT /api/v4/delivery_tracking/config - Update the post delivery audit logging configuration
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/delivery_tracking.yaml#L29) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/delivery_tracking.yaml#L29) | `IMattermostClient.UpdateDeliveryTrackingConfigAsync`
+✅ Implemented
 
 # Elasticsearch
 
 ## POST /api/v4/elasticsearch/purge_indexes - Purge all Elasticsearch indexes
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/elasticsearch.yaml#L35) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/elasticsearch.yaml#L35) | `IMattermostClient.PurgeElasticsearchIndexesAsync`
+✅ Implemented
 
 ## POST /api/v4/elasticsearch/test - Test Elasticsearch configuration
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/elasticsearch.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/elasticsearch.yaml#L2) | `IMattermostClient.TestElasticsearchAsync`
+✅ Implemented
 
 # Emoji
 
@@ -858,16 +873,16 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Ephemeral mode
 
 ## POST /api/v4/ephemeral_mode/cleanup - Log an ephemeral mode cleanup run
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ephemeral_mode.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ephemeral_mode.yaml#L2) | `IMattermostClient.ReportEphemeralCleanupAsync`
+✅ Implemented
 
 ## POST /api/v4/ephemeral_mode/purge - Log an ephemeral mode offline purge
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ephemeral_mode.yaml#L77) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ephemeral_mode.yaml#L77) | `IMattermostClient.ReportEphemeralOfflinePurgeAsync`
+✅ Implemented
 
 ## POST /api/v4/ephemeral_mode/wipe - Log an ephemeral mode session wipe
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ephemeral_mode.yaml#L144) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ephemeral_mode.yaml#L144) | `IMattermostClient.ReportEphemeralSessionWipeAsync`
+✅ Implemented
 
 # Exports
 
@@ -884,8 +899,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/exports/{export_name}/presign-url - Create a presigned URL for export download
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/exports.yaml#L88) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/exports.yaml#L88) | `IMattermostClient.CreatePresignedExportUrlAsync`
+✅ Implemented
 
 # Files
 
@@ -1070,34 +1085,34 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Integration Actions
 
 ## POST /api/v4/actions/dialogs/execute - Execute a dialog action button
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/actions.yaml#L304) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/actions.yaml#L304) | `IMattermostClient.ExecuteInteractiveDialogActionAsync`
+✅ Implemented
 
 ## POST /api/v4/actions/dialogs/lookup - Lookup dialog elements
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/actions.yaml#L210) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/actions.yaml#L210) | `IMattermostClient.LookupInteractiveDialogAsync`
+✅ Implemented
 
 ## POST /api/v4/actions/dialogs/open - Open a dialog
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/actions.yaml#L2) | `IMattermostClient.OpenInteractiveDialogAsync`
 ✅ Implemented
 
 ## POST /api/v4/actions/dialogs/submit - Submit a dialog
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/actions.yaml#L118) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/actions.yaml#L118) | `IMattermostClient.SubmitInteractiveDialogAsync`
+✅ Implemented
 
 # Ip
 
 ## GET /api/v4/ip_filtering - Get all IP filters
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ip_filters.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ip_filters.yaml#L2) | `IMattermostClient.GetIpFiltersAsync`
+✅ Implemented
 
 ## GET /api/v4/ip_filtering/my_ip - Get all IP filters
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ip_filters.yaml#L64) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ip_filters.yaml#L64) | `IMattermostClient.GetMyIpAddressAsync`
+✅ Implemented
 
 ## POST /api/v4/ip_filtering - Get all IP filters
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ip_filters.yaml#L28) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ip_filters.yaml#L28) | `IMattermostClient.ApplyIpFiltersAsync`
+✅ Implemented
 
 # Jobs
 
@@ -1252,8 +1267,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/oauth/apps/register - Register OAuth client using Dynamic Client Registration
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/oauth.yaml#L358) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/oauth.yaml#L358) | `IMattermostClient.RegisterOAuthClientAsync`
+✅ Implemented
 
 ## PUT /api/v4/oauth/apps/{app_id} - Update an OAuth app
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/oauth.yaml#L142) | `IMattermostClient.UpdateOAuthAppAsync`
@@ -1268,8 +1283,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Plugins
 
 ## DELETE /api/v4/plugins/{plugin_id} - Remove plugin
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L137) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L137) | `IMattermostClient.RemovePluginAsync`
+✅ Implemented
 
 ## GET /api/v4/plugins - Get plugins
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L52) | `IMattermostClient.GetPluginsAsync`
@@ -1292,32 +1307,32 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/plugins - Upload plugin
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L2) | `IMattermostClient.UploadPluginAsync`
+✅ Implemented
 
 ## POST /api/v4/plugins/{plugin_id}/detach - Detach a reattached plugin process
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L499) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L499) | `IMattermostClient.DetachPluginAsync`
+✅ Implemented
 
 ## POST /api/v4/plugins/{plugin_id}/disable - Disable plugin
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L219) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L219) | `IMattermostClient.DisablePluginAsync`
+✅ Implemented
 
 ## POST /api/v4/plugins/{plugin_id}/enable - Enable plugin
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L178) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L178) | `IMattermostClient.EnablePluginAsync`
+✅ Implemented
 
 ## POST /api/v4/plugins/install_from_url - Install plugin from url
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L93) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L93) | `IMattermostClient.InstallPluginFromUrlAsync`
+✅ Implemented
 
 ## POST /api/v4/plugins/marketplace - Installs a marketplace plugin
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L320) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L320) | `IMattermostClient.InstallMarketplacePluginAsync`
+✅ Implemented
 
 ## POST /api/v4/plugins/reattach - Reattach a plugin process
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L472) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L472) | `IMattermostClient.ReattachPluginAsync`
+✅ Implemented
 
 # Posts
 
@@ -1326,12 +1341,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## DELETE /api/v4/posts/{post_id}/burn - Burn a burn-on-read post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1432) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1432) | `IMattermostClient.BurnPostAsync`
+✅ Implemented
 
 ## DELETE /api/v4/users/{user_id}/posts/{post_id}/ack - Delete a post acknowledgement
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1232) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1232) | `IMattermostClient.RemovePostAcknowledgementAsync`
+✅ Implemented
 
 ## GET /api/v4/channels/{channel_id}/posts - Get posts for a channel
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L700) | `IMattermostClient.GetChannelPostsAsync`
@@ -1354,8 +1369,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/posts/{post_id}/reveal - Reveal a burn-on-read post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1381) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1381) | `IMattermostClient.RevealBurnOnReadPostAsync`
+✅ Implemented
 
 ## GET /api/v4/posts/{post_id}/thread - Get a thread
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L436) | `IMattermostClient.GetThreadPostsAsync`
@@ -1374,12 +1389,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/posts/{post_id}/actions/{action_id} - Perform a post action
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1031) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1031) | `IMattermostClient.PerformPostActionAsync`
+✅ Implemented
 
 ## POST /api/v4/posts/{post_id}/move - Move a post (and any posts within that post's thread)
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1277) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1277) | `IMattermostClient.MovePostThreadAsync`
+✅ Implemented
 
 ## POST /api/v4/posts/{post_id}/pin - Pin a post to the channel
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L966) | `IMattermostClient.PinPostAsync`
@@ -1402,8 +1417,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/posts/rewrite - Rewrite a message using AI
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1484) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1484) | `IMattermostClient.RewritePostAsync`
+✅ Implemented
 
 ## POST /api/v4/posts/search - Search posts across all teams
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L143) | `IMattermostClient.SearchPostsAsync`
@@ -1414,8 +1429,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/{user_id}/posts/{post_id}/ack - Acknowledge a post
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1189) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1189) | `IMattermostClient.AcknowledgePostAsync`
+✅ Implemented
 
 ## POST /api/v4/users/{user_id}/posts/{post_id}/reminder - Set a post reminder
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/posts.yaml#L1133) | `IMattermostClient.SetPostReminderAsync`
@@ -1510,86 +1525,86 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Recaps
 
 ## DELETE /api/v4/recaps/{recap_id} - Delete a recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L199) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L199) | `IMattermostClient.DeleteRecapAsync`
+✅ Implemented
 
 ## GET /api/v4/recaps - Get current user's recaps
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L56) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L56) | `IMattermostClient.GetRecapsAsync`
+✅ Implemented
 
 ## GET /api/v4/recaps/{recap_id} - Get a specific recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L164) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L164) | `IMattermostClient.GetRecapAsync`
+✅ Implemented
 
 ## GET /api/v4/recaps/limit_status - Get recap limit status for the current user
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L97) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L97) | `IMattermostClient.GetRecapLimitStatusAsync`
+✅ Implemented
 
 ## POST /api/v4/recaps - Create a channel recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L2) | `IMattermostClient.CreateRecapAsync`
+✅ Implemented
 
 ## POST /api/v4/recaps/{recap_id}/read - Mark a recap as read
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L235) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L235) | `IMattermostClient.MarkRecapAsReadAsync`
+✅ Implemented
 
 ## POST /api/v4/recaps/{recap_id}/regenerate - Regenerate a recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L271) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L271) | `IMattermostClient.RegenerateRecapAsync`
+✅ Implemented
 
 ## POST /api/v4/recaps/mark_viewed - Mark all of the authenticated user's finished recaps as viewed
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L124) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/recaps.yaml#L124) | `IMattermostClient.MarkRecapsAsViewedAsync`
+✅ Implemented
 
 # Remote Clusters
 
 ## DELETE /api/v4/remotecluster/{remote_id} - Delete a remote cluster.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L200) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L200) | `IMattermostClient.DeleteRemoteClusterAsync`
+✅ Implemented
 
 ## GET /api/v4/remotecluster - Get a list of remote clusters.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L2) | `IMattermostClient.GetRemoteClustersAsync`
+✅ Implemented
 
 ## GET /api/v4/remotecluster/{remote_id} - Get a remote cluster.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L129) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L129) | `IMattermostClient.GetRemoteClusterAsync`
+✅ Implemented
 
 ## PATCH /api/v4/remotecluster/{remote_id} - Patch a remote cluster.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L159) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L159) | `IMattermostClient.PatchRemoteClusterAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster - Create a new remote cluster.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L72) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L72) | `IMattermostClient.CreateRemoteClusterAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/{remote_id}/generate_invite - Generate invite code.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L228) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L228) | `IMattermostClient.GenerateRemoteClusterInviteAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/{user_id}/image - Set profile image for a remote user.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L439) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L439) | `IMattermostClient.SetRemoteClusterProfileImageAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/accept_invite - Accept a remote cluster invite code.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L262) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L262) | `IMattermostClient.AcceptRemoteClusterInviteAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/confirm_invite - Confirm an invite with a remote cluster.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L367) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L367) | `IMattermostClient.ConfirmRemoteClusterInviteAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/msg - Receive a remote cluster message.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L337) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L337) | `IMattermostClient.SendRemoteClusterMessageAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/ping - Receive a ping from a remote cluster.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L307) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L307) | `IMattermostClient.PingRemoteClusterAsync`
+✅ Implemented
 
 ## POST /api/v4/remotecluster/upload/{upload_id} - Upload file data for a remote upload session.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L393) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/remoteclusters.yaml#L393) | `IMattermostClient.UploadRemoteClusterDataAsync`
+✅ Implemented
 
 # Reports
 
@@ -1634,8 +1649,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Root
 
 ## POST /api/v4/notifications/ack - Acknowledge receiving of a notification
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1522) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1522) | `IMattermostClient.AcknowledgePushNotificationAsync`
+✅ Implemented
 
 # SAML
 
@@ -1700,32 +1715,32 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Scheduled recaps
 
 ## DELETE /api/v4/scheduled_recaps/{scheduled_recap_id} - Delete a scheduled recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L311) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L311) | `IMattermostClient.DeleteScheduledRecapAsync`
+✅ Implemented
 
 ## GET /api/v4/scheduled_recaps - Get current user's scheduled recaps
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L114) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L114) | `IMattermostClient.GetScheduledRecapsAsync`
+✅ Implemented
 
 ## GET /api/v4/scheduled_recaps/{scheduled_recap_id} - Get a scheduled recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L157) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L157) | `IMattermostClient.GetScheduledRecapAsync`
+✅ Implemented
 
 ## POST /api/v4/scheduled_recaps - Create a scheduled recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L2) | `IMattermostClient.CreateScheduledRecapAsync`
+✅ Implemented
 
 ## POST /api/v4/scheduled_recaps/{scheduled_recap_id}/pause - Pause a scheduled recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L349) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L349) | `IMattermostClient.PauseScheduledRecapAsync`
+✅ Implemented
 
 ## POST /api/v4/scheduled_recaps/{scheduled_recap_id}/resume - Resume a scheduled recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L387) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L387) | `IMattermostClient.ResumeScheduledRecapAsync`
+✅ Implemented
 
 ## PUT /api/v4/scheduled_recaps/{scheduled_recap_id} - Update a scheduled recap
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L194) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/scheduled_recaps.yaml#L194) | `IMattermostClient.UpdateScheduledRecapAsync`
+✅ Implemented
 
 # Schemes
 
@@ -1794,8 +1809,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## DELETE /api/v4/users/{user_id}/status/custom/recent - Delete user's recent custom status
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/status.yaml#L184) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/status.yaml#L184) | `IMattermostClient.RemoveRecentUserCustomStatusAsync`
+✅ Implemented
 
 ## GET /api/v4/users/{user_id}/status - Get user status
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/status.yaml#L2) | `IMattermostClient.GetUserStatusAsync`
@@ -1820,16 +1835,16 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # System
 
 ## DELETE /api/v4/license - Remove license file
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L892) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L892) | `IMattermostClient.RemoveServerLicenseAsync`
+✅ Implemented
 
 ## DELETE /api/v4/server_busy - Clears the server busy (high load) flag
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1496) | `IMattermostClient.ClearServerBusyAsync`
 ✅ Implemented
 
 ## DELETE /api/v4/system/e2e/ai_bridge - Reset AI bridge E2E test helper
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L406) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L406) | `IMattermostClient.ResetAgentBridgeTestAsync`
+✅ Implemented
 
 ## GET /api/v4/analytics/old - Get analytics
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1321) | `IMattermostClient.GetServerAnalyticsAsync`
@@ -1852,8 +1867,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/image - Get an image by url
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1574) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1574) | `IMattermostClient.GetImageByUrlAsync`
+✅ Implemented
 
 ## GET /api/v4/latest_version - Get latest public server release information
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1366) | `IMattermostClient.GetLatestServerReleaseAsync`
@@ -1880,8 +1895,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/system/e2e/ai_bridge - Get AI bridge E2E test helper state
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L380) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L380) | `IMattermostClient.GetAgentBridgeTestStateAsync`
+✅ Implemented
 
 ## GET /api/v4/system/notices/{team_id} - Get notices for logged in user in specified team
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L198) | `IMattermostClient.GetProductNoticesAsync`
@@ -1900,16 +1915,16 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/system/support_packet - Download a zip file which contains helpful and useful information for troubleshooting your mattermost instance.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1723) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1723) | `IMattermostClient.DownloadSupportPacketAsync`
+✅ Implemented
 
 ## GET /api/v4/system/timezones - Retrieve a list of supported timezones
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L2) | `IMattermostClient.GetSupportedTimezonesAsync`
 ✅ Implemented
 
 ## GET /api/v4/trial-license/prev - Get last trial license used
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1087) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1087) | `IMattermostClient.GetPreviousTrialLicenseAsync`
+✅ Implemented
 
 ## GET /api/v4/upgrade_to_enterprise/allowed - Check if the user is allowed to upgrade to Enterprise Edition
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1659) | `IMattermostClient.CheckEnterpriseUpgradeAllowedAsync`
@@ -1924,16 +1939,16 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /manualtest - Run manual testing helpers
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L150) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L150) | `IMattermostClient.RunManualTestAsync`
+✅ Implemented
 
 ## POST /api/v4/caches/invalidate - Invalidate all the caches
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1147) | `IMattermostClient.InvalidateServerCachesAsync`
 ✅ Implemented
 
 ## POST /api/v4/config/migrate - Migrate config storage
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L729) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L729) | `IMattermostClient.MigrateServerConfigAsync`
+✅ Implemented
 
 ## POST /api/v4/config/reload - Reload configuration
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L708) | `IMattermostClient.ReloadServerConfigAsync`
@@ -1944,28 +1959,28 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/email/test - Send a test email
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L455) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L455) | `IMattermostClient.SendTestEmailAsync`
+✅ Implemented
 
 ## POST /api/v4/file/s3_test - Test AWS S3 connection
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L592) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L592) | `IMattermostClient.TestS3ConnectionAsync`
+✅ Implemented
 
 ## POST /api/v4/file/test - Test the configured file storage backend
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L554) | `IMattermostClient.TestFileStoreConnectionAsync`
 ✅ Implemented
 
 ## POST /api/v4/integrity - Perform a database integrity check
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1697) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1697) | `IMattermostClient.CheckDatabaseIntegrityAsync`
+✅ Implemented
 
 ## POST /api/v4/license - Upload license file
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L853) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L853) | `IMattermostClient.UploadServerLicenseAsync`
+✅ Implemented
 
 ## POST /api/v4/license/preview - Preview license file
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L916) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L916) | `IMattermostClient.PreviewServerLicenseAsync`
+✅ Implemented
 
 ## POST /api/v4/logs - Add log message
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1207) | `IMattermostClient.AddClientLogAsync`
@@ -1984,8 +1999,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/restart - Restart the system after an upgrade from Team Edition to Enterprise Edition
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1673) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1673) | `IMattermostClient.RestartServerAsync`
+✅ Implemented
 
 ## POST /api/v4/server_busy - Set the server busy (high load) flag
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1436) | `IMattermostClient.SetServerBusyAsync`
@@ -1996,16 +2011,16 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/system/onboarding/complete - Complete first admin onboarding
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L304) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L304) | `IMattermostClient.CompleteFirstAdminOnboardingAsync`
+✅ Implemented
 
 ## POST /api/v4/trial-license - Request and install a trial license for your server
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1051) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1051) | `IMattermostClient.RequestTrialLicenseAsync`
+✅ Implemented
 
 ## POST /api/v4/upgrade_to_enterprise - Executes an inplace upgrade from Team Edition to Enterprise Edition
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1599) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1599) | `IMattermostClient.StartEnterpriseUpgradeAsync`
+✅ Implemented
 
 ## PUT /api/v4/config - Update configuration
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L670) | `IMattermostClient.UpdateServerConfigAsync`
@@ -2016,8 +2031,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## PUT /api/v4/system/e2e/ai_bridge - Configure AI bridge E2E test helper
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L343) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L343) | `IMattermostClient.ConfigureAgentBridgeTestAsync`
+✅ Implemented
 
 ## PUT /api/v4/system/notices/view - Update notices as 'viewed'
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L249) | `IMattermostClient.MarkProductNoticesViewedAsync`
@@ -2038,8 +2053,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## DELETE /api/v4/teams/invites/email - Invalidate active email invitations
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L1550) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L1550) | `IMattermostClient.InvalidateEmailInvitationsAsync`
+✅ Implemented
 
 ## GET /api/v4/teams - Get teams
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L45) | `IMattermostClient.GetTeamsAsync`
@@ -2050,12 +2065,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/teams/{team_id}/access_control/attributes - Get the access control attributes governing a team
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L992) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L992) | `IMattermostClient.GetTeamAccessControlAttributesAsync`
+✅ Implemented
 
 ## GET /api/v4/teams/{team_id}/access_control/policy - Get the access control policy for a team
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L948) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L948) | `IMattermostClient.GetTeamAccessControlPolicyAsync`
+✅ Implemented
 
 ## GET /api/v4/teams/{team_id}/image - Get the team icon
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L1065) | `IMattermostClient.GetTeamImageAsync`
@@ -2118,8 +2133,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/teams/{team_id}/invite-guests/email - Invite guests to the team by email
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L1477) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L1477) | `IMattermostClient.InviteGuestsToTeamAsync`, `IMattermostClient.InviteGuestsToTeamWithResultsAsync`
+✅ Implemented
 
 ## POST /api/v4/teams/{team_id}/invite/email - Invite users to the team by email
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L1390) | `IMattermostClient.InviteUsersToTeamAsync`
@@ -2248,8 +2263,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Users
 
 ## DELETE /api/v4/users - Permanent delete all users
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L666) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L666) | `IMattermostClient.PermanentlyDeleteAllUsersAsync`
+✅ Implemented
 
 ## DELETE /api/v4/users/{user_id} - Deactivate a user account.
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1157) | `IMattermostClient.DeactivateUserAsync`
@@ -2336,8 +2351,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## GET /api/v4/users/sessions/attributes/manifest - Get the session attributes manifest
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2128) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2128) | `IMattermostClient.GetSessionAttributesManifestAsync`
+✅ Implemented
 
 ## GET /api/v4/users/stats - Get total count of users in the system
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L959) | `IMattermostClient.GetTotalUserCountAsync`
@@ -2372,8 +2387,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/{user_id}/demote - Demote a user to a guest
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1727) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1727) | `IMattermostClient.DemoteUserToGuestAsync`
+✅ Implemented
 
 ## POST /api/v4/users/{user_id}/email/verify/member - Verify user email by ID
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2199) | `IMattermostClient.VerifyUserEmailAsync`
@@ -2388,8 +2403,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/{user_id}/promote - Promote a guest to user
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1766) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1766) | `IMattermostClient.PromoteGuestToUserAsync`
+✅ Implemented
 
 ## POST /api/v4/users/{user_id}/reset_failed_attempts - Reset the failed password attempts for a user
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3992) | `IMattermostClient.ResetUserFailedAttemptsAsync`
@@ -2416,8 +2431,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/email/verify - Verify user email
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2233) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2233) | `IMattermostClient.VerifyUserEmailWithTokenAsync`
+✅ Implemented
 
 ## POST /api/v4/users/email/verify/send - Send verification email
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2264) | `IMattermostClient.SendVerificationEmailAsync`
@@ -2436,44 +2451,44 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/login/cws - Auto-Login to Mattermost server using CWS token
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L87) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L87) | `IMattermostClient.LoginWithCwsTokenAsync`
+✅ Implemented
 
 ## POST /api/v4/users/login/desktop_token - Login using desktop token
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L50) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L50) | `IMattermostClient.LoginWithDesktopTokenAsync`
+✅ Implemented
 
 ## POST /api/v4/users/login/sso/code-exchange - Exchange SSO login code for session tokens
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L121) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L121) | `IMattermostClient.ExchangeSsoLoginCodeAsync`
+✅ Implemented
 
 ## POST /api/v4/users/login/switch - Switch login method
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2299) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2299) | `IMattermostClient.SwitchLoginMethodAsync`
+✅ Implemented
 
 ## POST /api/v4/users/login/type - Get login authentication type
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2381) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2381) | `IMattermostClient.GetLoginTypeAsync`
+✅ Implemented
 
 ## POST /api/v4/users/logout - Logout from the Mattermost server
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L317) | `IMattermostClient.LogoutAsync`
 ✅ Implemented
 
 ## POST /api/v4/users/migrate_auth/ldap - Migrate user accounts authentication type to LDAP.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3207) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3207) | `IMattermostClient.MigrateAuthToLdapAsync`
+✅ Implemented
 
 ## POST /api/v4/users/migrate_auth/saml - Migrate user accounts authentication type to SAML.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3255) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3255) | `IMattermostClient.MigrateAuthToSamlAsync`
+✅ Implemented
 
 ## POST /api/v4/users/notify-admin - Save notify-admin intent
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L338) | `IMattermostClient.NotifyAdminAsync`
 ✅ Implemented
 
 ## POST /api/v4/users/password/reset - Reset password
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1589) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1589) | `IMattermostClient.ResetPasswordAsync`
+✅ Implemented
 
 ## POST /api/v4/users/password/reset/send - Send password reset email
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1890) | `IMattermostClient.SendPasswordResetEmailAsync`
@@ -2484,8 +2499,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/sessions/revoke/all - Revoke all sessions from all users.
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3054) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3054) | `IMattermostClient.RevokeSessionsFromAllUsersAsync`
+✅ Implemented
 
 ## POST /api/v4/users/tokens/disable - Disable personal access token
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2729) | `IMattermostClient.DisableUserAccessTokenAsync`
@@ -2496,8 +2511,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/tokens/non_compliant/revoke - Revoke non-compliant personal access tokens
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2650) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2650) | `IMattermostClient.RevokeNonCompliantUserAccessTokensAsync`
+✅ Implemented
 
 ## POST /api/v4/users/tokens/revoke - Revoke a user access token
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2574) | `IMattermostClient.RevokeUserAccessTokenAsync`
@@ -2512,16 +2527,16 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/trigger-notify-admin-posts - Trigger notify-admin posts
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L366) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L366) | `IMattermostClient.TriggerNotifyAdminPostsAsync`
+✅ Implemented
 
 ## POST /api/v4/users/usernames - Get users by usernames
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L768) | `IMattermostClient.GetUsersByUsernamesAsync`
 ✅ Implemented
 
 ## POST /oauth/intune - Login with Microsoft Intune MAM
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L178) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L178) | `IMattermostClient.LoginWithIntuneAsync`
+✅ Implemented
 
 ## PUT /api/v4/users/{user_id} - Update a user
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1089) | `IMattermostClient.UpdateUserAsync`

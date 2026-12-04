@@ -50,12 +50,26 @@ namespace Mattermost
         /// <remarks>HTTP success does not establish that an account exists or that a message was delivered. Provider-managed and remote accounts can be rejected; hardened mode can hide these errors. Does not reset a password.</remarks>
         Task SendPasswordResetEmailAsync(string email, CancellationToken cancellationToken = default);
 
+        /// <summary>Reset an email/password account using a one-time token from its password recovery email, without authentication.</summary>
+        Task ResetPasswordAsync(string token, string newPassword, CancellationToken cancellationToken = default);
+
         /// <summary>Request an email verification message without authentication.</summary>
         /// <param name="email">Email address; surrounding whitespace is trimmed.</param>
         /// <param name="redirect">Optional server-side redirect after verification. Null omits the query parameter; empty supplies an empty value.</param>
         /// <param name="cancellationToken">Cancels the request, not an email already sent.</param>
         /// <remarks>The server can return HTTP success for unknown accounts or email failures to prevent account enumeration. Does not verify an email address or follow the redirect from this client.</remarks>
         Task SendVerificationEmailAsync(string email, string? redirect = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Verify an email address using its one-time verification token, without authentication.</summary>
+        Task VerifyUserEmailWithTokenAsync(string token, CancellationToken cancellationToken = default);
+
+        /// <summary>Convert a regular account to a guest while retaining team and channel memberships.</summary>
+        /// <remarks>Requires demote_to_guest permission, guest accounts enabled, and a license that supports them.</remarks>
+        Task DemoteUserToGuestAsync(string userId, CancellationToken cancellationToken = default);
+
+        /// <summary>Convert a guest to a regular user and join the account to default channels.</summary>
+        /// <remarks>Requires promote_guest permission. The server does not promote guests with magic-link authentication enabled.</remarks>
+        Task PromoteGuestToUserAsync(string userId, CancellationToken cancellationToken = default);
 
         /// <summary>Generate and store a new multi-factor authentication secret for an account.</summary>
         /// <param name="userId">User identifier or me for the current user.</param>
@@ -80,6 +94,10 @@ namespace Mattermost
         /// <remarks>Requires authentication. Saves an intent for the server's later notification processing; successful completion does not confirm delivery to an administrator. Does not start a trial, buy a plan, install a license or change settings. The server rejects a repeated feature request from the same user, even when the plan or trial flag changes. Native validation and persistence failures are propagated without retries.</remarks>
         Task NotifyAdminAsync(string requiredPlan, string requiredFeature, bool trialNotification = false,
             CancellationToken cancellationToken = default);
+
+        /// <summary>Manually process queued upgrade or trial notification posts for system administrators.</summary>
+        /// <remarks>Requires manage_system and EnableAPITriggerAdminNotifications. The server controls when queued notifications may be sent.</remarks>
+        Task TriggerNotifyAdminPostsAsync(bool trialNotification = false, CancellationToken cancellationToken = default);
 
         /// <summary>Find a user by the exact external authentication identifier.</summary>
         /// <param name="authData">Identifier containing 1 through 128 UTF-8 bytes. Whitespace and case are preserved.</param>
@@ -334,6 +352,11 @@ namespace Mattermost
         /// <remarks>Requires manage_system. Does not revoke or modify tokens.</remarks>
         Task<long> GetNonCompliantUserAccessTokenCountAsync(CancellationToken cancellationToken = default);
 
+        /// <summary>Permanently revoke active personal access tokens that violate the server's maximum-lifetime policy, and their sessions.</summary>
+        /// <remarks>Requires manage_system and a configured lifetime policy. Use GetNonCompliantUserAccessTokenCountAsync to preview the number of affected tokens.</remarks>
+        /// <returns>The number of revoked tokens.</returns>
+        Task<long> RevokeNonCompliantUserAccessTokensAsync(CancellationToken cancellationToken = default);
+
         /// <summary>Create an email/password account using the current authenticated session.</summary>
         /// <param name="username">New username.</param>
         /// <param name="email">Email address.</param>
@@ -410,6 +433,22 @@ namespace Mattermost
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
         /// <remarks>Requires ownership or edit_other_users. Does not delete personal access tokens; a valid access token can create a new session.</remarks>
         Task RevokeAllUserSessionsAsync(string userId, CancellationToken cancellationToken = default);
+
+        /// <summary>Revoke every user's current sessions, including the caller's. Requires manage_system.</summary>
+        Task RevokeSessionsFromAllUsersAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Permanently delete all users and their associated data, including posts, through Mattermost Local Mode.</summary>
+        /// <remarks>Use a client connected to the Local Mode Unix socket. The operation is irreversible and sends no HTTP session.</remarks>
+        Task PermanentlyDeleteAllUsersAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Migrate accounts from the specified native authentication provider to LDAP.</summary>
+        /// <remarks>Requires manage_system, an eligible license and a configured LDAP service. The match field is typically email or username. Set force only to proceed when the server reports mismatches.</remarks>
+        Task MigrateAuthToLdapAsync(string from, string matchField, bool force = false, CancellationToken cancellationToken = default);
+
+        /// <summary>Migrate accounts from the specified native authentication provider to SAML.</summary>
+        /// <remarks>Requires manage_system, an eligible license and a configured SAML service. Supply explicit native user mappings, or pass an empty map and request automatic matching only when identities match in both systems.</remarks>
+        Task MigrateAuthToSamlAsync(string from, IReadOnlyDictionary<string, string> matches, bool auto = false,
+            CancellationToken cancellationToken = default);
 
         /// <summary>
         /// Get current authorized user information.
@@ -614,6 +653,12 @@ namespace Mattermost
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
         /// <remarks>All four fields must match the history entry. Removing a history entry does not clear the current custom status.</remarks>
         Task DeleteRecentUserCustomStatusAsync(string userId, string emoji, string text,
+            CustomStatusDuration duration = CustomStatusDuration.Never, DateTimeOffset? expiresAt = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Remove a recent custom status using the DELETE endpoint, with the exact stored status in the request body.</summary>
+        /// <remarks>Does not clear the current status. Prefer DeleteRecentUserCustomStatusAsync when an intermediary does not support a DELETE request body.</remarks>
+        Task RemoveRecentUserCustomStatusAsync(string userId, string emoji, string text,
             CustomStatusDuration duration = CustomStatusDuration.Never, DateTimeOffset? expiresAt = null,
             CancellationToken cancellationToken = default);
 

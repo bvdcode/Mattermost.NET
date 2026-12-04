@@ -23,5 +23,13 @@ namespace Mattermost
             cancellationToken.ThrowIfCancellationRequested();
             return SendRequestAsync<EnterpriseUpgradeStatus>(HttpMethod.Get, Routes.EnterpriseUpgrade + "/status", cancellationToken: cancellationToken);
         }
+
+        /// <inheritdoc />
+        public Task StartEnterpriseUpgradeAsync(CancellationToken cancellationToken = default)
+        {
+            CheckDisposed();
+            cancellationToken.ThrowIfCancellationRequested();
+            return SendRequestAsync(HttpMethod.Post, Routes.EnterpriseUpgrade, cancellationToken: cancellationToken);
+        }
     }
 }

@@ -16,6 +16,29 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostPostsClient
     {
+        /// <summary>Acknowledge a post on behalf of the specified user. Supports the me alias and requires a supporting server license.</summary>
+        Task<PostAcknowledgement> AcknowledgePostAsync(string userId, string postId, CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the specified user's acknowledgement of a post. Supports the me alias and requires a supporting server license.</summary>
+        Task RemovePostAcknowledgementAsync(string userId, string postId, CancellationToken cancellationToken = default);
+
+        /// <summary>Reveal a burn-on-read post for the signed-in recipient and start its expiry timer.</summary>
+        Task<RevealedPost> RevealBurnOnReadPostAsync(string postId, CancellationToken cancellationToken = default);
+
+        /// <summary>Burn a burn-on-read post for the signed-in recipient.</summary>
+        Task BurnPostAsync(string postId, CancellationToken cancellationToken = default);
+
+        /// <summary>Move a post and its thread to another channel. Requires the Move Threads feature and a supporting server license.</summary>
+        Task MovePostThreadAsync(string postId, string destinationChannelId, CancellationToken cancellationToken = default);
+
+        /// <summary>Rewrite a draft using a configured Mattermost agent. The rewritten text is returned without posting it.</summary>
+        Task<string> RewritePostAsync(string agentId, string message, PostRewriteAction action, string? customPrompt = null,
+            string? rootId = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Perform an interactive action on a post, such as clicking a button or selecting an option.</summary>
+        Task<PostActionResponse> PerformPostActionAsync(string postId, string actionId, PostActionRequest? request = null,
+            CancellationToken cancellationToken = default);
+
         /// <summary>Get a page of posts for reporting. Requires a system administrator and a supporting server license.</summary>
         /// <remarks>Reuse the channel ID and pass the returned cursor unchanged. With a cursor, Mattermost uses the original filters,
         /// while page size and metadata options are read from each request.</remarks>

@@ -1,10 +1,12 @@
 using Mattermost.Constants;
 using Mattermost.Enums;
 using Mattermost.Models;
+using Mattermost.Models.Agents;
 using Mattermost.Models.Compliance;
 using Mattermost.Models.Health;
 using Mattermost.Models.Jobs;
 using Mattermost.Models.Ldap;
+using Mattermost.Models.Licensing;
 using Mattermost.Models.Notices;
 using Mattermost.Models.Plugins;
 using Mattermost.Models.Responses;
@@ -14,6 +16,7 @@ using Mattermost.Models.Schemes;
 using Mattermost.Models.Users;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -25,6 +28,92 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostSystemClient
     {
+        /// <summary>Get status information for the nodes in the server's high-availability cluster.</summary>
+        Task<IReadOnlyList<ClusterNodeStatus>> GetClusterStatusAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Download the server's support packet as a ZIP archive. Requires a supporting license and Manage System permission.</summary>
+        Task<byte[]> DownloadSupportPacketAsync(bool includeServerLogs = true, IReadOnlyCollection<string>? pluginIds = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Run a database integrity check through the Mattermost Local Mode Unix socket.</summary>
+        /// <remarks>Use a client connected to the Local Mode socket. No HTTP session is used. The check can temporarily slow down the server.</remarks>
+        Task<IReadOnlyList<DatabaseIntegrityResult>> CheckDatabaseIntegrityAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Copy configuration between Mattermost server-side storage locations through the Local Mode Unix socket.</summary>
+        /// <remarks>Use a client connected to the Local Mode socket. Locations are file paths or database connection strings in the server's environment. The destination can be overwritten; the running server is not switched to it.</remarks>
+        Task MigrateServerConfigAsync(string source, string destination, CancellationToken cancellationToken = default);
+
+        /// <summary>Get the workspace's IP filters. Requires a supported Mattermost Cloud workspace and IP filter read permission.</summary>
+        Task<IReadOnlyList<AllowedIpRange>> GetIpFiltersAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Apply a complete set of workspace IP filters and return the saved set.</summary>
+        /// <remarks>Requires a supported Mattermost Cloud workspace and IP filter write permission. Read the existing set before editing it.</remarks>
+        Task<IReadOnlyList<AllowedIpRange>> ApplyIpFiltersAsync(IReadOnlyCollection<AllowedIpRange> ranges,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Get the caller's IP address as seen by a supported Mattermost Cloud workspace.</summary>
+        Task<string> GetMyIpAddressAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>List the agents available to the signed-in user.</summary>
+        Task<IReadOnlyList<MattermostAgent>> GetAgentsAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Check whether the server can communicate with its agents bridge and read the reason if unavailable.</summary>
+        Task<AgentBridgeStatus> GetAgentBridgeStatusAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>List the language-model services available to the signed-in user.</summary>
+        Task<IReadOnlyList<AgentService>> GetAgentServicesAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Read the end-to-end agent bridge fixture and recorded requests. Requires testing mode and Manage System permission.</summary>
+        Task<AgentBridgeTestState> GetAgentBridgeTestStateAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Replace the agent bridge with deterministic responses for an end-to-end test.</summary>
+        /// <remarks>Use only on isolated test servers. The fixture affects all users. Requires testing mode and Manage System permission.</remarks>
+        Task<AgentBridgeTestState> ConfigureAgentBridgeTestAsync(AgentBridgeTestConfiguration configuration,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Clear the agent bridge fixture and its recorded requests. Requires testing mode and Manage System permission.</summary>
+        Task ResetAgentBridgeTestAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Acknowledge a received push notification. Returns the native status or notification object, or null when Mattermost sends no body.</summary>
+        Task<JsonElement?> AcknowledgePushNotificationAsync(PushNotificationAcknowledgement acknowledgement,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Report the outcome of a client-side ephemeral mode cleanup. Requires Enterprise Advanced.</summary>
+        /// <param name="postsDeleted">Number of posts deleted. Required on success.</param>
+        /// <param name="playbookRunsDeleted">Number of playbook runs deleted. Required on success.</param>
+        /// <param name="cleanupAt">Completion time in Unix milliseconds, if known.</param>
+        /// <param name="errorReason">Failure reason. Null reports success; an empty string reports failure without a description.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        Task ReportEphemeralCleanupAsync(long? postsDeleted = null, long? playbookRunsDeleted = null,
+            long? cleanupAt = null, string? errorReason = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Report the outcome of a client-side offline purge. Requires Enterprise Advanced.</summary>
+        /// <param name="offlineTimeMinutes">Time spent offline in minutes. Required on success.</param>
+        /// <param name="purgeAt">Completion time in Unix milliseconds, if known.</param>
+        /// <param name="errorReason">Failure reason. Null reports success; an empty string reports failure without a description.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        Task ReportEphemeralOfflinePurgeAsync(long? offlineTimeMinutes = null, long? purgeAt = null,
+            string? errorReason = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Report the outcome of a client-side wipe after revocation. Does not require an active session. Requires Enterprise Advanced.</summary>
+        /// <param name="signature">The unchanged signature received in the server's wipe notification.</param>
+        /// <param name="wipeAt">Completion time in Unix milliseconds, if known.</param>
+        /// <param name="errorReason">Failure reason. Null reports success; an empty string reports failure without a description.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        Task ReportEphemeralSessionWipeAsync(string signature, long? wipeAt = null,
+            string? errorReason = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Get the post delivery audit logging configuration. Requires Enterprise Advanced and Manage System permission.</summary>
+        Task<DeliveryTrackingConfig> GetDeliveryTrackingConfigAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Update the post delivery audit logging configuration. Requires Enterprise Advanced and Manage System permission.</summary>
+        /// <param name="enable">Whether to log post delivery.</param>
+        /// <param name="enableForAllChannels">Whether to track all channels. If false, supply a non-empty channel list.</param>
+        /// <param name="channelIds">Replacement channel list. Null preserves the existing list; an empty list clears it.</param>
+        /// <param name="cancellationToken">Cancels authentication and the request.</param>
+        Task UpdateDeliveryTrackingConfigAsync(bool enable, bool enableForAllChannels,
+            IReadOnlyCollection<string>? channelIds = null, CancellationToken cancellationToken = default);
+
         /// <summary>Download the ZIP results of a completed downloadable compliance export job.</summary>
         Task<byte[]> DownloadJobResultsAsync(string jobId, CancellationToken cancellationToken = default);
 
@@ -260,6 +349,10 @@ namespace Mattermost
         /// <remarks>Requires a system administrator. Export archives can contain sensitive workspace data and be large. An absent file produces the native HTTP 404 error.</remarks>
         Task<byte[]> DownloadExportAsync(string exportName, CancellationToken cancellationToken = default);
 
+        /// <summary>Create a temporary signed download URL for a server export.</summary>
+        /// <remarks>Requires a Mattermost Cloud server, a dedicated export store capable of signing links, and system administrator access. The client does not follow the URL.</remarks>
+        Task<PresignedExportUrl> CreatePresignedExportUrlAsync(string exportName, CancellationToken cancellationToken = default);
+
         /// <summary>Delete an export file. Requires Mattermost 5.33 or later.</summary>
         /// <param name="exportName">Exact filename returned by GetExportsAsync. Paths and control characters are rejected; the name is not trimmed.</param>
         /// <param name="cancellationToken">Cancels authentication and the request, not a deletion already applied.</param>
@@ -286,6 +379,10 @@ namespace Mattermost
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
         /// <remarks>Requires manage_system. The server may report an upgrade error inside an HTTP 200 response; inspect Error. This read does not start an upgrade or restart the server.</remarks>
         Task<EnterpriseUpgradeStatus> GetEnterpriseUpgradeStatusAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Start an in-place upgrade from Team Edition to Enterprise Edition. Requires manage_system.</summary>
+        /// <remarks>Successful completion means the server queued the upgrade. Use GetEnterpriseUpgradeStatusAsync to monitor it before requesting a restart.</remarks>
+        Task StartEnterpriseUpgradeAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Read server-reported seat and post-history limits.</summary>
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
@@ -336,6 +433,27 @@ namespace Mattermost
         /// <remarks>Requires test_s3. Supports local, S3 and Azure storage on supporting servers. Uses current configuration and performs temporary storage operations without saving settings.</remarks>
         Task TestFileStoreConnectionAsync(CancellationToken cancellationToken = default);
 
+        /// <summary>Test storage through the legacy S3 endpoint without saving configuration.</summary>
+        /// <remarks>Requires test_s3. Null configuration uses the current backend. A supplied configuration must contain the complete native FileSettings section. On recent servers the route also supports other backends; prefer TestFileStoreConnectionAsync for the current backend.</remarks>
+        Task TestS3ConnectionAsync(IDictionary<string, JsonElement>? configuration = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Send a test email to the authenticated administrator without saving configuration.</summary>
+        /// <remarks>Requires test_email and an unrestricted administrator session. Null configuration uses current settings; otherwise include the complete native EmailSettings section. Servers can validate the supplied draft but send through the active mail configuration.</remarks>
+        Task SendTestEmailAsync(IDictionary<string, JsonElement>? configuration = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Test a server's Elasticsearch connection without saving configuration.</summary>
+        /// <remarks>Requires test_elasticsearch and an unrestricted administrator session. Null uses current settings; otherwise include the complete native ElasticsearchSettings section.</remarks>
+        Task TestElasticsearchAsync(IDictionary<string, JsonElement>? configuration = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Delete Elasticsearch indexes. An explicit null selects all; a nonempty collection selects only the named indexes.</summary>
+        /// <remarks>Requires purge_elasticsearch_indexes and an unrestricted administrator session. An empty collection is rejected. This does not schedule a new indexing job.</remarks>
+        Task PurgeElasticsearchIndexesAsync(IReadOnlyCollection<string>? indexes, CancellationToken cancellationToken = default);
+
+        /// <summary>Request a server restart after an in-place upgrade to Enterprise Edition. Requires manage_system.</summary>
+        /// <remarks>Mattermost only restarts once its upgrade reports completion. HTTP success means the request was accepted, not that the server restarted or is ready.</remarks>
+        Task RestartServerAsync(CancellationToken cancellationToken = default);
+
         /// <summary>Submit a client message to the server log using an authenticated session.</summary>
         /// <param name="message">Message sent unchanged; the server may truncate it and adds a client-log prefix.</param>
         /// <param name="error">Request ERROR instead of DEBUG. Without manage_system, the server downgrades to DEBUG unless developer mode is enabled.</param>
@@ -381,6 +499,18 @@ namespace Mattermost
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
         /// <remarks>Requires manage_system. Does not complete setup or install plugins.</remarks>
         Task<bool> GetFirstAdminOnboardingCompleteAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Complete the first administrator setup and optionally install Marketplace plugins. Requires manage_system.</summary>
+        /// <remarks>Self-hosted Mattermost requires an organization name. Omit plugin IDs to complete setup without requesting plugin installation.</remarks>
+        Task CompleteFirstAdminOnboardingAsync(string? organization = null, IReadOnlyCollection<string>? pluginIds = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Upload the certificate that Mattermost uses to verify TLS connections to its audit log service.</summary>
+        /// <remarks>Requires sysconsole_write_experimental_features. Replaces the existing audit log certificate; this does not test the connection.</remarks>
+        Task UploadAuditLogCertificateAsync(byte[] certificate, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the certificate used for audit log TLS verification. Requires sysconsole_write_experimental_features.</summary>
+        Task DeleteAuditLogCertificateAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Read information about the latest Mattermost server release.</summary>
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
@@ -447,6 +577,16 @@ namespace Mattermost
         /// <remarks>The server returns HTTP 404 if no brand image has been uploaded.</remarks>
         Task<byte[]> GetBrandImageAsync(CancellationToken cancellationToken = default);
 
+        /// <summary>Fetch an image via the configured Mattermost image proxy.</summary>
+        /// <remarks>Requires authentication and an enabled image proxy. Accepts an absolute HTTP(S) URL or a root-relative image path on Mattermost.</remarks>
+        Task<byte[]> GetImageByUrlAsync(string imageUrl, CancellationToken cancellationToken = default);
+
+        /// <summary>Run a native manual test on an isolated Mattermost instance with testing mode enabled.</summary>
+        /// <remarks>Uses a separate transport that does not send or store authentication cookies. A test can create server-side fixtures, including a disposable user and team when both names are provided.</remarks>
+        /// <returns>The native redirect location, without following it, or null when the server completes without redirecting.</returns>
+        Task<Uri?> RunManualTestAsync(string test, string? uniqueId = null, string? username = null, string? teamName = null,
+            CancellationToken cancellationToken = default);
+
         /// <summary>Replace the server's custom brand image. Requires edit_brand permission.</summary>
         /// <param name="image">Nonempty image bytes, copied before authentication and buffered in memory. Native file-size, format and resolution limits apply.</param>
         /// <param name="fileName">Multipart filename; surrounding whitespace is removed.</param>
@@ -463,6 +603,37 @@ namespace Mattermost
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
         /// <remarks>Requires enabled plugins and sysconsole_read_plugins. Does not return current plugin configuration values.</remarks>
         Task<PluginsResponse> GetPluginsAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Upload a plugin bundle and return its manifest. The stream is disposed after the request.</summary>
+        /// <remarks>Requires plugin uploads and permission to modify plugins. Force permits replacing an installed plugin.</remarks>
+        Task<PluginManifest> UploadPluginAsync(string fileName, Stream bundle, bool force = false,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Ask Mattermost to install a plugin from a trusted HTTP or HTTPS URL and return its manifest.</summary>
+        /// <remarks>Mattermost downloads the bundle using its own network policy. Requires plugin uploads and permission to modify plugins.</remarks>
+        Task<PluginManifest> InstallPluginFromUrlAsync(string downloadUrl, bool force = false, CancellationToken cancellationToken = default);
+
+        /// <summary>Install the latest compatible version of a plugin from the Marketplace and return its manifest.</summary>
+        Task<PluginManifest> InstallMarketplacePluginAsync(string pluginId, CancellationToken cancellationToken = default);
+
+        /// <summary>Remove an installed plugin.</summary>
+        Task RemovePluginAsync(string pluginId, CancellationToken cancellationToken = default);
+
+        /// <summary>Enable an installed plugin.</summary>
+        Task EnablePluginAsync(string pluginId, CancellationToken cancellationToken = default);
+
+        /// <summary>Disable an installed plugin without uninstalling it.</summary>
+        Task DisablePluginAsync(string pluginId, CancellationToken cancellationToken = default);
+
+        /// <summary>Connect Mattermost to an already running, trusted plugin process.</summary>
+        /// <remarks>Use a client whose HTTP transport targets the Mattermost Local Mode Unix socket. No HTTP session is used.
+        /// The plugin metadata must come from the running plugin process.</remarks>
+        Task ReattachPluginAsync(PluginManifest manifest, string socketPath, int processId, int protocolVersion, string protocol = "grpc",
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Detach a plugin previously attached over Local Mode.</summary>
+        /// <remarks>Use a client whose HTTP transport targets the Mattermost Local Mode Unix socket. No HTTP session is used.</remarks>
+        Task DetachPluginAsync(string pluginId, CancellationToken cancellationToken = default);
 
         /// <summary>Read active plugins with web application bundles. Requires Mattermost 4.4 or later.</summary>
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
@@ -538,6 +709,27 @@ namespace Mattermost
         /// <param name="cancellationToken">Cancels the request and, when requested, authentication.</param>
         /// <returns>Native string values. The server determines which license fields are visible.</returns>
         Task<IDictionary<string, string>> GetClientLicenseAsync(bool authenticated = false, CancellationToken cancellationToken = default);
+
+        /// <summary>Validate a signed license file and read its metadata without applying it. Requires Mattermost 10.9 or later.</summary>
+        /// <remarks>Requires manage_license_information and an unrestricted administrator session. Returned metadata can include customer information.</remarks>
+        Task<ServerLicense> PreviewServerLicenseAsync(byte[] licenseFile, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Apply a signed license file and return its metadata.</summary>
+        /// <remarks>Requires manage_license_information and an unrestricted administrator session. Installing a license changes the active entitlements.</remarks>
+        Task<ServerLicense> UploadServerLicenseAsync(byte[] licenseFile, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the active server license. Requires manage_license_information and an unrestricted administrator session.</summary>
+        /// <remarks>The server may fall back to its built-in edition entitlements after removal.</remarks>
+        Task RemoveServerLicenseAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Ask the server to obtain and install an Enterprise trial license.</summary>
+        /// <remarks>Requires manage_license_information, an unrestricted administrator session, and trial eligibility. The server contacts its licensing service and shares server and account details; supplying contact information also includes that data. Explicit terms acceptance is required by the server. Marketing email consent is optional.</remarks>
+        Task RequestTrialLicenseAsync(int users, bool termsAccepted, bool receiveEmailsAccepted = false, TrialLicenseContact? contact = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Read the last trial license as native client license fields.</summary>
+        /// <remarks>Requires an authenticated session. When no previous trial exists, the server reports IsLicensed=false. The server may omit identifying fields based on permissions.</remarks>
+        Task<IDictionary<string, string>> GetPreviousTrialLicenseAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Get the monthly active user load relative to the licensed user limit. Requires authentication and Mattermost 10.8 or later.</summary>
         /// <param name="cancellationToken">Cancels authentication and the request.</param>

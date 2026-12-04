@@ -189,6 +189,10 @@ namespace Mattermost
 
         private MattermostClient(ClientInitialization initialization)
         {
+            if (initialization.ConfigureRestrictedHttpHandler is Action<HttpClientHandler> configureRestrictedHttpHandler)
+            {
+                _configuredRestrictedHttpClient = CreateRestrictedHttpClient(configureRestrictedHttpHandler, initialization.HttpClient!.Timeout);
+            }
             _receivingTokenSource = new CancellationTokenSource();
             _serverUri = initialization.ServerUri;
             _apiKey = initialization.ApiKey;
@@ -257,6 +261,7 @@ namespace Mattermost
             {
                 _http.Dispose();
             }
+            _configuredRestrictedHttpClient?.Dispose();
         }
 
         private static Uri ParseServerUri(string serverUrl)

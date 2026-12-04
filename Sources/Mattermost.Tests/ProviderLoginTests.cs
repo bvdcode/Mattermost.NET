@@ -1,0 +1,145 @@
+using Mattermost.Exceptions;
+using Mattermost.Models.Users;
+using System.Net;
+using System.Text.Json;
+
+namespace Mattermost.Tests
+{
+    internal class ProviderLoginTests
+    {
+        [TestCase(false, "/api/v4/users/login/desktop_token", "token")]
+        [TestCase(true, "/oauth/intune", "access_token")]
+        public async Task StoresOnlyTheNewServerIssuedSessionAsync(bool intune, string path, string tokenField)
+        {
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler(async (request, cancellationToken) =>
+            {
+                if (request.RequestUri!.AbsolutePath.EndsWith("/users/me", StringComparison.Ordinal))
+                {
+                    Assert.That(request.Headers.Authorization!.Parameter, Is.EqualTo("issued-session-fixture"));
+                    return ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"fixture-user"}""");
+                }
+                Assert.That(request.Method, Is.EqualTo(HttpMethod.Post));
+                Assert.That(request.RequestUri.AbsolutePath, Is.EqualTo("/chat" + path));
+                Assert.That(request.Headers.Authorization, Is.Null);
+                using JsonDocument body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(cancellationToken));
+                Assert.That(body.RootElement.GetProperty(tokenField).GetString(), Is.EqualTo("provider-token-fixture"));
+                Assert.That(body.RootElement.GetProperty("device_id").GetString(), Is.EqualTo("device-fixture"));
+                Assert.That(body.RootElement.TryGetProperty("voip_device_id", out JsonElement voip), Is.EqualTo(intune));
+                if (intune)
+                {
+                    Assert.That(voip.GetString(), Is.EqualTo("voip-fixture"));
+                }
+                HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"fixture-user"}""");
+                response.Headers.Add("Token", "issued-session-fixture");
+                return response;
+            }));
+            using MattermostClient client = new MattermostClient("https://mattermost.example/chat", http);
+            User user = intune
+                ? await client.LoginWithIntuneAsync("provider-token-fixture", "device-fixture", "voip-fixture")
+                : await client.LoginWithDesktopTokenAsync("provider-token-fixture", "device-fixture");
+            Assert.That(user.Id, Is.EqualTo("fixture-user"));
+            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo(user.Id));
+            Assert.That(await client.GetMeAsync(), Is.Not.Null);
+        }
+
+        [Test]
+        public async Task SsoExchangeDoesNotReplaceAnExistingSessionAsync()
+        {
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler(async (request, token) =>
+            {
+                if (request.RequestUri!.AbsolutePath.EndsWith("/users/me", StringComparison.Ordinal))
+                {
+                    Assert.That(request.Headers.Authorization!.Parameter, Is.EqualTo("test-token"));
+                    return ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"existing-user"}""");
+                }
+                Assert.That(request.Method, Is.EqualTo(HttpMethod.Post));
+                Assert.That(request.RequestUri.PathAndQuery, Is.EqualTo("/chat/api/v4/users/login/sso/code-exchange"));
+                Assert.That(request.Headers.Authorization, Is.Null);
+                using JsonDocument body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(token));
+                Assert.That(body.RootElement.GetProperty("login_code").GetString(), Is.EqualTo("login-code"));
+                Assert.That(body.RootElement.GetProperty("code_verifier").GetString(), Is.EqualTo("original-verifier"));
+                Assert.That(body.RootElement.GetProperty("state").GetString(), Is.EqualTo("original-state"));
+                return ApiTestHttp.Json(HttpStatusCode.OK, """{"token":"new-session-fixture","csrf":"csrf-fixture"}""");
+            }));
+            using MattermostClient client = ApiTestHttp.Client(http);
+            Assert.That((await client.GetMeAsync()).Id, Is.EqualTo("existing-user"));
+            SsoSessionTokens result = await client.ExchangeSsoLoginCodeAsync("login-code", "original-verifier", "original-state");
+            Assert.That(result.Token, Is.EqualTo("new-session-fixture"));
+            Assert.That(result.CsrfToken, Is.EqualTo("csrf-fixture"));
+            Assert.That((await client.GetMeAsync()).Id, Is.EqualTo("existing-user"));
+        }
+
+        [Test]
+        public async Task LoginTypeReadsGuestFieldsWithoutSendingBearerAsync()
+        {
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler(async (request, token) =>
+            {
+                Assert.That(request.Method, Is.EqualTo(HttpMethod.Post));
+                Assert.That(request.RequestUri!.PathAndQuery, Is.EqualTo("/chat/api/v4/users/login/type"));
+                Assert.That(request.Headers.Authorization, Is.Null);
+                using JsonDocument body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(token));
+                Assert.That(body.RootElement.GetProperty("id").GetString(), Is.EqualTo("fixture-user"));
+                Assert.That(body.RootElement.GetProperty("login_id").GetString(), Is.EqualTo("login"));
+                Assert.That(body.RootElement.GetProperty("device_id").GetString(), Is.EqualTo("device"));
+                return ApiTestHttp.Json(HttpStatusCode.OK, """{"auth_service":"","is_deactivated":true}""");
+            }));
+            using MattermostClient client = ApiTestHttp.Client(http);
+            LoginAuthenticationType result = await client.GetLoginTypeAsync(" login ", "fixture-user", "device");
+            Assert.That(result.AuthService, Is.Empty);
+            Assert.That(result.IsDeactivated, Is.True);
+        }
+
+        [TestCase("email", "ldap", false)]
+        [TestCase("saml", "email", true)]
+        public async Task SwitchSendsSessionOnlyWhenRequiredAndDoesNotFollowLinkAsync(string from, string to, bool requiresSession)
+        {
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler(async (request, token) =>
+            {
+                if (request.RequestUri!.AbsolutePath.EndsWith("/users/me", StringComparison.Ordinal))
+                {
+                    Assert.That(requiresSession, Is.True);
+                    return ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"fixture-user"}""");
+                }
+                Assert.That(request.Method, Is.EqualTo(HttpMethod.Post));
+                Assert.That(request.RequestUri.PathAndQuery, Is.EqualTo("/chat/api/v4/users/login/switch"));
+                Assert.That(request.Headers.Authorization?.Parameter, Is.EqualTo(requiresSession ? "test-token" : null));
+                using JsonDocument body = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(token));
+                Assert.That(body.RootElement.GetProperty("current_service").GetString(), Is.EqualTo(from));
+                Assert.That(body.RootElement.GetProperty("new_service").GetString(), Is.EqualTo(to));
+                Assert.That(body.RootElement.GetProperty("password").GetString(), Is.EqualTo(" fixture password "));
+                Assert.That(body.RootElement.GetProperty("new_password").GetString(), Is.EqualTo(" new fixture password "));
+                Assert.That(body.RootElement.GetProperty("ldap_id").GetString(), Is.EqualTo("ldap-user"));
+                return ApiTestHttp.Json(HttpStatusCode.OK, """{"follow_link":"https://identity.example.invalid/complete"}""");
+            }));
+            using MattermostClient client = ApiTestHttp.Client(http);
+            string link = await client.SwitchLoginMethodAsync(new LoginMethodSwitch
+            {
+                CurrentService = from, NewService = to, Password = " fixture password ", NewPassword = " new fixture password ", LdapId = "ldap-user"
+            });
+            Assert.That(link, Is.EqualTo("https://identity.example.invalid/complete"));
+        }
+
+        [Test]
+        public async Task FailedLoginDoesNotDiscardCurrentSessionAsync()
+        {
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler((request, _) =>
+            {
+                if (request.RequestUri!.AbsolutePath.EndsWith("/users/me", StringComparison.Ordinal))
+                {
+                    Assert.That(request.Headers.Authorization!.Parameter, Is.EqualTo("original-session"));
+                    return Task.FromResult(ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"original-user"}"""));
+                }
+                HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"original-user"}""");
+                if (request.RequestUri.AbsolutePath.EndsWith("/users/login", StringComparison.Ordinal))
+                {
+                    response.Headers.Add("Token", "original-session");
+                }
+                return Task.FromResult(response);
+            }));
+            using MattermostClient client = new MattermostClient("https://mattermost.example/chat", http);
+            await client.LoginAsync("original", "fixture password");
+            await Assert.ThrowsAsync<AuthorizationException>(() => client.LoginWithDesktopTokenAsync("no-issued-session"));
+            Assert.That((await client.GetMeAsync()).Id, Is.EqualTo("original-user"));
+        }
+    }
+}

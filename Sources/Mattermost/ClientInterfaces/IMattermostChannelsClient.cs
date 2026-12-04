@@ -304,6 +304,11 @@ namespace Mattermost
         Task<Channel> CreateChannelAsync(string teamId, string name, string displayName,
             ChannelType channelType, string purpose = "", string header = "");
 
+        /// <summary>Create an integrated board in the specified team.</summary>
+        /// <remarks>Requires a URL-safe name, the IntegratedBoards feature flag and permission to create a public or private channel in the team.</remarks>
+        Task<BoardChannel> CreateBoardAsync(string teamId, string name, string displayName, bool isPrivate = false,
+            string? header = null, string? purpose = null, CancellationToken cancellationToken = default);
+
         /// <summary>
         /// Create group channel with specified users.
         /// </summary>
