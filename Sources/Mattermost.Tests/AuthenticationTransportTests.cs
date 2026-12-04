@@ -137,6 +137,47 @@ namespace Mattermost.Tests
             Assert.That(requests.All(request => !request.Contains("\r\nCookie:", StringComparison.OrdinalIgnoreCase)), Is.True);
         }
 
+        [TestCase(false)]
+        [TestCase(true)]
+        public async Task CwsLoginRequiresTokenAndNeverFollowsBrowserRedirect(bool issuedToken)
+        {
+            using TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            string server = GetServerUrl(listener);
+            using CancellationTokenSource timeout = new CancellationTokenSource(RequestTimeout);
+            string response = "HTTP/1.1 302 Found\r\nConnection: close\r\nContent-Length: 0\r\n" +
+                "Location: /boards\r\nSet-Cookie: MMAUTHTOKEN=browser-fixture; Path=/\r\n" +
+                (issuedToken ? "Token: cloud-session-fixture\r\n" : string.Empty) + "\r\n";
+            Task<IList<string>> received = ReceiveAsync(listener, timeout.Token,
+                issuedToken ? [response, Response(UserJson)] : [response]);
+            using MattermostClient client = new MattermostClient(server + "/chat");
+
+            if (issuedToken)
+            {
+                CwsLoginResult login = await client.LoginWithCwsTokenAsync("person@example.invalid", "fixture+cws",
+                    "focalboard", cancellationToken: timeout.Token);
+                Assert.That(login.User.Id, Is.EqualTo("transport-user"));
+                Assert.That(login.RedirectLocation?.OriginalString, Is.EqualTo("/boards"));
+                Assert.That(client.CurrentUserInfo.Id, Is.EqualTo(login.User.Id));
+            }
+            else
+            {
+                await Assert.ThrowsAsync<AuthorizationException>(() => client.LoginWithCwsTokenAsync("person@example.invalid",
+                    "fixture+cws", "focalboard", cancellationToken: timeout.Token));
+            }
+            IList<string> requests = await received;
+            Assert.That(requests[0], Does.StartWith("POST /chat/api/v4/users/login/cws HTTP/1.1\r\n"));
+            Assert.That(requests[0], Does.Contain("application/x-www-form-urlencoded"));
+            Assert.That(requests[0], Does.EndWith("login_id=person%40example.invalid&cws_token=fixture%2Bcws&utm_campaign=focalboard"));
+            Assert.That(requests[0], Does.Not.Contain("\r\nAuthorization:"));
+            Assert.That(requests.All(request => !request.Contains("\r\nCookie:", StringComparison.OrdinalIgnoreCase)), Is.True);
+            if (issuedToken)
+            {
+                Assert.That(requests[1], Does.StartWith("GET /chat/api/v4/users/me HTTP/1.1\r\n"));
+                Assert.That(requests[1], Does.Contain("\r\nAuthorization: Bearer cloud-session-fixture\r\n"));
+            }
+        }
+
         private static string GetServerUrl(TcpListener listener)
         {
             IPEndPoint address = (IPEndPoint)listener.LocalEndpoint;

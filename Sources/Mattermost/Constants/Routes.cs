@@ -7,6 +7,7 @@
         internal const string CallsPlugin = Plugins + "/com.mattermost.calls";
         internal const string Dialogs = version + "/actions/dialogs";
         internal const string Users = version + "/users";
+        internal const string IntuneLogin = "/oauth/intune";
         internal const string PropertyGroups = version + "/properties/groups";
         internal const string HealthFindings = version + "/health/findings";
         internal const string Saml = version + "/saml";

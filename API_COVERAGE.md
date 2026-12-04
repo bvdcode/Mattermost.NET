@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 585/608 (96.2%)
+- Implemented specification operations: 591/608 (97.2%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -69,7 +69,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Threads | 7 / 7 |
 | Uploads | 3 / 3 |
 | Usage | 3 / 3 |
-| Users | 71 / 77 |
+| Users | 77 / 77 |
 | Views | 7 / 7 |
 | Webhooks | 11 / 11 |
 
@@ -2449,24 +2449,24 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/login/cws - Auto-Login to Mattermost server using CWS token
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L87) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L87) | `IMattermostClient.LoginWithCwsTokenAsync`
+✅ Implemented
 
 ## POST /api/v4/users/login/desktop_token - Login using desktop token
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L50) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L50) | `IMattermostClient.LoginWithDesktopTokenAsync`
+✅ Implemented
 
 ## POST /api/v4/users/login/sso/code-exchange - Exchange SSO login code for session tokens
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L121) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L121) | `IMattermostClient.ExchangeSsoLoginCodeAsync`
+✅ Implemented
 
 ## POST /api/v4/users/login/switch - Switch login method
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2299) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2299) | `IMattermostClient.SwitchLoginMethodAsync`
+✅ Implemented
 
 ## POST /api/v4/users/login/type - Get login authentication type
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2381) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2381) | `IMattermostClient.GetLoginTypeAsync`
+✅ Implemented
 
 ## POST /api/v4/users/logout - Logout from the Mattermost server
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L317) | `IMattermostClient.LogoutAsync`
@@ -2533,8 +2533,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /oauth/intune - Login with Microsoft Intune MAM
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L178) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L178) | `IMattermostClient.LoginWithIntuneAsync`
+✅ Implemented
 
 ## PUT /api/v4/users/{user_id} - Update a user
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1089) | `IMattermostClient.UpdateUserAsync`
