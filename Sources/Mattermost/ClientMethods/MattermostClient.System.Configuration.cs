@@ -28,6 +28,17 @@ namespace Mattermost
             return SendRequestAsync<IDictionary<string, JsonElement>>(HttpMethod.Put, Routes.Config, body, cancellationToken);
         }
 
+        /// <inheritdoc />
+        public Task MigrateServerConfigAsync(string source, string destination, CancellationToken cancellationToken = default)
+        {
+            CheckDisposed();
+            ThrowIfWhiteSpace(source, nameof(source));
+            ThrowIfWhiteSpace(destination, nameof(destination));
+            cancellationToken.ThrowIfCancellationRequested();
+            return SendUnauthenticatedRequestAsync(HttpMethod.Post, Routes.Config + "/migrate", new { from = source, to = destination },
+                cancellationToken);
+        }
+
         private static Dictionary<string, JsonElement> PrepareServerConfiguration(IDictionary<string, JsonElement> configuration,
             CancellationToken cancellationToken)
         {

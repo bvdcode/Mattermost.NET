@@ -38,6 +38,10 @@ namespace Mattermost
         /// <remarks>Use a client connected to the Local Mode socket. No HTTP session is used. The check can temporarily slow down the server.</remarks>
         Task<IReadOnlyList<DatabaseIntegrityResult>> CheckDatabaseIntegrityAsync(CancellationToken cancellationToken = default);
 
+        /// <summary>Copy configuration between Mattermost server-side storage locations through the Local Mode Unix socket.</summary>
+        /// <remarks>Use a client connected to the Local Mode socket. Locations are file paths or database connection strings in the server's environment. The destination can be overwritten; the running server is not switched to it.</remarks>
+        Task MigrateServerConfigAsync(string source, string destination, CancellationToken cancellationToken = default);
+
         /// <summary>Get the workspace's IP filters. Requires a supported Mattermost Cloud workspace and IP filter read permission.</summary>
         Task<IReadOnlyList<AllowedIpRange>> GetIpFiltersAsync(CancellationToken cancellationToken = default);
 
@@ -420,6 +424,19 @@ namespace Mattermost
         /// <remarks>Requires test_s3. Supports local, S3 and Azure storage on supporting servers. Uses current configuration and performs temporary storage operations without saving settings.</remarks>
         Task TestFileStoreConnectionAsync(CancellationToken cancellationToken = default);
 
+        /// <summary>Test storage through the legacy S3 endpoint without saving configuration.</summary>
+        /// <remarks>Requires test_s3. Null configuration uses the current backend. A supplied configuration must contain the complete native FileSettings section. On recent servers the route also supports other backends; prefer TestFileStoreConnectionAsync for the current backend.</remarks>
+        Task TestS3ConnectionAsync(IDictionary<string, JsonElement>? configuration = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Send a test email to the authenticated administrator without saving configuration.</summary>
+        /// <remarks>Requires test_email and an unrestricted administrator session. Null configuration uses current settings; otherwise include the complete native EmailSettings section. Servers can validate the supplied draft but send through the active mail configuration.</remarks>
+        Task SendTestEmailAsync(IDictionary<string, JsonElement>? configuration = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Request a server restart after an in-place upgrade to Enterprise Edition. Requires manage_system.</summary>
+        /// <remarks>Mattermost only restarts once its upgrade reports completion. HTTP success means the request was accepted, not that the server restarted or is ready.</remarks>
+        Task RestartServerAsync(CancellationToken cancellationToken = default);
+
         /// <summary>Submit a client message to the server log using an authenticated session.</summary>
         /// <param name="message">Message sent unchanged; the server may truncate it and adds a client-log prefix.</param>
         /// <param name="error">Request ERROR instead of DEBUG. Without manage_system, the server downgrades to DEBUG unless developer mode is enabled.</param>
@@ -465,6 +482,18 @@ namespace Mattermost
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
         /// <remarks>Requires manage_system. Does not complete setup or install plugins.</remarks>
         Task<bool> GetFirstAdminOnboardingCompleteAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Complete the first administrator setup and optionally install Marketplace plugins. Requires manage_system.</summary>
+        /// <remarks>Self-hosted Mattermost requires an organization name. Omit plugin IDs to complete setup without requesting plugin installation.</remarks>
+        Task CompleteFirstAdminOnboardingAsync(string? organization = null, IReadOnlyCollection<string>? pluginIds = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Upload the certificate that Mattermost uses to verify TLS connections to its audit log service.</summary>
+        /// <remarks>Requires sysconsole_write_experimental_features. Replaces the existing audit log certificate; this does not test the connection.</remarks>
+        Task UploadAuditLogCertificateAsync(byte[] certificate, string fileName, CancellationToken cancellationToken = default);
+
+        /// <summary>Remove the certificate used for audit log TLS verification. Requires sysconsole_write_experimental_features.</summary>
+        Task DeleteAuditLogCertificateAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Read information about the latest Mattermost server release.</summary>
         /// <param name="cancellationToken">Cancels authentication and the request.</param>

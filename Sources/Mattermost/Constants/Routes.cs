@@ -61,6 +61,10 @@
         internal const string Database = version + "/database";
         internal const string SiteUrlTest = version + "/site_url/test";
         internal const string FileStoreTest = version + "/file/test";
+        internal const string S3ConnectionTest = version + "/file/s3_test";
+        internal const string EmailTest = version + "/email/test";
+        internal const string AuditLogCertificate = version + "/audit_logs/certificate";
+        internal const string ServerRestart = version + "/restart";
         internal const string NotificationTest = version + "/notifications/test";
         internal const string Usage = version + "/usage";
         internal const string UserReports = version + "/reports/users";

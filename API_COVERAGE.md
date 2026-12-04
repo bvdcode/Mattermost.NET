@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 561/608 (92.3%)
+- Implemented specification operations: 568/608 (93.4%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -18,6 +18,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 |---|---|
 | Access Control | 18 / 18 |
 | Agents | 3 / 3 |
+| Audit Logs | 2 / 2 |
 | Bookmarks | 5 / 5 |
 | Bots | 9 / 9 |
 | Brand | 3 / 3 |
@@ -61,7 +62,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Schemes | 7 / 7 |
 | Shared Channels | 7 / 7 |
 | Status | 7 / 7 |
-| System | 38 / 51 |
+| System | 43 / 51 |
 | Teams | 38 / 38 |
 | Terms Of Service | 2 / 2 |
 | Threads | 7 / 7 |
@@ -171,12 +172,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Audit Logs
 
 ## DELETE /api/v4/audit_logs/certificate - Remove audit log certificate
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/audit_logging.yaml#L44) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/audit_logging.yaml#L44) | `IMattermostClient.DeleteAuditLogCertificateAsync`
+✅ Implemented
 
 ## POST /api/v4/audit_logs/certificate - Upload audit log certificate
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/audit_logging.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/audit_logging.yaml#L2) | `IMattermostClient.UploadAuditLogCertificateAsync`
+✅ Implemented
 
 # Boards
 
@@ -1943,8 +1944,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/config/migrate - Migrate config storage
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L729) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L729) | `IMattermostClient.MigrateServerConfigAsync`
+✅ Implemented
 
 ## POST /api/v4/config/reload - Reload configuration
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L708) | `IMattermostClient.ReloadServerConfigAsync`
@@ -1955,12 +1956,12 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/email/test - Send a test email
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L455) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L455) | `IMattermostClient.SendTestEmailAsync`
+✅ Implemented
 
 ## POST /api/v4/file/s3_test - Test AWS S3 connection
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L592) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L592) | `IMattermostClient.TestS3ConnectionAsync`
+✅ Implemented
 
 ## POST /api/v4/file/test - Test the configured file storage backend
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L554) | `IMattermostClient.TestFileStoreConnectionAsync`
@@ -1995,8 +1996,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/restart - Restart the system after an upgrade from Team Edition to Enterprise Edition
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1673) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1673) | `IMattermostClient.RestartServerAsync`
+✅ Implemented
 
 ## POST /api/v4/server_busy - Set the server busy (high load) flag
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1436) | `IMattermostClient.SetServerBusyAsync`
@@ -2007,8 +2008,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/system/onboarding/complete - Complete first admin onboarding
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L304) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L304) | `IMattermostClient.CompleteFirstAdminOnboardingAsync`
+✅ Implemented
 
 ## POST /api/v4/trial-license - Request and install a trial license for your server
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/system.yaml#L1051) | `—`
