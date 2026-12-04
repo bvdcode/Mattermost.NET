@@ -19,6 +19,7 @@
         internal const string CustomProfileAttributes = version + "/custom_profile_attributes";
         internal const string AccessControlPolicies = version + "/access_control_policies";
         internal const string AccessControlDecisions = version + "/access_control/decisions";
+        internal const string IpFiltering = version + "/ip_filtering";
         internal const string ContentFlagging = version + "/content_flagging";
         internal const string Agents = version + "/agents";
         internal const string AgentServices = version + "/llmservices";

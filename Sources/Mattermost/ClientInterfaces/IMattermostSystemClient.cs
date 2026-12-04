@@ -27,6 +27,17 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostSystemClient
     {
+        /// <summary>Get the workspace's IP filters. Requires a supported Mattermost Cloud workspace and IP filter read permission.</summary>
+        Task<IReadOnlyList<AllowedIpRange>> GetIpFiltersAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Apply a complete set of workspace IP filters and return the saved set.</summary>
+        /// <remarks>Requires a supported Mattermost Cloud workspace and IP filter write permission. Read the existing set before editing it.</remarks>
+        Task<IReadOnlyList<AllowedIpRange>> ApplyIpFiltersAsync(IReadOnlyCollection<AllowedIpRange> ranges,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Get the caller's IP address as seen by a supported Mattermost Cloud workspace.</summary>
+        Task<string> GetMyIpAddressAsync(CancellationToken cancellationToken = default);
+
         /// <summary>List the agents available to the signed-in user.</summary>
         Task<IReadOnlyList<MattermostAgent>> GetAgentsAsync(CancellationToken cancellationToken = default);
 

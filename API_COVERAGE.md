@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 536/608 (88.2%)
+- Implemented specification operations: 539/608 (88.7%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -36,6 +36,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Health | 3 / 3 |
 | Imports | 2 / 2 |
 | Integration Actions | 4 / 4 |
+| IP Filtering | 3 / 3 |
 | Jobs | 7 / 7 |
 | LDAP | 12 / 12 |
 | Logs | 1 / 1 |
@@ -1096,16 +1097,16 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Ip
 
 ## GET /api/v4/ip_filtering - Get all IP filters
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ip_filters.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ip_filters.yaml#L2) | `IMattermostClient.GetIpFiltersAsync`
+✅ Implemented
 
 ## GET /api/v4/ip_filtering/my_ip - Get all IP filters
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ip_filters.yaml#L64) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ip_filters.yaml#L64) | `IMattermostClient.GetMyIpAddressAsync`
+✅ Implemented
 
 ## POST /api/v4/ip_filtering - Get all IP filters
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ip_filters.yaml#L28) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/ip_filters.yaml#L28) | `IMattermostClient.ApplyIpFiltersAsync`
+✅ Implemented
 
 # Jobs
 
