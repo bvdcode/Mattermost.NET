@@ -29,6 +29,20 @@ namespace Mattermost
         /// <remarks>Requires invite_user and add_user_to_team. Uses the native fail-on-error mode, not graceful per-recipient results. The server applies domain restrictions and invitation limits. Errors do not guarantee that earlier invitations were rolled back; success does not confirm a valid mailbox, email delivery or add recipients as members.</remarks>
         Task InviteUsersToTeamAsync(string teamId, IEnumerable<string> emails, CancellationToken cancellationToken = default);
 
+        /// <summary>Send email invitations for guests to join the specified channels within a team.</summary>
+        /// <remarks>Requires invite_guest permission and guest accounts on the server. Passwordless invitations also require guest magic links. Success does not confirm email delivery or acceptance.</remarks>
+        Task InviteGuestsToTeamAsync(string teamId, IEnumerable<string> emails, IEnumerable<string> channelIds,
+            string? message = null, bool guestMagicLink = false, CancellationToken cancellationToken = default);
+
+        /// <summary>Send guest invitations and return the server's result for each recipient.</summary>
+        /// <remarks>Uses graceful mode, which reports individual failures in otherwise successful responses. A request-wide error still throws. Guest and invitation restrictions apply.</remarks>
+        Task<IReadOnlyList<EmailInvitationResult>> InviteGuestsToTeamWithResultsAsync(string teamId, IEnumerable<string> emails,
+            IEnumerable<string> channelIds, string? message = null, bool guestMagicLink = false, CancellationToken cancellationToken = default);
+
+        /// <summary>Invalidate all pending email invitations across the server, including guest invitations.</summary>
+        /// <remarks>Requires the server's invalidate_email_invite permission. Does not remove accepted memberships.</remarks>
+        Task InvalidateEmailInvitationsAsync(CancellationToken cancellationToken = default);
+
         /// <summary>Create a team. Requires create_team permission.</summary>
         /// <param name="name">Team URL name. Surrounding whitespace is removed.</param>
         /// <param name="displayName">Team display name. Surrounding whitespace is removed.</param>

@@ -118,6 +118,22 @@ namespace Mattermost
         }
 
         /// <inheritdoc />
+        public Task DemoteUserToGuestAsync(string userId, CancellationToken cancellationToken = default)
+        {
+            CheckDisposed();
+            string route = Routes.Users + "/" + EscapeReadIdentifier(userId, nameof(userId)) + "/demote";
+            return SendRequestAsync(HttpMethod.Post, route, cancellationToken: cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public Task PromoteGuestToUserAsync(string userId, CancellationToken cancellationToken = default)
+        {
+            CheckDisposed();
+            string route = Routes.Users + "/" + EscapeReadIdentifier(userId, nameof(userId)) + "/promote";
+            return SendRequestAsync(HttpMethod.Post, route, cancellationToken: cancellationToken);
+        }
+
+        /// <inheritdoc />
         public Task RevokeUserSessionAsync(string userId, string sessionId, CancellationToken cancellationToken = default)
         {
             CheckDisposed();

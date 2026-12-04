@@ -79,6 +79,18 @@ namespace Mattermost
                 cancellationToken);
         }
 
+        /// <inheritdoc />
+        public Task RemoveRecentUserCustomStatusAsync(string userId, string emoji, string text,
+            CustomStatusDuration duration = CustomStatusDuration.Never, DateTimeOffset? expiresAt = null,
+            CancellationToken cancellationToken = default)
+        {
+            CheckDisposed();
+            string id = EscapeReadIdentifier(userId, nameof(userId));
+            cancellationToken.ThrowIfCancellationRequested();
+            Dictionary<string, object> body = BuildCustomStatusBody(emoji, text, duration, expiresAt);
+            return SendRequestAsync(HttpMethod.Delete, Routes.Users + "/" + id + "/status/custom/recent", body, cancellationToken);
+        }
+
         private static Dictionary<string, object> BuildCustomStatusBody(string emoji, string text,
             CustomStatusDuration duration, DateTimeOffset? expiresAt)
         {

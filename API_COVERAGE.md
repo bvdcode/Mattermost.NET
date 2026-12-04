@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 554/608 (91.1%)
+- Implemented specification operations: 561/608 (92.3%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -60,14 +60,14 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | Scheduled Recaps | 7 / 7 |
 | Schemes | 7 / 7 |
 | Shared Channels | 7 / 7 |
-| Status | 6 / 7 |
+| Status | 7 / 7 |
 | System | 38 / 51 |
-| Teams | 36 / 38 |
+| Teams | 38 / 38 |
 | Terms Of Service | 2 / 2 |
 | Threads | 7 / 7 |
 | Uploads | 3 / 3 |
 | Usage | 3 / 3 |
-| Users | 61 / 77 |
+| Users | 65 / 77 |
 | Views | 7 / 7 |
 | Webhooks | 11 / 11 |
 
@@ -1805,8 +1805,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## DELETE /api/v4/users/{user_id}/status/custom/recent - Delete user's recent custom status
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/status.yaml#L184) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/status.yaml#L184) | `IMattermostClient.RemoveRecentUserCustomStatusAsync`
+✅ Implemented
 
 ## GET /api/v4/users/{user_id}/status - Get user status
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/status.yaml#L2) | `IMattermostClient.GetUserStatusAsync`
@@ -2049,8 +2049,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## DELETE /api/v4/teams/invites/email - Invalidate active email invitations
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L1550) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L1550) | `IMattermostClient.InvalidateEmailInvitationsAsync`
+✅ Implemented
 
 ## GET /api/v4/teams - Get teams
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L45) | `IMattermostClient.GetTeamsAsync`
@@ -2129,8 +2129,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/teams/{team_id}/invite-guests/email - Invite guests to the team by email
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L1477) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L1477) | `IMattermostClient.InviteGuestsToTeamAsync`, `IMattermostClient.InviteGuestsToTeamWithResultsAsync`
+✅ Implemented
 
 ## POST /api/v4/teams/{team_id}/invite/email - Invite users to the team by email
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/teams.yaml#L1390) | `IMattermostClient.InviteUsersToTeamAsync`
@@ -2383,8 +2383,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/{user_id}/demote - Demote a user to a guest
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1727) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1727) | `IMattermostClient.DemoteUserToGuestAsync`
+✅ Implemented
 
 ## POST /api/v4/users/{user_id}/email/verify/member - Verify user email by ID
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2199) | `IMattermostClient.VerifyUserEmailAsync`
@@ -2399,8 +2399,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/{user_id}/promote - Promote a guest to user
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1766) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1766) | `IMattermostClient.PromoteGuestToUserAsync`
+✅ Implemented
 
 ## POST /api/v4/users/{user_id}/reset_failed_attempts - Reset the failed password attempts for a user
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L3992) | `IMattermostClient.ResetUserFailedAttemptsAsync`
@@ -2427,8 +2427,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/email/verify - Verify user email
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2233) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2233) | `IMattermostClient.VerifyUserEmailWithTokenAsync`
+✅ Implemented
 
 ## POST /api/v4/users/email/verify/send - Send verification email
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L2264) | `IMattermostClient.SendVerificationEmailAsync`
@@ -2483,8 +2483,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/users/password/reset - Reset password
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1589) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1589) | `IMattermostClient.ResetPasswordAsync`
+✅ Implemented
 
 ## POST /api/v4/users/password/reset/send - Send password reset email
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/users.yaml#L1890) | `IMattermostClient.SendPasswordResetEmailAsync`

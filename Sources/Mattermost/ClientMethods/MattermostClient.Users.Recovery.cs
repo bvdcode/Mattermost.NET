@@ -9,6 +9,29 @@ namespace Mattermost
     public partial class MattermostClient
     {
         /// <inheritdoc />
+        public Task ResetPasswordAsync(string token, string newPassword, CancellationToken cancellationToken = default)
+        {
+            CheckDisposed();
+            ThrowIfWhiteSpace(token, nameof(token));
+            if (string.IsNullOrEmpty(newPassword))
+            {
+                throw new ArgumentException("New password cannot be empty.", nameof(newPassword));
+            }
+            cancellationToken.ThrowIfCancellationRequested();
+            return SendUnauthenticatedRequestAsync(HttpMethod.Post, Routes.Users + "/password/reset",
+                new { token, new_password = newPassword }, cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public Task VerifyUserEmailWithTokenAsync(string token, CancellationToken cancellationToken = default)
+        {
+            CheckDisposed();
+            ThrowIfWhiteSpace(token, nameof(token));
+            cancellationToken.ThrowIfCancellationRequested();
+            return SendUnauthenticatedRequestAsync(HttpMethod.Post, Routes.Users + "/email/verify", new { token }, cancellationToken);
+        }
+
+        /// <inheritdoc />
         public Task SendPasswordResetEmailAsync(string email, CancellationToken cancellationToken = default)
         {
             CheckDisposed();

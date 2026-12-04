@@ -50,12 +50,26 @@ namespace Mattermost
         /// <remarks>HTTP success does not establish that an account exists or that a message was delivered. Provider-managed and remote accounts can be rejected; hardened mode can hide these errors. Does not reset a password.</remarks>
         Task SendPasswordResetEmailAsync(string email, CancellationToken cancellationToken = default);
 
+        /// <summary>Reset an email/password account using a one-time token from its password recovery email, without authentication.</summary>
+        Task ResetPasswordAsync(string token, string newPassword, CancellationToken cancellationToken = default);
+
         /// <summary>Request an email verification message without authentication.</summary>
         /// <param name="email">Email address; surrounding whitespace is trimmed.</param>
         /// <param name="redirect">Optional server-side redirect after verification. Null omits the query parameter; empty supplies an empty value.</param>
         /// <param name="cancellationToken">Cancels the request, not an email already sent.</param>
         /// <remarks>The server can return HTTP success for unknown accounts or email failures to prevent account enumeration. Does not verify an email address or follow the redirect from this client.</remarks>
         Task SendVerificationEmailAsync(string email, string? redirect = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Verify an email address using its one-time verification token, without authentication.</summary>
+        Task VerifyUserEmailWithTokenAsync(string token, CancellationToken cancellationToken = default);
+
+        /// <summary>Convert a regular account to a guest while retaining team and channel memberships.</summary>
+        /// <remarks>Requires demote_to_guest permission, guest accounts enabled, and a license that supports them.</remarks>
+        Task DemoteUserToGuestAsync(string userId, CancellationToken cancellationToken = default);
+
+        /// <summary>Convert a guest to a regular user and join the account to default channels.</summary>
+        /// <remarks>Requires promote_guest permission. The server does not promote guests with magic-link authentication enabled.</remarks>
+        Task PromoteGuestToUserAsync(string userId, CancellationToken cancellationToken = default);
 
         /// <summary>Generate and store a new multi-factor authentication secret for an account.</summary>
         /// <param name="userId">User identifier or me for the current user.</param>
@@ -614,6 +628,12 @@ namespace Mattermost
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
         /// <remarks>All four fields must match the history entry. Removing a history entry does not clear the current custom status.</remarks>
         Task DeleteRecentUserCustomStatusAsync(string userId, string emoji, string text,
+            CustomStatusDuration duration = CustomStatusDuration.Never, DateTimeOffset? expiresAt = null,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Remove a recent custom status using the DELETE endpoint, with the exact stored status in the request body.</summary>
+        /// <remarks>Does not clear the current status. Prefer DeleteRecentUserCustomStatusAsync when an intermediary does not support a DELETE request body.</remarks>
+        Task RemoveRecentUserCustomStatusAsync(string userId, string emoji, string text,
             CustomStatusDuration duration = CustomStatusDuration.Never, DateTimeOffset? expiresAt = null,
             CancellationToken cancellationToken = default);
 
