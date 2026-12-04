@@ -15,6 +15,7 @@ using Mattermost.Models.Schemes;
 using Mattermost.Models.Users;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -513,6 +514,37 @@ namespace Mattermost
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
         /// <remarks>Requires enabled plugins and sysconsole_read_plugins. Does not return current plugin configuration values.</remarks>
         Task<PluginsResponse> GetPluginsAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Upload a plugin bundle and return its manifest. The stream is disposed after the request.</summary>
+        /// <remarks>Requires plugin uploads and permission to modify plugins. Force permits replacing an installed plugin.</remarks>
+        Task<PluginManifest> UploadPluginAsync(string fileName, Stream bundle, bool force = false,
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Ask Mattermost to install a plugin from a trusted HTTP or HTTPS URL and return its manifest.</summary>
+        /// <remarks>Mattermost downloads the bundle using its own network policy. Requires plugin uploads and permission to modify plugins.</remarks>
+        Task<PluginManifest> InstallPluginFromUrlAsync(string downloadUrl, bool force = false, CancellationToken cancellationToken = default);
+
+        /// <summary>Install the latest compatible version of a plugin from the Marketplace and return its manifest.</summary>
+        Task<PluginManifest> InstallMarketplacePluginAsync(string pluginId, CancellationToken cancellationToken = default);
+
+        /// <summary>Remove an installed plugin.</summary>
+        Task RemovePluginAsync(string pluginId, CancellationToken cancellationToken = default);
+
+        /// <summary>Enable an installed plugin.</summary>
+        Task EnablePluginAsync(string pluginId, CancellationToken cancellationToken = default);
+
+        /// <summary>Disable an installed plugin without uninstalling it.</summary>
+        Task DisablePluginAsync(string pluginId, CancellationToken cancellationToken = default);
+
+        /// <summary>Connect Mattermost to an already running, trusted plugin process.</summary>
+        /// <remarks>Use a client whose HTTP transport targets the Mattermost Local Mode Unix socket. No HTTP session is used.
+        /// The plugin metadata must come from the running plugin process.</remarks>
+        Task ReattachPluginAsync(PluginManifest manifest, string socketPath, int processId, int protocolVersion, string protocol = "grpc",
+            CancellationToken cancellationToken = default);
+
+        /// <summary>Detach a plugin previously attached over Local Mode.</summary>
+        /// <remarks>Use a client whose HTTP transport targets the Mattermost Local Mode Unix socket. No HTTP session is used.</remarks>
+        Task DetachPluginAsync(string pluginId, CancellationToken cancellationToken = default);
 
         /// <summary>Read active plugins with web application bundles. Requires Mattermost 4.4 or later.</summary>
         /// <param name="cancellationToken">Cancels authentication and the request.</param>

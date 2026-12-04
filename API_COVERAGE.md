@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 489/608 (80.4%)
+- Implemented specification operations: 497/608 (81.7%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -42,7 +42,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 | OAuth | 9 / 10 |
 | Outgoing OAuth | 6 / 6 |
 | Permissions | 1 / 1 |
-| Plugins | 5 / 13 |
+| Plugins | 13 / 13 |
 | Posts | 28 / 28 |
 | Preferences | 5 / 5 |
 | Properties | 9 / 9 |
@@ -1273,8 +1273,8 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Plugins
 
 ## DELETE /api/v4/plugins/{plugin_id} - Remove plugin
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L137) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L137) | `IMattermostClient.RemovePluginAsync`
+✅ Implemented
 
 ## GET /api/v4/plugins - Get plugins
 [Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L52) | `IMattermostClient.GetPluginsAsync`
@@ -1297,32 +1297,32 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 ✅ Implemented
 
 ## POST /api/v4/plugins - Upload plugin
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L2) | `IMattermostClient.UploadPluginAsync`
+✅ Implemented
 
 ## POST /api/v4/plugins/{plugin_id}/detach - Detach a reattached plugin process
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L499) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L499) | `IMattermostClient.DetachPluginAsync`
+✅ Implemented
 
 ## POST /api/v4/plugins/{plugin_id}/disable - Disable plugin
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L219) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L219) | `IMattermostClient.DisablePluginAsync`
+✅ Implemented
 
 ## POST /api/v4/plugins/{plugin_id}/enable - Enable plugin
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L178) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L178) | `IMattermostClient.EnablePluginAsync`
+✅ Implemented
 
 ## POST /api/v4/plugins/install_from_url - Install plugin from url
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L93) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L93) | `IMattermostClient.InstallPluginFromUrlAsync`
+✅ Implemented
 
 ## POST /api/v4/plugins/marketplace - Installs a marketplace plugin
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L320) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L320) | `IMattermostClient.InstallMarketplacePluginAsync`
+✅ Implemented
 
 ## POST /api/v4/plugins/reattach - Reattach a plugin process
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L472) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/plugins.yaml#L472) | `IMattermostClient.ReattachPluginAsync`
+✅ Implemented
 
 # Posts
 
