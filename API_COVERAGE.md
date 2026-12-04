@@ -5,7 +5,7 @@ This document maps operations in the official Mattermost OpenAPI specification t
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
 - Last reviewed: 2026-10-14
-- Implemented specification operations: 486/608 (79.9%)
+- Implemented specification operations: 489/608 (80.4%)
 - Additional Calls plugin routes: 3
 
 The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
@@ -16,6 +16,7 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 
 | Category | Implemented / total |
 |---|---|
+| Agents | 3 / 3 |
 | Bookmarks | 5 / 5 |
 | Bots | 9 / 9 |
 | Brand | 3 / 3 |
@@ -150,16 +151,16 @@ Coverage counts unique HTTP method/path pairs from the canonical core API source
 # Agents
 
 ## GET /api/v4/agents - Get available agents
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/agents.yaml#L2) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/agents.yaml#L2) | `IMattermostClient.GetAgentsAsync`
+✅ Implemented
 
 ## GET /api/v4/agents/status - Get agents bridge status
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/agents.yaml#L28) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/agents.yaml#L28) | `IMattermostClient.GetAgentBridgeStatusAsync`
+✅ Implemented
 
 ## GET /api/v4/llmservices - Get available LLM services
-[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/agents.yaml#L54) | `—`
-❌ Not implemented
+[Mattermost API](https://github.com/mattermost/mattermost/blob/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source/agents.yaml#L54) | `IMattermostClient.GetAgentServicesAsync`
+✅ Implemented
 
 # Audit Logs
 

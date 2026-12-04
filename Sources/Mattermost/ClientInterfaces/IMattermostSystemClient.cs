@@ -1,6 +1,7 @@
 using Mattermost.Constants;
 using Mattermost.Enums;
 using Mattermost.Models;
+using Mattermost.Models.Agents;
 using Mattermost.Models.Compliance;
 using Mattermost.Models.Health;
 using Mattermost.Models.Jobs;
@@ -25,6 +26,15 @@ namespace Mattermost
     /// </summary>
     public interface IMattermostSystemClient
     {
+        /// <summary>List the agents available to the signed-in user.</summary>
+        Task<IReadOnlyList<MattermostAgent>> GetAgentsAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Check whether the server can communicate with its agents bridge and read the reason if unavailable.</summary>
+        Task<AgentBridgeStatus> GetAgentBridgeStatusAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>List the language-model services available to the signed-in user.</summary>
+        Task<IReadOnlyList<AgentService>> GetAgentServicesAsync(CancellationToken cancellationToken = default);
+
         /// <summary>Acknowledge a received push notification. Returns the native status or notification object, or null when Mattermost sends no body.</summary>
         Task<JsonElement?> AcknowledgePushNotificationAsync(PushNotificationAcknowledgement acknowledgement,
             CancellationToken cancellationToken = default);
