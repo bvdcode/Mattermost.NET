@@ -66,6 +66,7 @@
         internal const string AuditLogCertificate = version + "/audit_logs/certificate";
         internal const string ServerRestart = version + "/restart";
         internal const string ImageProxy = version + "/image";
+        internal const string Elasticsearch = version + "/elasticsearch";
         internal const string ManualTest = "/manualtest";
         internal const string NotificationTest = version + "/notifications/test";
         internal const string Usage = version + "/usage";

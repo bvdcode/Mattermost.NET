@@ -349,6 +349,10 @@ namespace Mattermost
         /// <remarks>Requires a system administrator. Export archives can contain sensitive workspace data and be large. An absent file produces the native HTTP 404 error.</remarks>
         Task<byte[]> DownloadExportAsync(string exportName, CancellationToken cancellationToken = default);
 
+        /// <summary>Create a temporary signed download URL for a server export.</summary>
+        /// <remarks>Requires a Mattermost Cloud server, a dedicated export store capable of signing links, and system administrator access. The client does not follow the URL.</remarks>
+        Task<PresignedExportUrl> CreatePresignedExportUrlAsync(string exportName, CancellationToken cancellationToken = default);
+
         /// <summary>Delete an export file. Requires Mattermost 5.33 or later.</summary>
         /// <param name="exportName">Exact filename returned by GetExportsAsync. Paths and control characters are rejected; the name is not trimmed.</param>
         /// <param name="cancellationToken">Cancels authentication and the request, not a deletion already applied.</param>
@@ -437,6 +441,14 @@ namespace Mattermost
         /// <summary>Send a test email to the authenticated administrator without saving configuration.</summary>
         /// <remarks>Requires test_email and an unrestricted administrator session. Null configuration uses current settings; otherwise include the complete native EmailSettings section. Servers can validate the supplied draft but send through the active mail configuration.</remarks>
         Task SendTestEmailAsync(IDictionary<string, JsonElement>? configuration = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Test a server's Elasticsearch connection without saving configuration.</summary>
+        /// <remarks>Requires test_elasticsearch and an unrestricted administrator session. Null uses current settings; otherwise include the complete native ElasticsearchSettings section.</remarks>
+        Task TestElasticsearchAsync(IDictionary<string, JsonElement>? configuration = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Delete Elasticsearch indexes. An explicit null selects all; a nonempty collection selects only the named indexes.</summary>
+        /// <remarks>Requires purge_elasticsearch_indexes and an unrestricted administrator session. An empty collection is rejected. This does not schedule a new indexing job.</remarks>
+        Task PurgeElasticsearchIndexesAsync(IReadOnlyCollection<string>? indexes, CancellationToken cancellationToken = default);
 
         /// <summary>Request a server restart after an in-place upgrade to Enterprise Edition. Requires manage_system.</summary>
         /// <remarks>Mattermost only restarts once its upgrade reports completion. HTTP success means the request was accepted, not that the server restarted or is ready.</remarks>

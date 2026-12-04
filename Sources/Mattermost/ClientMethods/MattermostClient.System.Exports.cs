@@ -1,4 +1,5 @@
 using Mattermost.Constants;
+using Mattermost.Models.Responses;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -31,6 +32,15 @@ namespace Mattermost
             CheckDisposed();
             cancellationToken.ThrowIfCancellationRequested();
             return SendRequestAsync(HttpMethod.Delete, GetExportRoute(exportName), cancellationToken: cancellationToken);
+        }
+
+        /// <inheritdoc />
+        public Task<PresignedExportUrl> CreatePresignedExportUrlAsync(string exportName, CancellationToken cancellationToken = default)
+        {
+            CheckDisposed();
+            cancellationToken.ThrowIfCancellationRequested();
+            string route = GetExportRoute(exportName) + "/presign-url";
+            return SendRequestAsync<PresignedExportUrl>(HttpMethod.Post, route, cancellationToken: cancellationToken);
         }
 
         private static string GetExportRoute(string exportName)
