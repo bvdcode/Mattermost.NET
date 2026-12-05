@@ -4,11 +4,11 @@ This document maps operations in the official Mattermost OpenAPI specification t
 
 - Mattermost API documentation: https://docs.mattermost.com/api
 - Mattermost OpenAPI source: https://github.com/mattermost/mattermost/tree/18c34098b13ba9b78c9613c517b913ef0a330650/api/v4/source
-- Last reviewed: 2026-10-14
+- Verified against the [Mattermost 12.1.1 OpenAPI specification](https://github.com/mattermost/mattermost/tree/v12.1.1/api/v4/source) on 2026-12-04. It has the same core routes as the pinned source.
 - Implemented specification operations: 608/608 (100.0%)
 - Additional Calls plugin routes: 3
 
-The SDK uses the current `/api/v4` protocol. Its version is independent of the Mattermost server release number.
+The SDK uses the `/api/v4` protocol. Its version is independent of the Mattermost server release number. This map covers the verified release, not the unreleased Mattermost `master` branch.
 
 Coverage counts unique HTTP method/path pairs from the canonical core API source, including the WebSocket handshake. It does not measure completeness of optional parameters, response models, or WebSocket messages. Administrative and enterprise operations are included in the denominator; plugin APIs such as Calls and Playbooks are excluded. The three implemented Calls plugin routes are listed separately. `GetMeAsync` uses the `me` alias of `GET /api/v4/users/{user_id}` and is not counted as another operation.
 
