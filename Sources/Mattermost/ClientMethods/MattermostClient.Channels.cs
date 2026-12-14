@@ -303,10 +303,12 @@ namespace Mattermost
         /// </summary>
         /// <param name="userId"> User identifier to create direct channel with. </param>
         /// <returns>Created direct channel.</returns>
-        public Task<Channel> CreateDirectChannelAsync(string userId)
+        public async Task<Channel> CreateDirectChannelAsync(string userId)
         {
             CheckDisposed();
-            return CreateDirectChannelAsync(CurrentUserInfo.Id, userId);
+            ThrowIfWhiteSpace(userId, nameof(userId));
+            await CheckAuthorizedAsync().ConfigureAwait(false);
+            return await CreateDirectChannelAsync(CurrentUserInfo.Id, userId).ConfigureAwait(false);
         }
 
         /// <summary>
