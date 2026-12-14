@@ -4,7 +4,6 @@ using Mattermost.Exceptions;
 using Mattermost.Models.Users;
 using System;
 using System.Net.Http;
-using System.Net.WebSockets;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -52,7 +51,7 @@ namespace Mattermost
         /// <summary>
         /// Specifies whether the client is connected to the server with WebSocket.
         /// </summary>
-        public bool IsConnected => !_disposed && _ws.State == WebSocketState.Open;
+        public bool IsConnected => !_disposed && _isConnected;
 
         /// <summary>
         /// User information.
@@ -86,7 +85,8 @@ namespace Mattermost
         internal HttpClient HttpClient => _http;
 
         private bool _disposed;
-        private ClientWebSocket _ws;
+        private volatile bool _isConnected;
+        private readonly object _sessionSync = new object();
         private Task? _receiverTask;
         private ClientSession? _session;
         private readonly Uri _serverUri;
@@ -95,8 +95,7 @@ namespace Mattermost
         private readonly bool _ownsHttpClient;
         private readonly Uri _websocketUri;
         private const int DefaultHttpClientTimeoutSeconds = 60;
-        private CancellationTokenSource _receivingTokenSource;
-        private CancellationTokenSource? _linkedReceivingTokenSource;
+        private CancellationTokenSource? _receivingTokenSource;
 
         /// <summary>
         /// Create <see cref="MattermostClient"/> with default server address.
@@ -192,10 +191,8 @@ namespace Mattermost
             {
                 _configuredRestrictedHttpClient = CreateRestrictedHttpClient(configureRestrictedHttpHandler, initialization.HttpClient!.Timeout);
             }
-            _receivingTokenSource = new CancellationTokenSource();
             _serverUri = initialization.ServerUri;
             _apiKey = initialization.ApiKey;
-            _ws = new ClientWebSocket();
             _websocketUri = BuildWebsocketUri(initialization.ServerUri);
 
             if (initialization.HttpClient == null)
@@ -218,42 +215,16 @@ namespace Mattermost
         /// </summary>
         public void Dispose()
         {
-            if (_disposed)
+            lock (_sessionSync)
             {
-                return;
-            }
-
-            _disposed = true;
-
-            try
-            {
-                _receivingTokenSource.Cancel();
-                _linkedReceivingTokenSource?.Cancel();
-            }
-            catch
-            {
-            }
-
-            try
-            {
-                if (_ws.State == WebSocketState.Open
-                    || _ws.State == WebSocketState.CloseReceived
-                    || _ws.State == WebSocketState.CloseSent)
+                if (_disposed)
                 {
-                    _ws.Abort();
+                    return;
                 }
-            }
-            catch
-            {
-            }
-
-            _ws.Dispose();
-            _receivingTokenSource.Dispose();
-            _linkedReceivingTokenSource?.Dispose();
-
-            if (_receiverTask != null && _receiverTask.IsCompleted)
-            {
-                _receiverTask.Dispose();
+                _disposed = true;
+                _receivingTokenSource?.Cancel();
+                _receivingTokenSource?.Dispose();
+                _receivingTokenSource = null;
             }
 
             if (_ownsHttpClient)

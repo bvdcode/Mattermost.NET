@@ -1,10 +1,7 @@
-﻿using Mattermost.Models.Requests.Websocket;
-using Mattermost.Models.Responses.Websocket;
+﻿using Mattermost.Models.Responses.Websocket;
 using System;
 using System.Buffers;
-using System.Net.Http;
 using System.Net.WebSockets;
-using System.Text;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -15,18 +12,11 @@ namespace Mattermost.Extensions
     {
         private const int InitialBufferSize = 8192;
         private const int MaxMessageSize = 64 * 1024 * 1024;
-        private static int seq = 1;
 
-        internal static Task SendAsync<TObj>(this ClientWebSocket webSocket, TObj obj)
+        internal static Task SendAsync<TObj>(this ClientWebSocket webSocket, TObj obj, CancellationToken cancellationToken)
         {
-            string json = JsonSerializer.Serialize(obj);
-            byte[] data = Encoding.UTF8.GetBytes(json);
-
-            return webSocket.SendAsync(
-                new ArraySegment<byte>(data),
-                WebSocketMessageType.Text,
-                true,
-                CancellationToken.None);
+            byte[] data = JsonSerializer.SerializeToUtf8Bytes(obj);
+            return webSocket.SendAsync(new ArraySegment<byte>(data), WebSocketMessageType.Text, true, cancellationToken);
         }
 
         internal static async Task<WebsocketMessage> ReceiveAsync(this WebSocket webSocket, CancellationToken cancellationToken)
@@ -72,30 +62,6 @@ namespace Mattermost.Extensions
             {
                 ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
             }
-        }
-
-        internal static async Task<WebsocketMessage> RequestAsync(this ClientWebSocket webSocket, string action, object data)
-        {
-            const int tryCount = 100;
-            ActionRequest body = new ActionRequest()
-            {
-                Seq = seq++,
-                Action = action,
-                Data = data
-            };
-
-            await webSocket.SendAsync(body).ConfigureAwait(false);
-
-            for (int i = 0; i < tryCount; i++)
-            {
-                WebsocketMessage result = await webSocket.ReceiveAsync(CancellationToken.None).ConfigureAwait(false);
-                if (result.Seq == body.Seq)
-                {
-                    return result;
-                }
-            }
-
-            throw new HttpRequestException($"Request was sent but no response received with seq {body.Seq}.");
         }
     }
 }
