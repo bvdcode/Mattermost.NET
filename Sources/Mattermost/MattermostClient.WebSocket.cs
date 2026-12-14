@@ -124,6 +124,12 @@ namespace Mattermost
 
         private Task HandleResponseAsync(WebsocketMessage response, CancellationToken cancellationToken)
         {
+            if (response.MessageType == WebSocketMessageType.Close)
+            {
+                OnDisconnected?.Invoke(this, new DisconnectionEventArgs(response.CloseStatus, response.CloseStatusDescription, DateTime.UtcNow));
+                return Task.CompletedTask;
+            }
+
             try
             {
                 OnEventReceived?.Invoke(this, new WebSocketEventArgs(this, response, cancellationToken));
@@ -151,12 +157,6 @@ namespace Mattermost
                 default:
                     Log($"Received event: {response.Event}");
                     break;
-            }
-
-            // Handle the case when the server closes the connection.
-            if (response.MessageType == WebSocketMessageType.Close)
-            {
-                OnDisconnected?.Invoke(this, new DisconnectionEventArgs(response.CloseStatus, response.CloseStatusDescription, DateTime.UtcNow));
             }
 
             return Task.CompletedTask;

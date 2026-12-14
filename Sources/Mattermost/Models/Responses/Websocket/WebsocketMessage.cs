@@ -34,8 +34,6 @@ namespace Mattermost.Models.Responses.Websocket
 
         public MattermostStatus Status => GetStatus();
 
-        public string Raw { get; set; } = string.Empty;
-
         public string Json
         {
             get

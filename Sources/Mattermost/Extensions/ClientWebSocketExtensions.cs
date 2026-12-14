@@ -1,6 +1,7 @@
 ﻿using Mattermost.Models.Requests.Websocket;
 using Mattermost.Models.Responses.Websocket;
 using System;
+using System.Buffers;
 using System.Net.Http;
 using System.Net.WebSockets;
 using System.Text;
@@ -12,6 +13,8 @@ namespace Mattermost.Extensions
 {
     internal static class ClientWebSocketExtensions
     {
+        private const int InitialBufferSize = 8192;
+        private const int MaxMessageSize = 64 * 1024 * 1024;
         private static int seq = 1;
 
         internal static Task SendAsync<TObj>(this ClientWebSocket webSocket, TObj obj)
@@ -26,26 +29,49 @@ namespace Mattermost.Extensions
                 CancellationToken.None);
         }
 
-        internal static async Task<WebsocketMessage> ReceiveAsync(this ClientWebSocket webSocket, CancellationToken cancellationToken)
+        internal static async Task<WebsocketMessage> ReceiveAsync(this WebSocket webSocket, CancellationToken cancellationToken)
         {
-            byte[] buffer = new byte[ushort.MaxValue * 1024];
-
-            WebSocketReceiveResult response = await webSocket.ReceiveAsync(
-                new ArraySegment<byte>(buffer),
-                cancellationToken).ConfigureAwait(false);
-
-            Array.Resize(ref buffer, response.Count);
-
-            WebsocketMessage result = JsonSerializer.Deserialize<WebsocketMessage>(buffer)!;
-            result.Raw = Encoding.UTF8.GetString(buffer);
-            result.MessageType = response.MessageType;
-
-            if (result.MessageType == WebSocketMessageType.Close)
+            byte[] buffer = ArrayPool<byte>.Shared.Rent(InitialBufferSize);
+            int length = 0;
+            try
             {
-                result.UpdateCloseStatusInfo(result.CloseStatus, result.CloseStatusDescription);
-            }
+                while (true)
+                {
+                    var segment = new ArraySegment<byte>(buffer, length, buffer.Length - length);
+                    WebSocketReceiveResult response = await webSocket.ReceiveAsync(segment, cancellationToken).ConfigureAwait(false);
+                    if (response.MessageType == WebSocketMessageType.Close)
+                    {
+                        WebsocketMessage close = new WebsocketMessage { MessageType = WebSocketMessageType.Close };
+                        close.UpdateCloseStatusInfo(response.CloseStatus, response.CloseStatusDescription);
+                        return close;
+                    }
 
-            return result;
+                    length += response.Count;
+                    if (response.EndOfMessage)
+                    {
+                        WebsocketMessage message = JsonSerializer.Deserialize<WebsocketMessage>(buffer.AsSpan(0, length))
+                            ?? throw new JsonException("Empty WebSocket message.");
+                        message.MessageType = response.MessageType;
+                        return message;
+                    }
+                    if (length >= MaxMessageSize)
+                    {
+                        webSocket.Abort();
+                        throw new WebSocketException("WebSocket message exceeds the size limit.");
+                    }
+                    if (length == buffer.Length)
+                    {
+                        byte[] larger = ArrayPool<byte>.Shared.Rent(Math.Min(length * 2, MaxMessageSize));
+                        Buffer.BlockCopy(buffer, 0, larger, 0, length);
+                        ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
+                        buffer = larger;
+                    }
+                }
+            }
+            finally
+            {
+                ArrayPool<byte>.Shared.Return(buffer, clearArray: true);
+            }
         }
 
         internal static async Task<WebsocketMessage> RequestAsync(this ClientWebSocket webSocket, string action, object data)
