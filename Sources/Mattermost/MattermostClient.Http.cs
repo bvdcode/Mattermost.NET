@@ -98,7 +98,8 @@ namespace Mattermost
             HttpContent? content = null,
             bool requiresAuthorization = true,
             string? authorizationTokenOverride = null,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            HttpCompletionOption completionOption = HttpCompletionOption.ResponseContentRead)
         {
             CheckDisposed();
 
@@ -132,7 +133,7 @@ namespace Mattermost
 
             try
             {
-                return await _http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+                return await _http.SendAsync(request, completionOption, cancellationToken).ConfigureAwait(false);
             }
             finally
             {

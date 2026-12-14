@@ -35,7 +35,8 @@ namespace Mattermost
         {
             CheckDisposed();
             string url = Routes.Files + "/" + fileId;
-            HttpResponseMessage response = await SendHttpRequestAsync(HttpMethod.Get, url).ConfigureAwait(false);
+            HttpResponseMessage response = await SendHttpRequestAsync(HttpMethod.Get, url,
+                completionOption: HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
             try
             {
                 response.EnsureSuccessStatusCode();

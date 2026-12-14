@@ -9,6 +9,25 @@ namespace Mattermost.Tests
     [TestFixture]
     internal class FileTransferTests
     {
+        [Test]
+        public async Task GetFileStream_LeavesTheBodyUnreadUntilTheCallerReads()
+        {
+            using MemoryStream body = new MemoryStream(new byte[] { 42, 43 });
+            using HttpClient http = ApiTestHttp.Create((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StreamContent(body)
+            }));
+            using MattermostClient client = ApiTestHttp.Client(http);
+
+            using Stream stream = await client.GetFileStreamAsync("file-1");
+
+            Assert.That(body.Position, Is.Zero);
+            byte[] buffer = new byte[1];
+            Assert.That(await stream.ReadAsync(buffer), Is.EqualTo(1));
+            Assert.That(buffer[0], Is.EqualTo(42));
+            Assert.That(body.Position, Is.EqualTo(1));
+        }
+
         [TestCase("headers", "HEAD", "/files/id%2F1%3F%23")]
         [TestCase("preview", "HEAD", "/files/id%2F1%3F%23/preview")]
         [TestCase("thumbnail", "HEAD", "/files/id%2F1%3F%23/thumbnail")]
