@@ -31,7 +31,7 @@ namespace Mattermost
                 throw new AuthorizationException("You cannot use API key and login with username/password at the same time");
             }
 
-            CheckDisposed();
+            CheckLoginAllowed();
             var body = new
             {
                 login_id = username,
@@ -146,7 +146,20 @@ namespace Mattermost
 
         private void SaveSession(User user, string token)
         {
-            _session = new ClientSession(user, token);
+            lock (_sessionSync)
+            {
+                CheckLoginAllowed();
+                _session = new ClientSession(user, token);
+            }
+        }
+
+        private void CheckLoginAllowed()
+        {
+            CheckDisposed();
+            if (_receiverTask?.IsCompleted == false)
+            {
+                throw new InvalidOperationException("Call StopReceivingAsync before starting a new session.");
+            }
         }
     }
 }

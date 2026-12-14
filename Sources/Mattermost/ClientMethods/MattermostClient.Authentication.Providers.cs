@@ -148,7 +148,7 @@ namespace Mattermost
 
         private void CheckProviderLoginAllowed()
         {
-            CheckDisposed();
+            CheckLoginAllowed();
             if (!string.IsNullOrWhiteSpace(_apiKey))
             {
                 throw new AuthorizationException("Provider login cannot be used with a client configured with an API key.");

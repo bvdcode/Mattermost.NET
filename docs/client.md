@@ -51,6 +51,8 @@ Console.WriteLine($"Authenticated as @{me.Username}");
 
 You cannot use `LoginAsync` on a client that was constructed with an API token.
 
+Before signing in again with a password or an external provider, await `client.StopReceivingAsync()`. Login throws `InvalidOperationException` while the WebSocket receiver is active. Call `StartReceivingAsync()` after signing in to receive events for the new session.
+
 ## Receiving real-time events
 
 Call `StartReceivingAsync` to connect to the Mattermost WebSocket API and receive events.

@@ -1,5 +1,7 @@
 using Mattermost.Events;
+using System.Net;
 using System.Net.WebSockets;
+using System.Text.Json;
 
 namespace Mattermost.Tests
 {
@@ -7,6 +9,77 @@ namespace Mattermost.Tests
     internal class WebSocketLifecycleTests
     {
         private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(10);
+
+        [Test]
+        public async Task ActiveReceiver_RejectsNewSessionsUntilStopped()
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(TestTimeout);
+            CancellationToken token = timeout.Token;
+            using WebSocketTestServer server = new WebSocketTestServer();
+            int logins = 0;
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler((_, _) =>
+            {
+                string id = ++logins == 1 ? "first" : "second";
+                HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, JsonSerializer.Serialize(new { id }));
+                response.Headers.Add("Token", id + "-session");
+                return Task.FromResult(response);
+            }));
+            using MattermostClient client = new MattermostClient(server.Address, http);
+            var connected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var eventUser = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+            client.OnConnected += (_, _) => connected.TrySetResult();
+            client.OnEventReceived += (_, e) => eventUser.TrySetResult(e.Client.CurrentUserInfo.Id);
+
+            await client.LoginAsync("first", "fixture password");
+            await client.StartReceivingAsync(token);
+            using WebSocket peer = await server.AcceptAsync(token);
+            int seq = await WebSocketTestServer.ReadChallengeAsync(peer, token);
+            await Assert.ThrowsAsync<InvalidOperationException>(() => client.LoginAsync("second", "fixture password"));
+            await WebSocketTestServer.SendAsync(peer, new { seq_reply = seq, status = "OK" }, token);
+            await connected.Task.WaitAsync(token);
+            Assert.That(client.IsConnected, Is.True);
+            Assert.Throws<InvalidOperationException>(() => client.LoginWithDesktopTokenAsync("test"));
+            Assert.Throws<InvalidOperationException>(() => client.LoginWithIntuneAsync("test"));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => client.LoginWithCwsTokenAsync("second", "test"));
+            Assert.That(logins, Is.EqualTo(1));
+
+            await WebSocketTestServer.SendAsync(peer, new { @event = "typing" }, token);
+            Assert.That(await eventUser.Task.WaitAsync(token), Is.EqualTo("first"));
+            await client.StopReceivingAsync().WaitAsync(token);
+            await client.LoginWithDesktopTokenAsync("test");
+            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("second"));
+        }
+
+        [Test]
+        public async Task PendingLogin_CannotReplaceSessionIfReceivingStartsBeforeItCompletes()
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(TestTimeout);
+            using WebSocketTestServer server = new WebSocketTestServer();
+            var pending = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler(async (request, token) =>
+            {
+                if (request.RequestUri!.AbsolutePath.EndsWith("/desktop_token", StringComparison.Ordinal))
+                {
+                    await pending.Task.WaitAsync(token);
+                    HttpResponseMessage replacement = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"second"}""");
+                    replacement.Headers.Add("Token", "new-session");
+                    return replacement;
+                }
+                HttpResponseMessage original = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"first"}""");
+                original.Headers.Add("Token", "original-session");
+                return original;
+            }));
+            using MattermostClient client = new MattermostClient(server.Address, http);
+            await client.LoginAsync("first", "fixture password");
+            Task login = client.LoginWithDesktopTokenAsync("test");
+            await client.StartReceivingAsync(timeout.Token);
+            using WebSocket peer = await server.AcceptAsync(timeout.Token);
+            pending.SetResult();
+
+            await Assert.ThrowsAsync<InvalidOperationException>(() => login);
+            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("first"));
+            await client.StopReceivingAsync().WaitAsync(timeout.Token);
+        }
 
         [Test]
         public async Task StartReceiving_CancelsInitialUserLookup()
