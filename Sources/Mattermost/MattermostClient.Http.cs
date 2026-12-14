@@ -123,7 +123,7 @@ namespace Mattermost
             string? accessToken = authorizationTokenOverride;
             if (requiresAuthorization && string.IsNullOrWhiteSpace(accessToken))
             {
-                accessToken = _accessToken;
+                accessToken = _session?.Token;
             }
 
             if (!string.IsNullOrWhiteSpace(accessToken))

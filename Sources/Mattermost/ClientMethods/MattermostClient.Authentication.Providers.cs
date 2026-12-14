@@ -61,13 +61,13 @@ namespace Mattermost
                 string body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
                 throw CreateRequestException(response, body, HttpMethod.Post, route);
             }
-            string token = ReadProviderSessionToken(response);
+            string token = ReadSessionToken(response);
             string profileRoute = Routes.Users + "/me";
             using HttpRequestMessage profileRequest = new HttpRequestMessage(HttpMethod.Get, BuildRequestUri(profileRoute));
             profileRequest.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             using HttpResponseMessage profile = await SendRestrictedHttpRequestAsync(profileRequest, cancellationToken).ConfigureAwait(false);
             User user = await ReadProviderUserAsync(profile, HttpMethod.Get, profileRoute).ConfigureAwait(false);
-            SaveProviderSession(user, token);
+            SaveSession(user, token);
             return new CwsLoginResult { User = user, RedirectLocation = response.Headers.Location };
         }
 
@@ -131,45 +131,19 @@ namespace Mattermost
             using HttpResponseMessage response = await SendHttpRequestAsync(HttpMethod.Post, route, body, requiresAuthorization: false,
                 cancellationToken: cancellationToken).ConfigureAwait(false);
             User user = await ReadProviderUserAsync(response, HttpMethod.Post, route).ConfigureAwait(false);
-            string token = ReadProviderSessionToken(response);
-            SaveProviderSession(user, token);
+            string token = ReadSessionToken(response);
+            SaveSession(user, token);
             return user;
         }
 
         private async Task<User> ReadProviderUserAsync(HttpResponseMessage response, HttpMethod method, string route)
         {
-            string body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
             {
+                string body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
                 throw CreateRequestException(response, body, method, route);
             }
-            User? user = JsonSerializer.Deserialize<User>(body);
-            if (user is null || string.IsNullOrWhiteSpace(user.Id))
-            {
-                throw new JsonException("Mattermost returned no authenticated user.");
-            }
-            return user;
-        }
-
-        private static string ReadProviderSessionToken(HttpResponseMessage response)
-        {
-            if (response.Headers.TryGetValues("Token", out IEnumerable<string>? values))
-            {
-                foreach (string value in values)
-                {
-                    if (!string.IsNullOrWhiteSpace(value))
-                    {
-                        return value;
-                    }
-                }
-            }
-            throw new AuthorizationException("Mattermost did not issue a session token.");
-        }
-
-        private void SaveProviderSession(User user, string token)
-        {
-            _cachedUserInfo = user.MemberwiseClone();
-            _accessToken = token;
+            return await ReadAuthenticatedUserAsync(response).ConfigureAwait(false);
         }
 
         private void CheckProviderLoginAllowed()

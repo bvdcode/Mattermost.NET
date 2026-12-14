@@ -37,8 +37,11 @@ namespace Mattermost
         public async Task<User> GetMeAsync()
         {
             CheckDisposed();
-            _cachedUserInfo = await SendRequestAsync<User>(HttpMethod.Get, Routes.Users + "/me");
-            return _cachedUserInfo.MemberwiseClone();
+            await CheckAuthorizedAsync().ConfigureAwait(false);
+            ClientSession session = _session!;
+            User user = await SendRequestAsync<User>(HttpMethod.Get, Routes.Users + "/me").ConfigureAwait(false);
+            Interlocked.CompareExchange(ref _session, new ClientSession(user, session.Token), session);
+            return user;
         }
 
         /// <summary>

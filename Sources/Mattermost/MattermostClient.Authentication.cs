@@ -1,10 +1,10 @@
 using Mattermost.Constants;
 using Mattermost.Exceptions;
-using Mattermost.Extensions;
 using Mattermost.Models.Users;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -49,26 +49,10 @@ namespace Mattermost
                 throw new AuthorizationException("Login error, server response: " + result.StatusCode);
             }
 
-            if (!result.Headers.TryGetValues("Token", out IEnumerable<string>? tokenValues))
-            {
-                throw new AuthorizationException("Token not found in response headers");
-            }
-
-            string? token = null;
-            foreach (string value in tokenValues)
-            {
-                token = value;
-                break;
-            }
-
-            if (string.IsNullOrWhiteSpace(token))
-            {
-                throw new AuthorizationException("Token not found in response headers");
-            }
-
-            _accessToken = token;
-            _cachedUserInfo = await result.GetResponseAsync<User>().ConfigureAwait(false);
-            return _cachedUserInfo.MemberwiseClone();
+            string token = ReadSessionToken(result);
+            User user = await ReadAuthenticatedUserAsync(result).ConfigureAwait(false);
+            SaveSession(user, token);
+            return user;
         }
 
         /// <summary>
@@ -91,13 +75,12 @@ namespace Mattermost
             }
 
             await StopReceivingAsync().ConfigureAwait(false);
-            _accessToken = null;
-            _cachedUserInfo = null;
+            _session = null;
         }
 
         private Task CheckAuthorizedAsync(CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(_accessToken))
+            if (_session is null)
             {
                 string? apiKey = _apiKey;
                 if (!string.IsNullOrWhiteSpace(apiKey))
@@ -111,7 +94,7 @@ namespace Mattermost
             return Task.CompletedTask;
         }
 
-        private async Task<User> LoginWithApiKeyAsync(string apiKey, CancellationToken cancellationToken = default)
+        private async Task LoginWithApiKeyAsync(string apiKey, CancellationToken cancellationToken = default)
         {
             CheckDisposed();
             if (string.IsNullOrWhiteSpace(apiKey))
@@ -131,9 +114,39 @@ namespace Mattermost
                 throw new ApiKeyException("Login with API key error, server response: " + result.StatusCode);
             }
 
-            _cachedUserInfo = await result.GetResponseAsync<User>().ConfigureAwait(false);
-            _accessToken = apiKey;
-            return _cachedUserInfo;
+            User user = await ReadAuthenticatedUserAsync(result).ConfigureAwait(false);
+            _session = new ClientSession(user, apiKey);
+        }
+
+        private static async Task<User> ReadAuthenticatedUserAsync(HttpResponseMessage response)
+        {
+            string body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            User? user = JsonSerializer.Deserialize<User>(body);
+            if (user is null || string.IsNullOrWhiteSpace(user.Id))
+            {
+                throw new JsonException("Mattermost returned no authenticated user.");
+            }
+            return user;
+        }
+
+        private static string ReadSessionToken(HttpResponseMessage response)
+        {
+            if (response.Headers.TryGetValues("Token", out IEnumerable<string>? values))
+            {
+                foreach (string value in values)
+                {
+                    if (!string.IsNullOrWhiteSpace(value))
+                    {
+                        return value;
+                    }
+                }
+            }
+            throw new AuthorizationException("Mattermost did not issue a session token.");
+        }
+
+        private void SaveSession(User user, string token)
+        {
+            _session = new ClientSession(user, token);
         }
     }
 }

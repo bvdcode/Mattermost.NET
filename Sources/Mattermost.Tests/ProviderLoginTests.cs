@@ -7,6 +7,64 @@ namespace Mattermost.Tests
 {
     internal class ProviderLoginTests
     {
+        [TestCase("{")]
+        [TestCase("{}")]
+        [TestCase("null")]
+        public async Task InvalidPasswordLoginResponse_PreservesBothIdentityAndToken(string invalidUser)
+        {
+            int attempts = 0;
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler((request, _) =>
+            {
+                if (request.Method == HttpMethod.Get)
+                {
+                    Assert.That(request.Headers.Authorization!.Parameter, Is.EqualTo("original-session"));
+                    return Task.FromResult(ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"original"}"""));
+                }
+                bool first = ++attempts == 1;
+                HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, first ? """{"id":"original"}""" : invalidUser);
+                response.Headers.Add("Token", first ? "original-session" : "replacement-session");
+                return Task.FromResult(response);
+            }));
+            using MattermostClient client = new MattermostClient("https://mattermost.example", http);
+            User original = await client.LoginAsync("first", "fixture password");
+            original.Id = "changed-by-caller";
+
+            await Assert.ThrowsAsync<JsonException>(() => client.LoginAsync("second", "fixture password"));
+
+            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("original"));
+            Assert.That((await client.GetMeAsync()).Id, Is.EqualTo("original"));
+        }
+
+        [Test]
+        public async Task DelayedProfileResponse_DoesNotOverwriteANewerLogin()
+        {
+            var requested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var responseReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            int attempts = 0;
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler(async (request, token) =>
+            {
+                if (request.Method == HttpMethod.Get)
+                {
+                    requested.SetResult();
+                    await responseReady.Task.WaitAsync(token);
+                    return ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"original"}""");
+                }
+                string id = ++attempts == 1 ? "original" : "replacement";
+                HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, JsonSerializer.Serialize(new { id }));
+                response.Headers.Add("Token", id + "-session");
+                return response;
+            }));
+            using MattermostClient client = new MattermostClient("https://mattermost.example", http);
+            await client.LoginAsync("original", "fixture password");
+            Task<User> profile = client.GetMeAsync();
+            await requested.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            await client.LoginWithDesktopTokenAsync("replacement");
+            responseReady.SetResult();
+
+            Assert.That((await profile).Id, Is.EqualTo("original"));
+            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("replacement"));
+        }
+
         [TestCase(false, "/api/v4/users/login/desktop_token", "token")]
         [TestCase(true, "/oauth/intune", "access_token")]
         public async Task StoresOnlyTheNewServerIssuedSessionAsync(bool intune, string path, string tokenField)

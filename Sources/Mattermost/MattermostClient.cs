@@ -62,7 +62,7 @@ namespace Mattermost
             get
             {
                 CheckDisposed();
-                return _cachedUserInfo?.MemberwiseClone() ??
+                return _session?.User.MemberwiseClone() ??
                     throw new AuthorizationException("You must call any method that requires authorization, " +
                         "such as GetMeAsync if you use API key; if you want to use username and password, " +
                         "please call LoginAsync method first. This property (CurrentUserInfo) just returns user information " +
@@ -88,13 +88,12 @@ namespace Mattermost
         private bool _disposed;
         private ClientWebSocket _ws;
         private Task? _receiverTask;
-        private User? _cachedUserInfo;
+        private ClientSession? _session;
         private readonly Uri _serverUri;
         private readonly string? _apiKey;
         private readonly HttpClient _http;
         private readonly bool _ownsHttpClient;
         private readonly Uri _websocketUri;
-        private string? _accessToken;
         private const int DefaultHttpClientTimeoutSeconds = 60;
         private CancellationTokenSource _receivingTokenSource;
         private CancellationTokenSource? _linkedReceivingTokenSource;

@@ -27,7 +27,7 @@ namespace Mattermost
             _linkedReceivingTokenSource = CancellationTokenSource.CreateLinkedTokenSource(_receivingTokenSource.Token, cancellationToken);
             CancellationToken mergedToken = _linkedReceivingTokenSource.Token;
 
-            Log("Starting receiving as user @" + (_cachedUserInfo?.Username ?? "Unknown"));
+            Log("Starting receiving as user @" + (_session?.User.Username ?? "Unknown"));
             _receiverTask = Task.Run(async () =>
             {
                 while (!mergedToken.IsCancellationRequested)
@@ -136,7 +136,7 @@ namespace Mattermost
             switch (response.Event)
             {
                 case MattermostEvent.Posted:
-                    MessageEventArgs messageArgs = new MessageEventArgs(this, response, cancellationToken, _cachedUserInfo?.Id);
+                    MessageEventArgs messageArgs = new MessageEventArgs(this, response, cancellationToken, _session?.User.Id);
                     if (ShouldDispatchMessage(messageArgs))
                     {
                         OnMessageReceived?.Invoke(this, messageArgs);
@@ -164,7 +164,7 @@ namespace Mattermost
 
         private bool ShouldDispatchMessage(MessageEventArgs messageArgs)
         {
-            if (_cachedUserInfo == null)
+            if (_session is null)
             {
                 return false;
             }
@@ -176,7 +176,7 @@ namespace Mattermost
         {
             CheckDisposed();
 
-            if (string.IsNullOrWhiteSpace(_accessToken))
+            if (_session is null)
             {
                 throw new AuthorizationException("Authorization token is not set - call LoginAsync first");
             }
@@ -202,12 +202,7 @@ namespace Mattermost
                 Log("Opening new websocket connection...");
                 await _ws.ConnectAsync(uri, cancellationToken).ConfigureAwait(false);
 
-                if (string.IsNullOrWhiteSpace(_accessToken))
-                {
-                    throw new AuthorizationException("Authorization token is not set - call LoginAsync first");
-                }
-
-                WebsocketMessage result = await _ws.RequestAsync(WebsocketMethods.Authentication, new { token = _accessToken }).ConfigureAwait(false);
+                WebsocketMessage result = await _ws.RequestAsync(WebsocketMethods.Authentication, new { token = _session.Token }).ConfigureAwait(false);
                 if (result.Status != MattermostStatus.Ok)
                 {
                     throw new AuthorizationException("Authentication error, server response: " + result.Status);
