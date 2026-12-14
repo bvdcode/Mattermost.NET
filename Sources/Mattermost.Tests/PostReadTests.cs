@@ -12,6 +12,19 @@ namespace Mattermost.Tests
     [TestFixture]
     internal class PostReadTests
     {
+        [TestCase(0L)]
+        [TestCase(1795000000000L)]
+        public async Task GetPost_PreservesLastReplyTimeInMilliseconds(long timestamp)
+        {
+            string json = JsonSerializer.Serialize(new { id = "post-1", last_reply_at = timestamp });
+            using HttpClient http = ApiTestHttp.Create((_, _) => Task.FromResult(ApiTestHttp.Json(HttpStatusCode.OK, json)));
+            using MattermostClient client = ApiTestHttp.Client(http);
+
+            Post post = await client.GetPostAsync("post-1");
+
+            Assert.That(post.LastReplyAt, Is.EqualTo(timestamp));
+        }
+
         [Test]
         public async Task GetPostsByIds_SendsOneArrayRequest_EnumeratesOnce()
         {

@@ -109,7 +109,7 @@ namespace Mattermost.Models.Posts
         /// The time in milliseconds when post was replied.
         /// </summary>
         [JsonPropertyName("last_reply_at")]
-        public int LastReplyAt { get; set; }
+        public long LastReplyAt { get; set; }
 
         /// <summary>
         /// Files attached to the post.
