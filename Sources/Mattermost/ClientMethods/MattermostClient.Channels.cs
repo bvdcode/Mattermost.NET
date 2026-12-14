@@ -22,7 +22,7 @@ namespace Mattermost
         public Task<Channel> GetChannelAsync(string channelId)
         {
             CheckDisposed();
-            return SendRequestAsync<Channel>(HttpMethod.Get, Routes.Channels + "/" + channelId);
+            return SendRequestAsync<Channel>(HttpMethod.Get, Routes.Channels + "/" + EscapeReadIdentifier(channelId, nameof(channelId)));
         }
 
         /// <summary>
@@ -218,7 +218,7 @@ namespace Mattermost
         public Task ArchiveChannelAsync(string channelId)
         {
             CheckDisposed();
-            return SendRequestAsync(HttpMethod.Delete, Routes.Channels + "/" + channelId);
+            return SendRequestAsync(HttpMethod.Delete, Routes.Channels + "/" + EscapeReadIdentifier(channelId, nameof(channelId)));
         }
 
         /// <summary>
@@ -230,7 +230,7 @@ namespace Mattermost
         public Task<ChannelUserInfo> AddUserToChannelAsync(string channelId, string userId)
         {
             CheckDisposed();
-            string url = Routes.Channels + $"/{channelId}/members";
+            string url = Routes.Channels + "/" + EscapeReadIdentifier(channelId, nameof(channelId)) + "/members";
             var body = new
             {
                 user_id = userId
@@ -246,7 +246,8 @@ namespace Mattermost
         public Task DeleteUserFromChannelAsync(string channelId, string userId)
         {
             CheckDisposed();
-            string url = Routes.Channels + $"/{channelId}/members/{userId}";
+            string url = Routes.Channels + "/" + EscapeReadIdentifier(channelId, nameof(channelId))
+                + "/members/" + EscapeReadIdentifier(userId, nameof(userId));
             return SendRequestAsync(HttpMethod.Delete, url);
         }
 

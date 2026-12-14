@@ -86,14 +86,8 @@ namespace Mattermost.Helpers
                 }
                 query.Add(nameof(since), new DateTimeOffset(since.Value).ToUnixTimeMilliseconds().ToString(CultureInfo.InvariantCulture));
             }
-            if (!string.IsNullOrWhiteSpace(beforePostId))
-            {
-                query.Add("before", beforePostId);
-            }
-            if (!string.IsNullOrWhiteSpace(afterPostId))
-            {
-                query.Add("after", afterPostId);
-            }
+            AddIfNotEmpty(query, "before", beforePostId);
+            AddIfNotEmpty(query, "after", afterPostId);
             return ToQueryString(query);
         }
 

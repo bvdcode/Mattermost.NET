@@ -20,7 +20,7 @@ namespace Mattermost
         public async Task<byte[]> GetFileAsync(string fileId)
         {
             CheckDisposed();
-            string url = Routes.Files + "/" + fileId;
+            string url = Routes.Files + "/" + EscapeReadIdentifier(fileId, nameof(fileId));
             using HttpResponseMessage response = await SendHttpRequestAsync(HttpMethod.Get, url).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
             return await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
@@ -34,7 +34,7 @@ namespace Mattermost
         public async Task<Stream> GetFileStreamAsync(string fileId)
         {
             CheckDisposed();
-            string url = Routes.Files + "/" + fileId;
+            string url = Routes.Files + "/" + EscapeReadIdentifier(fileId, nameof(fileId));
             HttpResponseMessage response = await SendHttpRequestAsync(HttpMethod.Get, url,
                 completionOption: HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
             try
@@ -58,7 +58,7 @@ namespace Mattermost
         public Task<FileDetails> GetFileDetailsAsync(string fileId)
         {
             CheckDisposed();
-            return SendRequestAsync<FileDetails>(HttpMethod.Get, Routes.Files + "/" + fileId + "/info");
+            return SendRequestAsync<FileDetails>(HttpMethod.Get, Routes.Files + "/" + EscapeReadIdentifier(fileId, nameof(fileId)) + "/info");
         }
 
         /// <summary>
@@ -86,7 +86,7 @@ namespace Mattermost
         public async Task<FileDetails> UploadFileAsync(string channelId, string fileName, Stream stream, Action<int>? progressChanged = null)
         {
             CheckDisposed();
-            string url = $"{Routes.Files}?channel_id={channelId}";
+            string url = Routes.Files + "?channel_id=" + Uri.EscapeDataString(channelId);
             using MultipartFormDataContent content = new MultipartFormDataContent();
             using StreamContent file = new StreamContent(stream);
             content.Add(file, "files", fileName);

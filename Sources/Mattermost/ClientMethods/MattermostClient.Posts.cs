@@ -165,7 +165,8 @@ namespace Mattermost
                 message = newText,
                 props = rawProps
             };
-            return SendRequestAsync<Post>(HttpMethod.Put, Routes.Posts + "/" + postId + "/patch", body);
+            string url = Routes.Posts + "/" + EscapeReadIdentifier(postId, nameof(postId)) + "/patch";
+            return SendRequestAsync<Post>(HttpMethod.Put, url, body);
         }
 
         /// <summary>
@@ -185,7 +186,8 @@ namespace Mattermost
                 message = newText,
                 props
             };
-            return SendRequestAsync<Post>(HttpMethod.Put, Routes.Posts + "/" + postId + "/patch", body);
+            string url = Routes.Posts + "/" + EscapeReadIdentifier(postId, nameof(postId)) + "/patch";
+            return SendRequestAsync<Post>(HttpMethod.Put, url, body);
         }
 
         /// <inheritdoc />
@@ -232,7 +234,7 @@ namespace Mattermost
         public Task DeletePostAsync(string postId)
         {
             CheckDisposed();
-            return SendRequestAsync(HttpMethod.Delete, Routes.Posts + "/" + postId);
+            return SendRequestAsync(HttpMethod.Delete, Routes.Posts + "/" + EscapeReadIdentifier(postId, nameof(postId)));
         }
 
         /// <summary>
@@ -252,7 +254,7 @@ namespace Mattermost
         {
             CheckDisposed();
             string query = QueryHelpers.BuildChannelPostsQuery(page, perPage, beforePostId, afterPostId, includeDeleted, since);
-            string url = $"{Routes.Channels}/{channelId}/posts?{query}";
+            string url = Routes.Channels + "/" + EscapeReadIdentifier(channelId, nameof(channelId)) + "/posts?" + query;
             return SendRequestAsync<ChannelPostsResponse>(HttpMethod.Get, url);
         }
 
@@ -265,10 +267,10 @@ namespace Mattermost
         public Task<ChannelPostsResponse> GetThreadPostsAsync(string postId, string? fromPostId = null)
         {
             CheckDisposed();
-            string url = $"{Routes.Posts}/{postId}/thread";
+            string url = Routes.Posts + "/" + EscapeReadIdentifier(postId, nameof(postId)) + "/thread";
             if (!string.IsNullOrEmpty(fromPostId))
             {
-                url += $"?fromPost={fromPostId}";
+                url += "?fromPost=" + Uri.EscapeDataString(fromPostId);
             }
             return SendRequestAsync<ChannelPostsResponse>(HttpMethod.Get, url);
         }
@@ -281,7 +283,7 @@ namespace Mattermost
         public Task<Post> GetPostAsync(string postId)
         {
             CheckDisposed();
-            return SendRequestAsync<Post>(HttpMethod.Get, Routes.Posts + "/" + postId);
+            return SendRequestAsync<Post>(HttpMethod.Get, Routes.Posts + "/" + EscapeReadIdentifier(postId, nameof(postId)));
         }
 
         /// <inheritdoc />

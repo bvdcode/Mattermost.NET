@@ -337,7 +337,12 @@ namespace Mattermost
             {
                 throw new ArgumentException("Identifier cannot be null or empty.", parameterName);
             }
-            return Uri.EscapeDataString(value.Trim());
+            string identifier = value.Trim();
+            if (identifier == "." || identifier == "..")
+            {
+                throw new ArgumentException("Identifier cannot be a relative path segment.", parameterName);
+            }
+            return Uri.EscapeDataString(identifier);
         }
 
         private void CheckDisposed()

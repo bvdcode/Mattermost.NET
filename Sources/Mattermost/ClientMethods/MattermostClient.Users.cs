@@ -49,11 +49,7 @@ namespace Mattermost
         public Task<User> GetUserAsync(string userId)
         {
             CheckDisposed();
-            if (string.IsNullOrEmpty(userId))
-            {
-                throw new ArgumentException("User ID cannot be null or empty.", nameof(userId));
-            }
-            return SendRequestAsync<User>(HttpMethod.Get, Routes.Users + "/" + userId);
+            return SendRequestAsync<User>(HttpMethod.Get, Routes.Users + "/" + EscapeReadIdentifier(userId, nameof(userId)));
         }
 
         /// <summary>
@@ -145,11 +141,7 @@ namespace Mattermost
         public Task<User> GetUserByUsernameAsync(string username)
         {
             CheckDisposed();
-            string sanitizedUsername = username.Replace("@", string.Empty).Trim();
-            if (string.IsNullOrEmpty(sanitizedUsername))
-            {
-                throw new ArgumentException("Username cannot be null or empty.", nameof(username));
-            }
+            string sanitizedUsername = EscapeReadIdentifier(username.Replace("@", string.Empty), nameof(username));
             return SendRequestAsync<User>(HttpMethod.Get, Routes.Users + "/username/" + sanitizedUsername);
         }
 
@@ -161,7 +153,7 @@ namespace Mattermost
         public Task<User> GetUserByEmailAsync(string email)
         {
             CheckDisposed();
-            string url = Routes.Users + "/email/" + email.Trim();
+            string url = Routes.Users + "/email/" + EscapeReadIdentifier(email, nameof(email));
             return SendRequestAsync<User>(HttpMethod.Get, url);
         }
 
