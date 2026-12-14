@@ -1,5 +1,6 @@
 using Mattermost.Constants;
 using Mattermost.Exceptions;
+using Mattermost.Extensions;
 using Mattermost.Models;
 using Mattermost.Models.Posts;
 using Mattermost.Models.Responses;
@@ -12,6 +13,30 @@ namespace Mattermost.Tests
     [TestFixture]
     internal class PostReadTests
     {
+        [Test]
+        public async Task GetAllChannelPosts_KeepsUnparentedRepliesAndGroupsThreadsAcrossPages()
+        {
+            string[] pages =
+            [
+                """{"posts":{"later":{"id":"later","root_id":"root","create_at":4},"other":{"id":"other","create_at":3}}}""",
+                """{"posts":{"early":{"id":"early","root_id":"root","create_at":2},"later":{"id":"later","root_id":"root","create_at":4}}}""",
+                """{"posts":{"root":{"id":"root","create_at":1},"orphan":{"id":"orphan","root_id":"absent","create_at":0}}}""",
+                """{"posts":{}}"""
+            ];
+            int page = 0;
+            using HttpClient http = ApiTestHttp.Create((request, _) =>
+            {
+                Assert.That(request.RequestUri!.Query, Does.Contain($"page={page}&"));
+                return Task.FromResult(ApiTestHttp.Json(HttpStatusCode.OK, pages[page++]));
+            });
+            using MattermostClient client = ApiTestHttp.Client(http);
+
+            IEnumerable<Post> posts = await client.GetAllChannelPostsAsync("channel");
+
+            Assert.That(posts.Select(post => post.Id), Is.EqualTo(new[] { "orphan", "root", "early", "later", "other" }));
+            Assert.That(page, Is.EqualTo(pages.Length));
+        }
+
         [TestCase(0L)]
         [TestCase(1795000000000L)]
         public async Task GetPost_PreservesLastReplyTimeInMilliseconds(long timestamp)

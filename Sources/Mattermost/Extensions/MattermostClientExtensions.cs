@@ -18,25 +18,24 @@ namespace Mattermost.Extensions
         /// <param name="client">The Mattermost client.</param>
         /// <param name="channelId">The identifier of the channel.</param>
         /// <returns>A collection of <see cref="Post"/> objects representing all posts in the channel.</returns>
-        /// <exception cref="InvalidOperationException">Thrown when a duplicate post is found.</exception>
+        /// <remarks>Replies follow their root in chronological order. Replies without a visible root are retained.</remarks>
         public static async Task<IEnumerable<Post>> GetAllChannelPostsAsync(this IMattermostClient client, string channelId)
         {
-            List<Post> allPosts = new List<Post>();
+            var allPosts = new Dictionary<string, Post>(StringComparer.Ordinal);
             int page = 0;
             while (true)
             {
-                ChannelPostsResponse postsResponse = await client.GetChannelPostsAsync(channelId, page++, includeDeleted: true);
+                ChannelPostsResponse postsResponse = await client.GetChannelPostsAsync(channelId, page++, includeDeleted: true).ConfigureAwait(false);
                 if (postsResponse.Posts.Count == 0)
                 {
                     break;
                 }
                 foreach (Post item in postsResponse.Posts.Values)
                 {
-                    if (allPosts.Any(x => x.Id == item.Id))
+                    if (!allPosts.ContainsKey(item.Id))
                     {
-                        continue;
+                        allPosts.Add(item.Id, item);
                     }
-                    allPosts.Add(item);
                 }
                 if (page > 100000) // Prevent infinite loop in case of an error
                 {
@@ -44,11 +43,19 @@ namespace Mattermost.Extensions
                 }
             }
 
-            List<Post> result = new List<Post>();
-            foreach (Post rootPost in allPosts.Where(x => string.IsNullOrWhiteSpace(x.RootId)).OrderBy(x => x.CreatedAt))
+            var replies = allPosts.Values.Where(post => !post.IsRoot).ToLookup(post => post.RootId);
+            var result = new List<Post>(allPosts.Count);
+            foreach (Post post in allPosts.Values.OrderBy(item => item.CreatedAt))
             {
-                result.Add(rootPost);
-                result.AddRange(allPosts.Where(x => x.RootId == rootPost.Id).OrderBy(x => x.CreatedAt));
+                if (post.IsRoot)
+                {
+                    result.Add(post);
+                    result.AddRange(replies[post.Id].OrderBy(reply => reply.CreatedAt));
+                }
+                else if (!allPosts.TryGetValue(post.RootId!, out Post root) || !root.IsRoot)
+                {
+                    result.Add(post);
+                }
             }
             return result;
         }
