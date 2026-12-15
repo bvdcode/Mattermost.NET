@@ -142,6 +142,30 @@ namespace Mattermost.Tests
         }
 
         [Test]
+        public async Task ConnectedHandlerFailure_DoesNotDropWebSocketEvents()
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(TestTimeout);
+            CancellationToken token = timeout.Token;
+            using WebSocketTestServer server = new WebSocketTestServer();
+            using HttpClient http = ApiTestHttp.Create((_, _) => throw new AssertionException("Unexpected request."));
+            using MattermostClient client = new MattermostClient(server.Address + "/chat", "test-token", http);
+            var received = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            client.OnConnected += (_, _) => throw new InvalidOperationException("Connection handler failed.");
+            client.OnEventReceived += (_, _) => received.TrySetResult(true);
+            client.OnDisconnected += (_, _) => received.TrySetResult(false);
+
+            await client.StartReceivingAsync(token);
+            using WebSocket peer = await server.AcceptAsync(token);
+            int seq = await WebSocketTestServer.ReadChallengeAsync(peer, token);
+            await WebSocketTestServer.SendAsync(peer, new { @event = "typing" }, token);
+            await WebSocketTestServer.SendAsync(peer, new { seq_reply = seq, status = "OK" }, token);
+
+            Assert.That(await received.Task.WaitAsync(token), Is.True);
+            Assert.That(client.IsConnected, Is.True);
+            await client.StopReceivingAsync().WaitAsync(token);
+        }
+
+        [Test]
         public async Task AuthenticationFailure_DiscardsPendingEventsAndReconnects()
         {
             using CancellationTokenSource timeout = new CancellationTokenSource(TestTimeout);

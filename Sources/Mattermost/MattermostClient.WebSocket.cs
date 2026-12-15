@@ -136,14 +136,7 @@ namespace Mattermost
                     _isConnected = false;
                 }
 
-                try
-                {
-                    OnDisconnected?.Invoke(this, disconnected);
-                }
-                catch (Exception ex)
-                {
-                    Log("Error when calling OnDisconnected", ex);
-                }
+                NotifyReceiver(OnDisconnected, disconnected, nameof(OnDisconnected));
                 try
                 {
                     await Task.Delay(WebSocketReconnectDelay, cancellationToken).ConfigureAwait(false);
@@ -158,7 +151,7 @@ namespace Mattermost
         private async Task<WebsocketMessage> ReceiveConnectionAsync(ClientWebSocket socket, string token, CancellationToken cancellationToken)
         {
             const int maxPendingEvents = 100;
-            var pending = new List<WebsocketMessage>();
+            var pending = new Queue<WebsocketMessage>();
             using (CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, CancellationToken.None))
             {
                 timeout.CancelAfter(WebSocketHandshakeTimeout);
@@ -189,16 +182,16 @@ namespace Mattermost
                     {
                         throw new WebSocketException("Too many messages before WebSocket authentication.");
                     }
-                    pending.Add(reply);
+                    pending.Enqueue(reply);
                 }
             }
 
             cancellationToken.ThrowIfCancellationRequested();
             _isConnected = true;
-            OnConnected?.Invoke(this, new ConnectionEventArgs(_websocketUri, DateTime.UtcNow));
-            foreach (WebsocketMessage message in pending)
+            NotifyReceiver(OnConnected, new ConnectionEventArgs(_websocketUri, DateTime.UtcNow), nameof(OnConnected));
+            while (pending.Count > 0)
             {
-                HandleResponse(message, cancellationToken);
+                HandleResponse(pending.Dequeue(), cancellationToken);
             }
             while (true)
             {
@@ -211,16 +204,24 @@ namespace Mattermost
             }
         }
 
-        private void HandleResponse(WebsocketMessage response, CancellationToken cancellationToken)
+        private void NotifyReceiver<T>(EventHandler<T>? handler, T args, string eventName)
         {
-            cancellationToken.ThrowIfCancellationRequested();
             try
             {
-                OnEventReceived?.Invoke(this, new WebSocketEventArgs(this, response, cancellationToken));
+                handler?.Invoke(this, args);
             }
             catch (Exception ex)
             {
-                Log("Error when calling OnEventReceived", ex);
+                Log("Error when calling " + eventName, ex);
+            }
+        }
+
+        private void HandleResponse(WebsocketMessage response, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (OnEventReceived != null)
+            {
+                NotifyReceiver(OnEventReceived, new WebSocketEventArgs(this, response, cancellationToken), nameof(OnEventReceived));
             }
 
             try
