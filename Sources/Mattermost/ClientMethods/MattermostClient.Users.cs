@@ -1,4 +1,5 @@
 ﻿using Mattermost.Constants;
+using Mattermost.Exceptions;
 using Mattermost.Helpers;
 using Mattermost.Models.Users;
 using System;
@@ -38,8 +39,12 @@ namespace Mattermost
         {
             CheckDisposed();
             await CheckAuthorizedAsync().ConfigureAwait(false);
-            ClientSession session = _session!;
+            ClientSession session = ActiveSession;
             User user = await SendRequestAsync<User>(HttpMethod.Get, Routes.Users + "/me").ConfigureAwait(false);
+            if (user.Id != session.User.Id)
+            {
+                throw new AuthorizationException("The returned profile does not match the authenticated user.");
+            }
             Interlocked.CompareExchange(ref _session, new ClientSession(user, session.Token), session);
             return user;
         }

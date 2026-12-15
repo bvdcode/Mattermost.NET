@@ -12,6 +12,8 @@ namespace Mattermost
 {
     public partial class MattermostClient
     {
+        private ClientSession ActiveSession => _session ?? throw new AuthorizationException("The session has ended.");
+
         /// <summary>
         /// Login with specified login identifier and password.
         /// </summary>
@@ -64,12 +66,11 @@ namespace Mattermost
         {
             CheckDisposed();
             await CheckAuthorizedAsync().ConfigureAwait(false);
-            ClientSession session = _session ?? throw new AuthorizationException("The session has ended.");
+            ClientSession session = ActiveSession;
 
             using HttpResponseMessage response = await SendHttpRequestAsync(
                 HttpMethod.Post,
                 Routes.Users + "/logout",
-                requiresAuthorization: false,
                 authorizationTokenOverride: session.Token).ConfigureAwait(false);
 
             if (response.StatusCode != System.Net.HttpStatusCode.OK)

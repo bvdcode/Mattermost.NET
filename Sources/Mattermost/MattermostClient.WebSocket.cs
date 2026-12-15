@@ -45,7 +45,7 @@ namespace Mattermost
                 lock (_sessionSync)
                 {
                     token.ThrowIfCancellationRequested();
-                    ClientSession session = _session ?? throw new AuthorizationException("The session has ended.");
+                    ClientSession session = ActiveSession;
                     _receiverTask = Task.Run(() => ReceiveLoopAsync(session.Token, token));
                 }
             }

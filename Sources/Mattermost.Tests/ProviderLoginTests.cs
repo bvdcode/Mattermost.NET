@@ -76,6 +76,27 @@ namespace Mattermost.Tests
         }
 
         [Test]
+        public async Task GetMe_RejectsAProfileFromAnotherSession()
+        {
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler((request, _) =>
+            {
+                if (request.Method == HttpMethod.Get)
+                {
+                    return Task.FromResult(ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"second"}"""));
+                }
+                HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"first"}""");
+                response.Headers.Add("Token", "first-session");
+                return Task.FromResult(response);
+            }));
+            using MattermostClient client = new MattermostClient("https://mattermost.example", http);
+            await client.LoginAsync("first", "fixture password");
+
+            await Assert.ThrowsAsync<AuthorizationException>(() => client.GetMeAsync());
+
+            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("first"));
+        }
+
+        [Test]
         public async Task DelayedProfileResponse_DoesNotOverwriteANewerLogin()
         {
             var requested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

@@ -103,9 +103,11 @@ namespace Mattermost
         {
             CheckDisposed();
 
-            if (requiresAuthorization)
+            string? accessToken = authorizationTokenOverride;
+            if (requiresAuthorization && string.IsNullOrWhiteSpace(accessToken))
             {
                 await CheckAuthorizedAsync(cancellationToken).ConfigureAwait(false);
+                accessToken = ActiveSession.Token;
             }
 
             using HttpRequestMessage request = new HttpRequestMessage(method, BuildRequestUri(route));
@@ -118,12 +120,6 @@ namespace Mattermost
             {
                 string jsonPayload = JsonSerializer.Serialize(payload);
                 request.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
-            }
-
-            string? accessToken = authorizationTokenOverride;
-            if (requiresAuthorization && string.IsNullOrWhiteSpace(accessToken))
-            {
-                accessToken = _session?.Token;
             }
 
             if (!string.IsNullOrWhiteSpace(accessToken))
