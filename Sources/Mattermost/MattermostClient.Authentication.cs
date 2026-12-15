@@ -64,18 +64,30 @@ namespace Mattermost
         {
             CheckDisposed();
             await CheckAuthorizedAsync().ConfigureAwait(false);
+            ClientSession session = _session ?? throw new AuthorizationException("The session has ended.");
 
             using HttpResponseMessage response = await SendHttpRequestAsync(
                 HttpMethod.Post,
-                Routes.Users + "/logout").ConfigureAwait(false);
+                Routes.Users + "/logout",
+                requiresAuthorization: false,
+                authorizationTokenOverride: session.Token).ConfigureAwait(false);
 
             if (response.StatusCode != System.Net.HttpStatusCode.OK)
             {
                 throw new MattermostClientException("Logout error, server response: " + response.StatusCode);
             }
 
-            await StopReceivingAsync().ConfigureAwait(false);
-            _session = null;
+            Task stopped;
+            lock (_sessionSync)
+            {
+                if (_session?.Token != session.Token)
+                {
+                    return;
+                }
+                _session = null;
+                stopped = CancelReceiverAsync();
+            }
+            await stopped.ConfigureAwait(false);
         }
 
         private Task CheckAuthorizedAsync(CancellationToken cancellationToken = default)
@@ -156,7 +168,7 @@ namespace Mattermost
         private void CheckLoginAllowed()
         {
             CheckDisposed();
-            if (_receiverTask?.IsCompleted == false)
+            if (_receivingTokenSource != null && _receiverTask?.IsCompleted != true)
             {
                 throw new InvalidOperationException("Call StopReceivingAsync before starting a new session.");
             }

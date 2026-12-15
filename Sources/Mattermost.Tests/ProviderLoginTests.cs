@@ -1,12 +1,52 @@
 using Mattermost.Exceptions;
 using Mattermost.Models.Users;
 using System.Net;
+using System.Net.WebSockets;
 using System.Text.Json;
 
 namespace Mattermost.Tests
 {
     internal class ProviderLoginTests
     {
+        [Test]
+        public async Task DelayedLogout_DoesNotClearANewerLogin()
+        {
+            var releaseLogout = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler(async (request, token) =>
+            {
+                string path = request.RequestUri!.AbsolutePath;
+                if (path.EndsWith("/logout", StringComparison.Ordinal))
+                {
+                    Assert.That(request.Headers.Authorization!.Parameter, Is.EqualTo("first-session"));
+                    await releaseLogout.Task.WaitAsync(token);
+                    return ApiTestHttp.Json(HttpStatusCode.OK, "{}");
+                }
+                string id = path.EndsWith("/desktop_token", StringComparison.Ordinal) ? "second" : "first";
+                HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, JsonSerializer.Serialize(new { id }));
+                response.Headers.Add("Token", id + "-session");
+                return response;
+            }));
+            using WebSocketTestServer server = new WebSocketTestServer();
+            using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            using MattermostClient client = new MattermostClient(server.Address, http);
+            await client.LoginAsync("first", "fixture password");
+            Task logout = client.LogoutAsync();
+            await client.LoginWithDesktopTokenAsync("test");
+            var connected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            client.OnConnected += (_, _) => connected.TrySetResult();
+            await client.StartReceivingAsync(timeout.Token);
+            using WebSocket peer = await server.AcceptAsync(timeout.Token);
+            int seq = await WebSocketTestServer.ReadChallengeAsync(peer, timeout.Token);
+            await WebSocketTestServer.SendAsync(peer, new { seq_reply = seq, status = "OK" }, timeout.Token);
+            await connected.Task.WaitAsync(timeout.Token);
+            releaseLogout.SetResult();
+            await logout.WaitAsync(timeout.Token);
+
+            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("second"));
+            Assert.That(client.IsConnected, Is.True);
+            await client.StopReceivingAsync().WaitAsync(timeout.Token);
+        }
+
         [TestCase("{")]
         [TestCase("{}")]
         [TestCase("null")]

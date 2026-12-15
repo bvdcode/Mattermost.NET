@@ -58,21 +58,24 @@ namespace Mattermost
         }
 
         /// <inheritdoc />
-        public async Task StopReceivingAsync()
+        public Task StopReceivingAsync()
         {
-            CancellationTokenSource source;
-            Task? receiver;
             lock (_sessionSync)
             {
                 CheckDisposed();
-                if (_receivingTokenSource is null)
-                {
-                    return;
-                }
-                source = _receivingTokenSource;
-                receiver = _receiverTask;
-                source.Cancel();
+                return CancelReceiverAsync();
             }
+        }
+
+        private async Task CancelReceiverAsync()
+        {
+            if (_receivingTokenSource is null)
+            {
+                return;
+            }
+            CancellationTokenSource source = _receivingTokenSource;
+            Task? receiver = _receiverTask;
+            source.Cancel();
             try
             {
                 if (receiver != null)
