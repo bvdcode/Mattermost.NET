@@ -26,11 +26,7 @@ namespace Mattermost
             return await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
         }
 
-        /// <summary>
-        /// Get file stream by identifier.
-        /// </summary>
-        /// <param name="fileId"> File identifier. </param>
-        /// <returns> File stream. </returns>
+        /// <inheritdoc />
         public async Task<Stream> GetFileStreamAsync(string fileId)
         {
             CheckDisposed();

@@ -118,11 +118,9 @@ namespace Mattermost
         /// <returns> File bytes. </returns>
         Task<byte[]> GetFileAsync(string fileId);
 
-        /// <summary>
-        /// Get file stream by identifier.
-        /// </summary>
-        /// <param name="fileId"> File identifier. </param>
-        /// <returns> File stream. </returns>
+        /// <summary>Stream a file without first buffering the entire download.</summary>
+        /// <param name="fileId">File identifier.</param>
+        /// <returns>A readable stream that may not support seeking. Dispose it to release the HTTP response.</returns>
         Task<Stream> GetFileStreamAsync(string fileId);
 
         /// <summary>
