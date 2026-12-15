@@ -82,6 +82,22 @@ namespace Mattermost.Tests
         }
 
         [Test]
+        public async Task StopReceiving_CancelsAnInFlightUserLookup()
+        {
+            var lookup = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler((_, token) => lookup.Task.WaitAsync(token)));
+            using WebSocketTestServer server = new WebSocketTestServer();
+            using MattermostClient client = new MattermostClient(server.Address, "test-token", http);
+            Task start = client.StartReceivingAsync();
+
+            await client.StopReceivingAsync().WaitAsync(TestTimeout);
+            lookup.SetResult(ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"original"}"""));
+
+            await Assert.CatchAsync<OperationCanceledException>(() => start.WaitAsync(TestTimeout));
+            Assert.That(client.IsConnected, Is.False);
+        }
+
+        [Test]
         public async Task StartReceiving_CancelsInitialUserLookup()
         {
             using CancellationTokenSource cancellation = new CancellationTokenSource();

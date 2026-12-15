@@ -23,52 +23,78 @@ namespace Mattermost
         {
             CheckDisposed();
             cancellationToken.ThrowIfCancellationRequested();
-            await CheckAuthorizedAsync(cancellationToken).ConfigureAwait(false);
             await StopReceivingAsync().ConfigureAwait(false);
 
+            CancellationTokenSource source;
+            CancellationToken token;
             lock (_sessionSync)
             {
                 CheckDisposed();
                 cancellationToken.ThrowIfCancellationRequested();
-                if (_receiverTask != null)
+                if (_receivingTokenSource != null)
                 {
                     throw new InvalidOperationException("A WebSocket receiver has already started.");
                 }
-                ClientSession session = _session ?? throw new AuthorizationException("The session has ended.");
-                _receivingTokenSource = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, CancellationToken.None);
-                CancellationToken token = _receivingTokenSource.Token;
-                _receiverTask = Task.Run(() => ReceiveLoopAsync(session.Token, token));
+                source = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, CancellationToken.None);
+                token = source.Token;
+                _receivingTokenSource = source;
+            }
+            try
+            {
+                await CheckAuthorizedAsync(token).ConfigureAwait(false);
+                lock (_sessionSync)
+                {
+                    token.ThrowIfCancellationRequested();
+                    ClientSession session = _session ?? throw new AuthorizationException("The session has ended.");
+                    _receiverTask = Task.Run(() => ReceiveLoopAsync(session.Token, token));
+                }
+            }
+            catch (Exception ex)
+            {
+                ReleaseReceiver(source);
+                Log("WebSocket startup failed", ex);
+                throw;
             }
         }
 
         /// <inheritdoc />
         public async Task StopReceivingAsync()
         {
-            Task receiver;
+            CancellationTokenSource source;
+            Task? receiver;
             lock (_sessionSync)
             {
                 CheckDisposed();
-                if (_receiverTask is null)
+                if (_receivingTokenSource is null)
                 {
                     return;
                 }
+                source = _receivingTokenSource;
                 receiver = _receiverTask;
-                _receivingTokenSource?.Cancel();
+                source.Cancel();
             }
             try
             {
-                await receiver.ConfigureAwait(false);
+                if (receiver != null)
+                {
+                    await receiver.ConfigureAwait(false);
+                }
             }
             finally
             {
-                lock (_sessionSync)
+                ReleaseReceiver(source);
+            }
+        }
+
+        private void ReleaseReceiver(CancellationTokenSource source)
+        {
+            lock (_sessionSync)
+            {
+                if (_receivingTokenSource == source)
                 {
-                    if (_receiverTask == receiver)
-                    {
-                        _receivingTokenSource?.Dispose();
-                        _receivingTokenSource = null;
-                        _receiverTask = null;
-                    }
+                    source.Dispose();
+                    _receivingTokenSource = null;
+                    _receiverTask = null;
                 }
             }
         }
