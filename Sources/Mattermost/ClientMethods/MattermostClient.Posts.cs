@@ -6,6 +6,7 @@ using Mattermost.Models.Posts;
 using Mattermost.Models.Responses;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -258,19 +259,26 @@ namespace Mattermost
             return SendRequestAsync<ChannelPostsResponse>(HttpMethod.Get, url);
         }
 
-        /// <summary>
-        /// Get posts related to specified post identifier in thread format.
-        /// </summary>
-        /// <param name="postId"> Post identifier to get thread posts. </param>
-        /// <param name="fromPostId"> Post identifier to start from. </param>
-        /// <returns> Collection of posts in thread format. </returns>
-        public Task<ChannelPostsResponse> GetThreadPostsAsync(string postId, string? fromPostId = null)
+        /// <inheritdoc />
+        public Task<ChannelPostsResponse> GetThreadPostsAsync(string postId, string? fromPostId = null, long? fromCreateAt = null)
         {
             CheckDisposed();
             string url = Routes.Posts + "/" + EscapeReadIdentifier(postId, nameof(postId)) + "/thread";
-            if (!string.IsNullOrEmpty(fromPostId))
+            if (fromCreateAt <= 0)
             {
-                url += "?fromPost=" + Uri.EscapeDataString(fromPostId);
+                throw new ArgumentOutOfRangeException(nameof(fromCreateAt));
+            }
+            if (fromCreateAt.HasValue)
+            {
+                url += "?fromCreateAt=" + fromCreateAt.Value.ToString(CultureInfo.InvariantCulture);
+            }
+            if (!string.IsNullOrWhiteSpace(fromPostId))
+            {
+                if (!fromCreateAt.HasValue)
+                {
+                    throw new ArgumentException("When using fromPostId, pass the cursor post's CreatedAt as fromCreateAt.", nameof(fromCreateAt));
+                }
+                url += "&fromPost=" + Uri.EscapeDataString(fromPostId!.Trim());
             }
             return SendRequestAsync<ChannelPostsResponse>(HttpMethod.Get, url);
         }

@@ -13,6 +13,50 @@ namespace Mattermost.Tests
     [TestFixture]
     internal class PostReadTests
     {
+        [TestCase(null, null, "")]
+        [TestCase("", null, "")]
+        [TestCase(null, 1795000000000L, "?fromCreateAt=1795000000000")]
+        [TestCase(" reply ", 1795000000000L, "?fromCreateAt=1795000000000&fromPost=reply")]
+        public async Task GetThreadPosts_SendsOneRequestWithTheRequestedCursor(string? cursor, long? timestamp, string query)
+        {
+            int requests = 0;
+            using HttpClient http = ApiTestHttp.Create((request, _) =>
+            {
+                requests++;
+                Assert.That(request.Method, Is.EqualTo(HttpMethod.Get));
+                Assert.That(request.RequestUri!.PathAndQuery, Is.EqualTo("/chat/api/v4/posts/root/thread" + query));
+                return Task.FromResult(ApiTestHttp.Json(HttpStatusCode.OK, """{"order":["root"],"posts":{"root":{"id":"root"}}}"""));
+            });
+            using MattermostClient client = ApiTestHttp.Client(http);
+            IMattermostPostsClient api = client;
+
+            ChannelPostsResponse result = await api.GetThreadPostsAsync("root", cursor, timestamp);
+
+            Assert.That(result.Posts["root"].Id, Is.EqualTo("root"));
+            Assert.That(requests, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GetThreadPosts_RequiresTheCreationTimeForACursorPost()
+        {
+            using HttpClient http = ApiTestHttp.RejectRequests();
+            using MattermostClient client = ApiTestHttp.Client(http);
+
+            ArgumentException? error = Assert.Throws<ArgumentException>(() => client.GetThreadPostsAsync("root", "reply"));
+
+            Assert.That(error!.ParamName, Is.EqualTo("fromCreateAt"));
+        }
+
+        [TestCase(0L)]
+        [TestCase(-1L)]
+        public void GetThreadPosts_RejectsNonPositiveTimestamps(long timestamp)
+        {
+            using HttpClient http = ApiTestHttp.RejectRequests();
+            using MattermostClient client = ApiTestHttp.Client(http);
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => client.GetThreadPostsAsync("root", fromCreateAt: timestamp));
+        }
+
         [Test]
         public async Task GetAllChannelPosts_KeepsUnparentedRepliesAndGroupsThreadsAcrossPages()
         {

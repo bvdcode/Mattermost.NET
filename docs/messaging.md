@@ -107,6 +107,16 @@ foreach (var post in posts.Posts.Values)
 }
 ```
 
+## Read a thread
+
+```csharp
+var thread = await client.GetThreadPostsAsync(rootPostId);
+var cursor = thread.Posts[replyId];
+var older = await client.GetThreadPostsAsync(rootPostId, cursor.Id, cursor.CreatedAt);
+```
+
+When using `fromPostId`, pass the same post's `CreatedAt` in Unix milliseconds as `fromCreateAt`. Mattermost uses the ID to distinguish posts created in the same millisecond. To read replies before a timestamp alone, use `GetThreadPostsAsync(rootPostId, fromCreateAt: timestamp)`.
+
 ## Read selected posts and attachments
 
 ```csharp

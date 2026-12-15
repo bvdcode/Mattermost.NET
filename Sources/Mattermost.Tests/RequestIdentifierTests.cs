@@ -57,13 +57,13 @@ namespace Mattermost.Tests
             await client.UpdatePostAsync(id, "text");
             await client.UpdatePostWithRawPropsAsync(id, "text");
             await client.DeletePostAsync(id);
-            await client.GetThreadPostsAsync(id, "a&b");
+            await client.GetThreadPostsAsync(id, "a&b", 1795000000000L);
             await client.GetChannelPostsAsync("channel/1", beforePostId: "a&b", afterPostId: "c+d");
 
             const string post = "/chat/api/v4/posts/post%2F1%3F%23";
             Assert.That(paths, Is.EqualTo(new[]
             {
-                post, post + "/patch", post + "/patch", post, post + "/thread?fromPost=a%26b",
+                post, post + "/patch", post + "/patch", post, post + "/thread?fromCreateAt=1795000000000&fromPost=a%26b",
                 "/chat/api/v4/channels/channel%2F1/posts?page=0&per_page=60&include_deleted=False&before=a%26b&after=c%2Bd"
             }));
         }

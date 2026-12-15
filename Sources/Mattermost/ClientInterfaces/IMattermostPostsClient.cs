@@ -322,13 +322,12 @@ namespace Mattermost
             int perPage = 60, string? beforePostId = null, string? afterPostId = null,
             bool includeDeleted = false, DateTime? since = null);
 
-        /// <summary>
-        /// Get posts related to specified post identifier in thread format.
-        /// </summary>
-        /// <param name="postId"> Post identifier to get thread posts. </param>
-        /// <param name="fromPostId"> Post identifier to start from. </param>
-        /// <returns> Collection of posts in thread format. </returns>
-        public Task<ChannelPostsResponse> GetThreadPostsAsync(string postId, string? fromPostId = null);
+        /// <summary>Get a thread, optionally reading replies before a given post or timestamp.</summary>
+        /// <param name="postId">Identifier of a post in the thread.</param>
+        /// <param name="fromPostId">Cursor post ID. Supply its creation time in <paramref name="fromCreateAt"/>.</param>
+        /// <param name="fromCreateAt">Exclusive creation-time cursor in Unix milliseconds. May be used without a post ID.</param>
+        /// <returns>The requested post and matching thread posts.</returns>
+        Task<ChannelPostsResponse> GetThreadPostsAsync(string postId, string? fromPostId = null, long? fromCreateAt = null);
 
         /// <summary>Get the authenticated user's server-synchronized drafts for a team.</summary>
         /// <param name="teamId">Team identifier. Requires view_team permission.</param>
