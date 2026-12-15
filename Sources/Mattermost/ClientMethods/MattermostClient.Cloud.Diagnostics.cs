@@ -30,6 +30,7 @@ namespace Mattermost
         }
 
         /// <inheritdoc />
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         public Task CheckHostedCustomerSignupAsync(CancellationToken cancellationToken = default)
         {
             return SendRequestAsync(HttpMethod.Get, Routes.HostedCustomer + "/signup_available", cancellationToken: cancellationToken);

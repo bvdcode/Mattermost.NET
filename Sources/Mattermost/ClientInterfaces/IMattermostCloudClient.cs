@@ -1,4 +1,6 @@
+using Mattermost.Constants;
 using Mattermost.Models.Cloud;
+using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
@@ -15,6 +17,7 @@ namespace Mattermost
 
         /// <summary>Check whether hosted signup is available for a self-hosted workspace.</summary>
         /// <remarks>Requires authentication. The server returns a native error when signup is unavailable.</remarks>
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         Task CheckHostedCustomerSignupAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Ask CWS whether an email address is an eligible business address.</summary>
@@ -42,18 +45,22 @@ namespace Mattermost
         Task<CloudCustomer> GetCloudCustomerAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Update editable Cloud customer details. Requires billing write permission.</summary>
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         Task<CloudCustomer> UpdateCloudCustomerAsync(CloudCustomerInfo customer, CancellationToken cancellationToken = default);
 
         /// <summary>Update the Cloud customer's billing address. Requires billing write permission.</summary>
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         Task<CloudCustomer> UpdateCloudCustomerAddressAsync(CloudAddress address, CancellationToken cancellationToken = default);
 
         /// <summary>Read the workspace's Cloud subscription. The server limits detail based on billing permissions.</summary>
         Task<CloudSubscription> GetCloudSubscriptionAsync(CancellationToken cancellationToken = default);
 
         /// <summary>List the Cloud subscription's invoices. Requires billing read permission.</summary>
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         Task<IReadOnlyList<CloudInvoice>> GetCloudInvoicesAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Download a Cloud subscription invoice as PDF. Requires billing read permission.</summary>
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         Task<byte[]> DownloadCloudInvoicePdfAsync(string invoiceId, CancellationToken cancellationToken = default);
 
         /// <summary>Send a native CWS webhook using an explicitly supplied Cloud token issued for the destination.</summary>
