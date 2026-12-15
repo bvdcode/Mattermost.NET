@@ -28,6 +28,22 @@ namespace Mattermost
         /// <summary>Delete a property field in the named group and object type.</summary>
         Task DeletePropertyFieldAsync(string groupName, string objectType, string fieldId, CancellationToken cancellationToken = default);
 
+        /// <summary>List field options in creation order. Use both returned cursor values while HasMore is true. Since is not supported.</summary>
+        Task<PropertyFieldOptionPage> GetPropertyFieldOptionsAsync(string groupName, string objectType, string fieldId,
+            PropertyPageOptions? page = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Add 1–200 named options. The server assigns their identifiers.</summary>
+        Task<IList<PropertyFieldOption>> CreatePropertyFieldOptionsAsync(string groupName, string objectType, string fieldId,
+            IReadOnlyCollection<PropertyFieldOption> options, CancellationToken cancellationToken = default);
+
+        /// <summary>Update 1–200 options by ID. Include each name. Omitted colors, attributes and parents stay unchanged.</summary>
+        Task<IList<PropertyFieldOption>> PatchPropertyFieldOptionsAsync(string groupName, string objectType, string fieldId,
+            IReadOnlyCollection<PropertyFieldOption> options, CancellationToken cancellationToken = default);
+
+        /// <summary>Delete 1–200 options from a field by identifier in one request.</summary>
+        Task DeletePropertyFieldOptionsAsync(string groupName, string objectType, string fieldId,
+            IReadOnlyCollection<string> optionIds, CancellationToken cancellationToken = default);
+
         /// <summary>List property values attached to a non-system object.</summary>
         Task<IList<PropertyValue>> GetPropertyValuesAsync(string groupName, string objectType, string targetId,
             PropertyPageOptions? page = null, CancellationToken cancellationToken = default);
