@@ -78,41 +78,26 @@ namespace Mattermost
                 throw new MattermostClientException("Logout error, server response: " + response.StatusCode);
             }
 
-            Task stopped;
-            lock (_sessionSync)
-            {
-                if (_session?.Token != session.Token)
-                {
-                    return;
-                }
-                _session = null;
-                stopped = CancelReceiverAsync();
-            }
-            await stopped.ConfigureAwait(false);
+            await StopReceiverAsync(session).ConfigureAwait(false);
         }
 
-        private Task CheckAuthorizedAsync(CancellationToken cancellationToken = default)
+        private async Task CheckAuthorizedAsync(CancellationToken cancellationToken = default)
         {
             if (_session is null)
             {
-                string? apiKey = _apiKey;
-                if (!string.IsNullOrWhiteSpace(apiKey))
-                {
-                    return LoginWithApiKeyAsync(apiKey!, cancellationToken);
-                }
-
-                throw new AuthorizationException("Authorization token is not set - call LoginAsync first or use constructor with API key (Personal Access Token)");
+                ClientSession session = await ReadApiKeySessionAsync(cancellationToken).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
+                Interlocked.CompareExchange(ref _session, session, null);
             }
-
-            return Task.CompletedTask;
         }
 
-        private async Task LoginWithApiKeyAsync(string apiKey, CancellationToken cancellationToken = default)
+        private async Task<ClientSession> ReadApiKeySessionAsync(CancellationToken cancellationToken)
         {
             CheckDisposed();
+            string? apiKey = _apiKey;
             if (string.IsNullOrWhiteSpace(apiKey))
             {
-                throw new ApiKeyException("API key is empty");
+                throw new AuthorizationException("Authorization token is not set - call LoginAsync first or use constructor with API key (Personal Access Token)");
             }
 
             using HttpResponseMessage result = await SendHttpRequestAsync(
@@ -128,7 +113,7 @@ namespace Mattermost
             }
 
             User user = await ReadAuthenticatedUserAsync(result).ConfigureAwait(false);
-            _session = new ClientSession(user, apiKey);
+            return new ClientSession(user, apiKey!);
         }
 
         private static async Task<User> ReadAuthenticatedUserAsync(HttpResponseMessage response)
@@ -169,7 +154,7 @@ namespace Mattermost
         private void CheckLoginAllowed()
         {
             CheckDisposed();
-            if (_receivingTokenSource != null && _receiverTask?.IsCompleted != true)
+            if (_receiverStop is object || (_receivingTokenSource is object && _receiverTask?.IsCompleted != true))
             {
                 throw new InvalidOperationException("Call StopReceivingAsync before starting a new session.");
             }
