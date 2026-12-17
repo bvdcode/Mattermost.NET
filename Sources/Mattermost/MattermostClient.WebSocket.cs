@@ -18,13 +18,15 @@ namespace Mattermost
         private static readonly TimeSpan WebSocketHandshakeTimeout = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan WebSocketCloseTimeout = TimeSpan.FromSeconds(2);
         private static readonly TimeSpan WebSocketReconnectDelay = TimeSpan.FromSeconds(1);
+        private long _receiverVersion;
 
         /// <inheritdoc />
         public async Task StartReceivingAsync(CancellationToken cancellationToken = default)
         {
             CheckDisposed();
             cancellationToken.ThrowIfCancellationRequested();
-            await StopReceivingAsync().ConfigureAwait(false);
+            (long version, Task stopped) = BeginReceiverStop(null);
+            await stopped.ConfigureAwait(false);
 
             CancellationTokenSource source;
             CancellationToken token;
@@ -32,11 +34,11 @@ namespace Mattermost
             {
                 CheckDisposed();
                 cancellationToken.ThrowIfCancellationRequested();
-                CheckLoginNotInProgress();
-                if (_receivingTokenSource is object || _receiverStop is object)
+                if (version != _receiverVersion)
                 {
-                    throw new InvalidOperationException("A WebSocket receiver has already started.");
+                    throw new OperationCanceledException("The WebSocket receiver was stopped or restarted before startup completed.");
                 }
+                CheckLoginNotInProgress();
                 source = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, CancellationToken.None);
                 token = source.Token;
                 _receivingTokenSource = source;
@@ -72,13 +74,14 @@ namespace Mattermost
         }
 
         /// <inheritdoc />
-        public Task StopReceivingAsync() => StopReceiverAsync(null);
+        public Task StopReceivingAsync() => BeginReceiverStop(null).Completion;
 
-        private Task StopReceiverAsync(ClientSession? loggedOutSession)
+        private (long Version, Task Completion) BeginReceiverStop(ClientSession? loggedOutSession)
         {
             CancellationTokenSource source;
             TaskCompletionSource<bool> cancelled;
             Task stopped;
+            long version;
             lock (_sessionSync)
             {
                 if (loggedOutSession is null)
@@ -89,13 +92,14 @@ namespace Mattermost
                 {
                     if (!ReferenceEquals(_session, loggedOutSession))
                     {
-                        return Task.CompletedTask;
+                        return (_receiverVersion, Task.CompletedTask);
                     }
                     _session = null;
                 }
+                version = ++_receiverVersion;
                 if (_receivingTokenSource is null)
                 {
-                    return _receiverStop ?? Task.CompletedTask;
+                    return (version, _receiverStop ?? Task.CompletedTask);
                 }
 
                 source = _receivingTokenSource;
@@ -115,7 +119,7 @@ namespace Mattermost
                 cancelled.SetException(ex);
                 Log("WebSocket cancellation callback failed", ex);
             }
-            return stopped;
+            return (version, stopped);
         }
 
         private async Task FinishReceiverStopAsync(CancellationTokenSource source, Task cancelled, Task? receiver)

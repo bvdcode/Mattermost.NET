@@ -84,7 +84,7 @@ namespace Mattermost
                 throw new MattermostClientException("Logout error, server response: " + response.StatusCode);
             }
 
-            await StopReceiverAsync(session).ConfigureAwait(false);
+            await BeginReceiverStop(session).Completion.ConfigureAwait(false);
         }
 
         private async Task CheckAuthorizedAsync(CancellationToken cancellationToken = default)
