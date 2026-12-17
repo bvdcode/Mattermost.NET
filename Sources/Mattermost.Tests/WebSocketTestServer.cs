@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Net;
 using System.Net.Sockets;
 using System.Net.WebSockets;
@@ -43,9 +44,20 @@ namespace Mattermost.Tests
 
         internal static async Task<int> ReadChallengeAsync(WebSocket socket, CancellationToken token)
         {
-            byte[] buffer = new byte[1024];
-            ValueWebSocketReceiveResult result = await socket.ReceiveAsync(buffer.AsMemory(), token);
-            using JsonDocument challenge = JsonDocument.Parse(buffer.AsMemory(0, result.Count));
+            var buffer = new ArrayBufferWriter<byte>();
+            ValueWebSocketReceiveResult result;
+            do
+            {
+                result = await socket.ReceiveAsync(buffer.GetMemory(), token);
+                if (result.MessageType == WebSocketMessageType.Close)
+                {
+                    throw new EndOfStreamException("The client closed the WebSocket before completing the authentication challenge.");
+                }
+                buffer.Advance(result.Count);
+            }
+            while (!result.EndOfMessage);
+
+            using JsonDocument challenge = JsonDocument.Parse(buffer.WrittenMemory);
             Assert.That(challenge.RootElement.GetProperty("action").GetString(), Is.EqualTo("authentication_challenge"));
             return challenge.RootElement.GetProperty("seq").GetInt32();
         }

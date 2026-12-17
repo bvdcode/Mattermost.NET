@@ -9,6 +9,38 @@ namespace Mattermost.Tests
     [TestFixture]
     internal class WebSocketFrameTests
     {
+        [Test]
+        public async Task ReadChallenge_ReassemblesFragmentsLargerThanTheReceiveBuffer()
+        {
+            using MemoryStream wire = new MemoryStream();
+            using WebSocket client = WebSocket.CreateFromStream(wire, false, null, Timeout.InfiniteTimeSpan);
+            byte[] challenge = JsonSerializer.SerializeToUtf8Bytes(new
+            {
+                action = "authentication_challenge",
+                data = new { token = new string('x', 4096) },
+                seq = 42
+            });
+            await client.SendAsync(challenge.AsMemory(0, 5), WebSocketMessageType.Text, false, CancellationToken.None);
+            await client.SendAsync(challenge.AsMemory(5), WebSocketMessageType.Text, true, CancellationToken.None);
+            wire.Position = 0;
+            using WebSocket server = WebSocket.CreateFromStream(wire, true, null, Timeout.InfiniteTimeSpan);
+
+            Assert.That(await WebSocketTestServer.ReadChallengeAsync(server, CancellationToken.None), Is.EqualTo(42));
+        }
+
+        [Test]
+        public async Task ReadChallenge_RejectsCloseBeforeTheFinalFragment()
+        {
+            using MemoryStream wire = new MemoryStream();
+            using WebSocket client = WebSocket.CreateFromStream(wire, false, null, Timeout.InfiniteTimeSpan);
+            await client.SendAsync("{"u8.ToArray().AsMemory(), WebSocketMessageType.Text, false, CancellationToken.None);
+            await client.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, CancellationToken.None);
+            wire.Position = 0;
+            using WebSocket server = WebSocket.CreateFromStream(wire, true, null, Timeout.InfiniteTimeSpan);
+
+            await Assert.ThrowsAsync<EndOfStreamException>(() => WebSocketTestServer.ReadChallengeAsync(server, CancellationToken.None));
+        }
+
         [TestCase(0)]
         [TestCase(32768)]
         public async Task Receive_ReassemblesSplitUtf8AndLeavesTheNextMessageIntact(int padding)
