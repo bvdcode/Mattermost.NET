@@ -45,7 +45,13 @@ namespace Mattermost
             {
                 throw new AuthorizationException("The returned profile does not match the authenticated user.");
             }
-            Interlocked.CompareExchange(ref _session, new ClientSession(user, session.Token), session);
+            lock (_sessionSync)
+            {
+                if (ReferenceEquals(_session, session))
+                {
+                    session.UpdateProfile(user);
+                }
+            }
             return user;
         }
 

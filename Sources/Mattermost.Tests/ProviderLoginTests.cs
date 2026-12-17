@@ -97,6 +97,48 @@ namespace Mattermost.Tests
         }
 
         [Test]
+        public async Task ConcurrentProfileReadsKeepNewestServerVersion([Values] bool newerFirst)
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var first = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var second = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+            int reads = 0;
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler((request, token) =>
+            {
+                if (request.Method == HttpMethod.Get)
+                {
+                    return (++reads == 1 ? first.Task : second.Task).WaitAsync(token);
+                }
+                HttpResponseMessage login = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"me","update_at":1}""");
+                login.Headers.Add("Token", "session");
+                return Task.FromResult(login);
+            }));
+            using MattermostClient client = new MattermostClient("https://mattermost.example", http);
+            await client.LoginAsync("me", "fixture password");
+            Task<User> older = client.GetMeAsync();
+            Task<User> newer = client.GetMeAsync();
+            HttpResponseMessage oldProfile = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"me","username":"old","update_at":2}""");
+            HttpResponseMessage newProfile = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"me","username":"new","update_at":3}""");
+            if (newerFirst)
+            {
+                second.SetResult(newProfile);
+                await newer.WaitAsync(timeout.Token);
+                first.SetResult(oldProfile);
+            }
+            else
+            {
+                first.SetResult(oldProfile);
+                await older.WaitAsync(timeout.Token);
+                second.SetResult(newProfile);
+            }
+            Assert.That((await older.WaitAsync(timeout.Token)).Username, Is.EqualTo("old"));
+            User latest = await newer.WaitAsync(timeout.Token);
+            latest.Username = "changed by caller";
+            Assert.That(client.CurrentUserInfo.Username, Is.EqualTo("new"));
+            Assert.That(client.CurrentUserInfo.UpdatedAtUnixTimestamp, Is.EqualTo(3));
+        }
+
+        [Test]
         public async Task DelayedProfileResponse_DoesNotOverwriteANewerLogin()
         {
             var requested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
