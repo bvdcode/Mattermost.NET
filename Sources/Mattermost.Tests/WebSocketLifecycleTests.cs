@@ -51,6 +51,72 @@ namespace Mattermost.Tests
         }
 
         [Test]
+        public async Task PostedEventsUseTheReceivingAccountForOwnMessageFiltering()
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(TestTimeout);
+            CancellationToken token = timeout.Token;
+            using WebSocketTestServer server = new WebSocketTestServer();
+            using HttpClient http = ApiTestHttp.Create((_, _) => throw new AssertionException("Unexpected request."));
+            using MattermostClient client = new MattermostClient(server.Address + "/chat", "test-token", http);
+            var delivered = new TaskCompletionSource<MessageEventArgs>(TaskCreationOptions.RunContinuationsAsynchronously);
+            client.OnMessageReceived += (_, e) => delivered.TrySetResult(e);
+
+            await client.StartReceivingAsync(token);
+            using WebSocket peer = await server.AcceptAsync(token);
+            int seq = await WebSocketTestServer.ReadChallengeAsync(peer, token);
+            await SendPostAsync(peer, "user-1", token);
+            await WebSocketTestServer.SendAsync(peer, new { seq_reply = seq, status = "OK" }, token);
+            await SendPostAsync(peer, "other", token);
+            MessageEventArgs other = await delivered.Task.WaitAsync(token);
+            Assert.That(other.Message.Post.UserId, Is.EqualTo("other"));
+            Assert.That(other.IsCurrentUser, Is.False);
+
+            client.Options.IgnoreOwnMessages = false;
+            delivered = new TaskCompletionSource<MessageEventArgs>(TaskCreationOptions.RunContinuationsAsynchronously);
+            await SendPostAsync(peer, "user-1", token);
+            Assert.That((await delivered.Task.WaitAsync(token)).IsCurrentUser, Is.True);
+            await client.StopReceivingAsync().WaitAsync(token);
+        }
+
+        [TestCase(true, false)]
+        [TestCase(false, false)]
+        [TestCase(false, true)]
+        public async Task StopDuringEvent_SkipsMessageDispatch(bool logout, bool fromFilter)
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(TestTimeout);
+            CancellationToken token = timeout.Token;
+            using WebSocketTestServer server = new WebSocketTestServer();
+            using HttpClient http = ApiTestHttp.Create((_, _) => Task.FromResult(ApiTestHttp.Json(HttpStatusCode.OK, "{}")));
+            using MattermostClient client = new MattermostClient(server.Address + "/chat", "test-token", http);
+            var stopping = new TaskCompletionSource<Task>(TaskCreationOptions.RunContinuationsAsynchronously);
+            if (fromFilter)
+            {
+                client.Options.IncomingMessageFilter = _ => stopping.TrySetResult(client.StopReceivingAsync());
+            }
+            else
+            {
+                client.OnEventReceived += (_, _) => stopping.TrySetResult(logout ? client.LogoutAsync() : client.StopReceivingAsync());
+            }
+            bool dispatched = false;
+            client.OnMessageReceived += (_, _) => dispatched = true;
+
+            await client.StartReceivingAsync(token);
+            using WebSocket peer = await server.AcceptAsync(token);
+            int seq = await WebSocketTestServer.ReadChallengeAsync(peer, token);
+            await WebSocketTestServer.SendAsync(peer, new { seq_reply = seq, status = "OK" }, token);
+            await SendPostAsync(peer, logout ? "user-1" : "other", token);
+            await stopping.Task.Unwrap().WaitAsync(token);
+
+            Assert.That(dispatched, Is.False);
+        }
+
+        private static ValueTask SendPostAsync(WebSocket peer, string userId, CancellationToken token)
+        {
+            string post = JsonSerializer.Serialize(new { user_id = userId });
+            return WebSocketTestServer.SendAsync(peer, new { @event = "posted", data = new { post } }, token);
+        }
+
+        [Test]
         public async Task PendingLogin_CannotReplaceSessionIfReceivingStartsBeforeItCompletes()
         {
             using CancellationTokenSource timeout = new CancellationTokenSource(TestTimeout);

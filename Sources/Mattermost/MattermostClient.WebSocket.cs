@@ -46,7 +46,7 @@ namespace Mattermost
                 {
                     token.ThrowIfCancellationRequested();
                     ClientSession session = ActiveSession;
-                    _receiverTask = Task.Run(() => ReceiveLoopAsync(session.Token, token));
+                    _receiverTask = Task.Run(() => ReceiveLoopAsync(session, token));
                 }
             }
             catch (Exception ex)
@@ -102,7 +102,7 @@ namespace Mattermost
             }
         }
 
-        private async Task ReceiveLoopAsync(string token, CancellationToken cancellationToken)
+        private async Task ReceiveLoopAsync(ClientSession session, CancellationToken cancellationToken)
         {
             while (!cancellationToken.IsCancellationRequested)
             {
@@ -110,7 +110,7 @@ namespace Mattermost
                 try
                 {
                     using ClientWebSocket socket = new ClientWebSocket();
-                    WebsocketMessage close = await ReceiveConnectionAsync(socket, token, cancellationToken).ConfigureAwait(false);
+                    WebsocketMessage close = await ReceiveConnectionAsync(socket, session, cancellationToken).ConfigureAwait(false);
                     _isConnected = false;
                     disconnected = new DisconnectionEventArgs(close.CloseStatus, close.CloseStatusDescription, DateTime.UtcNow);
                     try
@@ -148,7 +148,7 @@ namespace Mattermost
             }
         }
 
-        private async Task<WebsocketMessage> ReceiveConnectionAsync(ClientWebSocket socket, string token, CancellationToken cancellationToken)
+        private async Task<WebsocketMessage> ReceiveConnectionAsync(ClientWebSocket socket, ClientSession session, CancellationToken cancellationToken)
         {
             const int maxPendingEvents = 100;
             var pending = new Queue<WebsocketMessage>();
@@ -160,7 +160,7 @@ namespace Mattermost
                 {
                     Seq = 1,
                     Action = WebsocketMethods.Authentication,
-                    Data = new { token }
+                    Data = new { token = session.Token }
                 };
                 await socket.SendAsync(request, timeout.Token).ConfigureAwait(false);
                 while (true)
@@ -191,7 +191,7 @@ namespace Mattermost
             NotifyReceiver(OnConnected, new ConnectionEventArgs(_websocketUri, DateTime.UtcNow), nameof(OnConnected));
             while (pending.Count > 0)
             {
-                HandleResponse(pending.Dequeue(), cancellationToken);
+                HandleResponse(pending.Dequeue(), session.User.Id, cancellationToken);
             }
             while (true)
             {
@@ -200,7 +200,7 @@ namespace Mattermost
                 {
                     return response;
                 }
-                HandleResponse(response, cancellationToken);
+                HandleResponse(response, session.User.Id, cancellationToken);
             }
         }
 
@@ -216,12 +216,13 @@ namespace Mattermost
             }
         }
 
-        private void HandleResponse(WebsocketMessage response, CancellationToken cancellationToken)
+        private void HandleResponse(WebsocketMessage response, string currentUserId, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (OnEventReceived != null)
             {
                 NotifyReceiver(OnEventReceived, new WebSocketEventArgs(this, response, cancellationToken), nameof(OnEventReceived));
+                cancellationToken.ThrowIfCancellationRequested();
             }
 
             try
@@ -229,8 +230,8 @@ namespace Mattermost
                 switch (response.Event)
                 {
                     case MattermostEvent.Posted:
-                        MessageEventArgs messageArgs = new MessageEventArgs(this, response, cancellationToken, _session?.User.Id);
-                        if (Options.ShouldDispatchMessage(messageArgs))
+                        MessageEventArgs messageArgs = new MessageEventArgs(this, response, cancellationToken, currentUserId);
+                        if (Options.ShouldDispatchMessage(messageArgs) && !cancellationToken.IsCancellationRequested)
                         {
                             OnMessageReceived?.Invoke(this, messageArgs);
                         }
