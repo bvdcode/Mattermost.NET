@@ -1,6 +1,8 @@
+using Mattermost.Enums;
 using Mattermost.Events;
 using System.Net;
 using System.Net.WebSockets;
+using System.Text;
 using System.Text.Json;
 
 namespace Mattermost.Tests
@@ -279,6 +281,32 @@ namespace Mattermost.Tests
             await WebSocketTestServer.SendAsync(peer, new { seq_reply = seq, status = "OK" }, token);
 
             Assert.That(await received.Task.WaitAsync(token), Is.True);
+            Assert.That(client.IsConnected, Is.True);
+            await WebSocketTestServer.StopAsync(client, peer, token);
+        }
+
+        [TestCase("""{"event":42}""")]
+        [TestCase("{")]
+        [TestCase("null")]
+        public async Task InvalidMessage_DoesNotDisconnectOrDropTheNextEvent(string invalidMessage)
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(TestTimeout);
+            CancellationToken token = timeout.Token;
+            using WebSocketTestServer server = new WebSocketTestServer();
+            using HttpClient http = ApiTestHttp.Create((_, _) => throw new AssertionException("Unexpected request."));
+            using MattermostClient client = new MattermostClient(server.Address + "/chat", "test-token", http);
+            var received = new TaskCompletionSource<MattermostEvent?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            client.OnEventReceived += (_, e) => received.TrySetResult(e.Event);
+            client.OnDisconnected += (_, _) => received.TrySetResult(null);
+
+            await client.StartReceivingAsync(token);
+            using WebSocket peer = await server.AcceptAsync(token);
+            int seq = await WebSocketTestServer.ReadChallengeAsync(peer, token);
+            await WebSocketTestServer.SendAsync(peer, new { seq_reply = seq, status = "OK" }, token);
+            await peer.SendAsync(Encoding.UTF8.GetBytes(invalidMessage).AsMemory(), WebSocketMessageType.Text, true, token);
+            await WebSocketTestServer.SendAsync(peer, new { @event = "typing" }, token);
+
+            Assert.That(await received.Task.WaitAsync(token), Is.EqualTo(MattermostEvent.Typing));
             Assert.That(client.IsConnected, Is.True);
             await WebSocketTestServer.StopAsync(client, peer, token);
         }

@@ -8,6 +8,7 @@ using Mattermost.Models.Responses.Websocket;
 using System;
 using System.Collections.Generic;
 using System.Net.WebSockets;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -274,7 +275,17 @@ namespace Mattermost
         {
             while (true)
             {
-                WebsocketMessage response = await socket.ReceiveAsync(deadline).ConfigureAwait(false);
+                WebsocketMessage response;
+                try
+                {
+                    response = await socket.ReceiveAsync(deadline).ConfigureAwait(false);
+                }
+                catch (JsonException ex)
+                {
+                    Log("Invalid WebSocket message", ex);
+                    continue;
+                }
+
                 if (response.MessageType == WebSocketMessageType.Close)
                 {
                     return response;
