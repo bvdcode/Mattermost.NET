@@ -129,7 +129,13 @@ namespace Mattermost
 
             try
             {
-                return await _http.SendAsync(request, completionOption, cancellationToken).ConfigureAwait(false);
+                Task<HttpResponseMessage> send = completionOption switch
+                {
+                    HttpCompletionOption.ResponseContentRead => _http.SendAsync(request, cancellationToken),
+                    HttpCompletionOption.ResponseHeadersRead => _http.SendAsync(request, completionOption, cancellationToken),
+                    _ => throw new ArgumentOutOfRangeException(nameof(completionOption))
+                };
+                return await send.ConfigureAwait(false);
             }
             finally
             {
