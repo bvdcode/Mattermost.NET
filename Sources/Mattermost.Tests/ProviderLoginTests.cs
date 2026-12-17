@@ -27,11 +27,41 @@ namespace Mattermost.Tests
                 return response;
             }));
             using WebSocketTestServer server = new WebSocketTestServer();
-            using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             using MattermostClient client = new MattermostClient(server.Address, http);
             await client.LoginAsync("first", "fixture password");
             Task logout = client.LogoutAsync();
             await client.LoginWithDesktopTokenAsync("test");
+
+            await AssertReceiverSurvivesLogoutAsync(client, server, releaseLogout, logout, "second");
+        }
+
+        [Test]
+        public async Task DelayedLogout_DoesNotClearANewSessionWithTheSameApiKey()
+        {
+            var releaseLogout = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            int logouts = 0;
+            using HttpClient http = ApiTestHttp.Create(async (request, token) =>
+            {
+                Assert.That(request.RequestUri!.AbsolutePath, Is.EqualTo("/chat/api/v4/users/logout"));
+                if (Interlocked.Increment(ref logouts) == 1)
+                {
+                    await releaseLogout.Task.WaitAsync(token);
+                }
+                return ApiTestHttp.Json(HttpStatusCode.OK, "{}");
+            });
+            using WebSocketTestServer server = new WebSocketTestServer();
+            using MattermostClient client = new MattermostClient(server.Address + "/chat", "test-token", http);
+            Task delayedLogout = client.LogoutAsync();
+            await client.LogoutAsync().WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Throws<AuthorizationException>(() => _ = client.CurrentUserInfo);
+
+            await AssertReceiverSurvivesLogoutAsync(client, server, releaseLogout, delayedLogout, "user-1");
+        }
+
+        private static async Task AssertReceiverSurvivesLogoutAsync(MattermostClient client, WebSocketTestServer server,
+            TaskCompletionSource releaseLogout, Task logout, string expectedUserId)
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
             var connected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             client.OnConnected += (_, _) => connected.TrySetResult();
             await client.StartReceivingAsync(timeout.Token);
@@ -42,8 +72,8 @@ namespace Mattermost.Tests
             releaseLogout.SetResult();
             await logout.WaitAsync(timeout.Token);
 
-            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("second"));
             Assert.That(client.IsConnected, Is.True);
+            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo(expectedUserId));
             await WebSocketTestServer.StopAsync(client, peer, timeout.Token);
         }
 

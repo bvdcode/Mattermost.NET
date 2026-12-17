@@ -87,7 +87,7 @@ namespace Mattermost
                 }
                 else
                 {
-                    if (_session?.Token != loggedOutSession.Token)
+                    if (!ReferenceEquals(_session, loggedOutSession))
                     {
                         return Task.CompletedTask;
                     }
