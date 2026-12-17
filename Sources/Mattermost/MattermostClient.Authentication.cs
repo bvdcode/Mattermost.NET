@@ -12,6 +12,8 @@ namespace Mattermost
 {
     public partial class MattermostClient
     {
+        private bool _loginInProgress;
+
         private ClientSession ActiveSession => _session ?? throw new AuthorizationException("The session has ended.");
 
         /// <summary>
@@ -33,7 +35,11 @@ namespace Mattermost
                 throw new AuthorizationException("You cannot use API key and login with username/password at the same time");
             }
 
-            CheckLoginAllowed();
+            return await RunLoginAsync(() => LoginWithPasswordAsync(username, password)).ConfigureAwait(false);
+        }
+
+        private async Task<User> LoginWithPasswordAsync(string username, string password)
+        {
             var body = new
             {
                 login_id = username,
@@ -146,17 +152,46 @@ namespace Mattermost
         {
             lock (_sessionSync)
             {
-                CheckLoginAllowed();
+                CheckDisposed();
                 _session = new ClientSession(user, token);
             }
         }
 
-        private void CheckLoginAllowed()
+        private Task<TResult> RunLoginAsync<TResult>(Func<Task<TResult>> login)
         {
-            CheckDisposed();
-            if (_receiverStop is object || (_receivingTokenSource is object && _receiverTask?.IsCompleted != true))
+            lock (_sessionSync)
             {
-                throw new InvalidOperationException("Call StopReceivingAsync before starting a new session.");
+                CheckDisposed();
+                CheckLoginNotInProgress();
+                if (_receiverStop is object || (_receivingTokenSource is object && _receiverTask?.IsCompleted != true))
+                {
+                    throw new InvalidOperationException("Call StopReceivingAsync before starting a new session.");
+                }
+                _loginInProgress = true;
+            }
+            return CompleteAsync();
+
+            async Task<TResult> CompleteAsync()
+            {
+                try
+                {
+                    return await login().ConfigureAwait(false);
+                }
+                finally
+                {
+                    lock (_sessionSync)
+                    {
+                        _loginInProgress = false;
+                    }
+                }
+            }
+        }
+
+        private void CheckLoginNotInProgress()
+        {
+            if (_loginInProgress)
+            {
+                throw new InvalidOperationException("Wait for the current login operation to complete.");
             }
         }
     }

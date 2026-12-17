@@ -31,6 +31,7 @@ namespace Mattermost
             {
                 CheckDisposed();
                 cancellationToken.ThrowIfCancellationRequested();
+                CheckLoginNotInProgress();
                 if (_receivingTokenSource is object || _receiverStop is object)
                 {
                     throw new InvalidOperationException("A WebSocket receiver has already started.");

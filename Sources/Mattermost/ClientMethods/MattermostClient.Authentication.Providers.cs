@@ -21,7 +21,7 @@ namespace Mattermost
             ThrowIfWhiteSpace(token, nameof(token));
             Dictionary<string, string> body = new Dictionary<string, string> { ["token"] = token };
             AddLoginValue(body, "device_id", deviceId);
-            return LoginUsingProviderAsync(Routes.Users + "/login/desktop_token", body, cancellationToken);
+            return RunLoginAsync(() => LoginUsingProviderAsync(Routes.Users + "/login/desktop_token", body, cancellationToken));
         }
 
         /// <inheritdoc />
@@ -33,7 +33,7 @@ namespace Mattermost
             Dictionary<string, string> body = new Dictionary<string, string> { ["access_token"] = accessToken };
             AddLoginValue(body, "device_id", deviceId);
             AddLoginValue(body, "voip_device_id", voIpDeviceId);
-            return LoginUsingProviderAsync(Routes.IntuneLogin, body, cancellationToken);
+            return RunLoginAsync(() => LoginUsingProviderAsync(Routes.IntuneLogin, body, cancellationToken));
         }
 
         /// <inheritdoc />
@@ -50,6 +50,11 @@ namespace Mattermost
             };
             AddLoginValue(values, "utm_campaign", campaign);
             AddLoginValue(values, "use_case", useCase);
+            return await RunLoginAsync(() => LoginWithCwsAsync(values, cancellationToken)).ConfigureAwait(false);
+        }
+
+        private async Task<CwsLoginResult> LoginWithCwsAsync(Dictionary<string, string> values, CancellationToken cancellationToken)
+        {
             string route = Routes.Users + "/login/cws";
             using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, BuildRequestUri(route))
             {
@@ -148,7 +153,7 @@ namespace Mattermost
 
         private void CheckProviderLoginAllowed()
         {
-            CheckLoginAllowed();
+            CheckDisposed();
             if (!string.IsNullOrWhiteSpace(_apiKey))
             {
                 throw new AuthorizationException("Provider login cannot be used with a client configured with an API key.");

@@ -139,6 +139,35 @@ namespace Mattermost.Tests
         }
 
         [Test]
+        public async Task CancelledOrRejectedLoginDoesNotBlockRetry()
+        {
+            using CancellationTokenSource cancellation = new CancellationTokenSource();
+            var pending = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+            int requests = 0;
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler((_, token) =>
+            {
+                if (++requests == 1)
+                {
+                    return pending.Task.WaitAsync(token);
+                }
+                if (requests == 2)
+                {
+                    return Task.FromResult(ApiTestHttp.Json(HttpStatusCode.Unauthorized, "{}"));
+                }
+                HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"success"}""");
+                response.Headers.Add("Token", "new-session");
+                return Task.FromResult(response);
+            }));
+            using MattermostClient client = new MattermostClient("https://mattermost.example", http);
+            Task login = client.LoginWithDesktopTokenAsync("test", cancellationToken: cancellation.Token);
+            await cancellation.CancelAsync();
+            await Assert.CatchAsync<OperationCanceledException>(() => login.WaitAsync(TimeSpan.FromSeconds(5)));
+            await Assert.ThrowsAsync<AuthorizationException>(() => client.LoginAsync("user", "rejected"));
+            User user = await client.LoginAsync("user", "fixture password");
+            Assert.That(user.Id, Is.EqualTo("success"));
+        }
+
+        [Test]
         public async Task DelayedProfileResponse_DoesNotOverwriteANewerLogin()
         {
             var requested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);

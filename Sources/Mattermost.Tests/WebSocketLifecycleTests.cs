@@ -116,34 +116,55 @@ namespace Mattermost.Tests
             return WebSocketTestServer.SendAsync(peer, new { @event = "posted", data = new { post } }, token);
         }
 
-        [Test]
-        public async Task PendingLogin_CannotReplaceSessionIfReceivingStartsBeforeItCompletes()
+        [TestCase("password")]
+        [TestCase("desktop")]
+        [TestCase("intune")]
+        [TestCase("cws")]
+        public async Task PendingLogin_RejectsReceiverAndOtherLoginsBeforeSendingAnotherRequest(string provider)
         {
             using CancellationTokenSource timeout = new CancellationTokenSource(TestTimeout);
             using WebSocketTestServer server = new WebSocketTestServer();
             var pending = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            int requests = 0;
             using HttpClient http = new HttpClient(new DelegateHttpMessageHandler(async (request, token) =>
             {
-                if (request.RequestUri!.AbsolutePath.EndsWith("/desktop_token", StringComparison.Ordinal))
+                if (++requests == 1)
                 {
-                    await pending.Task.WaitAsync(token);
-                    HttpResponseMessage replacement = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"second"}""");
-                    replacement.Headers.Add("Token", "new-session");
-                    return replacement;
+                    HttpResponseMessage original = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"first"}""");
+                    original.Headers.Add("Token", "original-session");
+                    return original;
                 }
-                HttpResponseMessage original = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"first"}""");
-                original.Headers.Add("Token", "original-session");
-                return original;
+                if (request.RequestUri!.AbsolutePath.EndsWith("/login/cws", StringComparison.Ordinal))
+                {
+                    HttpResponseMessage redirect = new HttpResponseMessage(HttpStatusCode.Found);
+                    redirect.Headers.Add("Token", "new-session");
+                    return redirect;
+                }
+                await pending.Task.WaitAsync(token);
+                HttpResponseMessage replacement = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"second"}""");
+                replacement.Headers.Add("Token", "new-session");
+                return replacement;
             }));
-            using MattermostClient client = new MattermostClient(server.Address, http);
+            using MattermostClient client = new RemoteProtocolTestClient(server.Address, http);
             await client.LoginAsync("first", "fixture password");
-            Task login = client.LoginWithDesktopTokenAsync("test");
+            Task login = provider switch
+            {
+                "password" => client.LoginAsync("second", "fixture password"),
+                "desktop" => client.LoginWithDesktopTokenAsync("test"),
+                "intune" => client.LoginWithIntuneAsync("test"),
+                "cws" => client.LoginWithCwsTokenAsync("second", "test"),
+                _ => throw new ArgumentOutOfRangeException(nameof(provider))
+            };
+            int before = requests;
+            await Assert.ThrowsAsync<InvalidOperationException>(() => client.StartReceivingAsync(timeout.Token));
+            await Assert.ThrowsAsync<InvalidOperationException>(() => client.LoginAsync("third", "fixture password").WaitAsync(timeout.Token));
+            Assert.That(requests, Is.EqualTo(before));
+            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("first"));
+            pending.SetResult();
+            await login.WaitAsync(timeout.Token);
+            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("second"));
             await client.StartReceivingAsync(timeout.Token);
             using WebSocket peer = await server.AcceptAsync(timeout.Token);
-            pending.SetResult();
-
-            await Assert.ThrowsAsync<InvalidOperationException>(() => login);
-            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("first"));
             await client.StopReceivingAsync().WaitAsync(timeout.Token);
         }
 
