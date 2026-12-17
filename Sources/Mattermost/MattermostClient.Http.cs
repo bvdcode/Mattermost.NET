@@ -28,13 +28,15 @@ namespace Mattermost
             object? payload = null,
             CancellationToken cancellationToken = default,
             Func<TResult>? nullResultFactory = null,
-            bool requiresAuthorization = true)
+            bool requiresAuthorization = true,
+            string? authorizationTokenOverride = null)
         {
             using HttpResponseMessage response = await SendHttpRequestAsync(
                 method,
                 requestUri,
                 payload,
                 requiresAuthorization: requiresAuthorization,
+                authorizationTokenOverride: authorizationTokenOverride,
                 cancellationToken: cancellationToken).ConfigureAwait(false);
 
             string json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);

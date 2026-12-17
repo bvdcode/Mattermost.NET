@@ -170,16 +170,20 @@ namespace Mattermost.Tests
         [Test]
         public async Task DelayedProfileResponse_DoesNotOverwriteANewerLogin()
         {
-            var requested = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var requested = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
             var responseReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
             int attempts = 0;
             using HttpClient http = new HttpClient(new DelegateHttpMessageHandler(async (request, token) =>
             {
                 if (request.Method == HttpMethod.Get)
                 {
-                    requested.SetResult();
-                    await responseReady.Task.WaitAsync(token);
-                    return ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"original"}""");
+                    if (requested.TrySetResult(request.Headers.Authorization?.Parameter))
+                    {
+                        await responseReady.Task.WaitAsync(token);
+                        return ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"original"}""");
+                    }
+                    Assert.That(request.Headers.Authorization!.Parameter, Is.EqualTo("replacement-session"));
+                    return ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"replacement"}""");
                 }
                 string id = ++attempts == 1 ? "original" : "replacement";
                 HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, JsonSerializer.Serialize(new { id }));
@@ -189,8 +193,9 @@ namespace Mattermost.Tests
             using MattermostClient client = new MattermostClient("https://mattermost.example", http);
             await client.LoginAsync("original", "fixture password");
             Task<User> profile = client.GetMeAsync();
-            await requested.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.That(await requested.Task.WaitAsync(TimeSpan.FromSeconds(5)), Is.EqualTo("original-session"));
             await client.LoginWithDesktopTokenAsync("replacement");
+            Assert.That((await client.GetMeAsync()).Id, Is.EqualTo("replacement"));
             responseReady.SetResult();
 
             Assert.That((await profile).Id, Is.EqualTo("original"));

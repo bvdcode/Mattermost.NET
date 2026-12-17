@@ -40,7 +40,8 @@ namespace Mattermost
             CheckDisposed();
             await CheckAuthorizedAsync().ConfigureAwait(false);
             ClientSession session = ActiveSession;
-            User user = await SendRequestAsync<User>(HttpMethod.Get, Routes.Users + "/me").ConfigureAwait(false);
+            User user = await SendRequestAsync<User>(HttpMethod.Get, Routes.Users + "/me",
+                authorizationTokenOverride: session.Token).ConfigureAwait(false);
             if (user.Id != session.User.Id)
             {
                 throw new AuthorizationException("The returned profile does not match the authenticated user.");
