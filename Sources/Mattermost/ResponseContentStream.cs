@@ -10,7 +10,10 @@ namespace Mattermost
     {
         private readonly Stream _innerStream;
         private readonly HttpResponseMessage _response;
+        private long _bytesRead;
         private bool _disposed;
+
+        internal long? RemainingLength => _response.Content.Headers.ContentLength - _bytesRead;
 
         public ResponseContentStream(Stream innerStream, HttpResponseMessage response)
         {
@@ -44,18 +47,24 @@ namespace Mattermost
 
         public override int Read(byte[] buffer, int offset, int count)
         {
-            return _innerStream.Read(buffer, offset, count);
+            int read = _innerStream.Read(buffer, offset, count);
+            _bytesRead += read;
+            return read;
         }
 
-        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
+        public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
         {
-            return _innerStream.ReadAsync(buffer, offset, count, cancellationToken);
+            int read = await _innerStream.ReadAsync(buffer, offset, count, cancellationToken).ConfigureAwait(false);
+            _bytesRead += read;
+            return read;
         }
 
 #if NETSTANDARD2_1
-        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
-            return _innerStream.ReadAsync(buffer, cancellationToken);
+            int read = await _innerStream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
+            _bytesRead += read;
+            return read;
         }
 #endif
 

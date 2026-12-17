@@ -96,6 +96,8 @@ await client.CreatePostAsync(
     files: new[] { file.Id });
 ```
 
+Pass `progressChanged` to `UploadFileAsync` to track the remaining bytes of a seekable stream or a download from `GetFileStreamAsync` with a known content length. The callback receives 100 only after a successful upload. If the size is unknown, this is the only notification. Exceptions thrown synchronously by the callback do not change the upload result.
+
 ## Read channel posts
 
 ```csharp
