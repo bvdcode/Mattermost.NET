@@ -78,6 +78,36 @@ namespace Mattermost.Tests
             await WebSocketTestServer.StopAsync(client, peer, token);
         }
 
+        [TestCase("user-1", true)]
+        [TestCase("other", false)]
+        public async Task StatusChangeKeepsItsOwnerDuringAndAfterLogout(string userId, bool expected)
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(TestTimeout);
+            CancellationToken token = timeout.Token;
+            using WebSocketTestServer server = new WebSocketTestServer();
+            using HttpClient http = ApiTestHttp.Create((_, _) => Task.FromResult(ApiTestHttp.Json(HttpStatusCode.OK, "{}")));
+            using MattermostClient client = new MattermostClient(server.Address + "/chat", "test-token", http);
+            var delivered = new TaskCompletionSource<UserStatusChangeEventArgs>(TaskCreationOptions.RunContinuationsAsynchronously);
+            bool? duringLogout = null;
+            client.OnStatusUpdated += (_, e) =>
+            {
+                e.CancellationToken.Register(() => duringLogout = e.IsCurrentUser);
+                delivered.TrySetResult(e);
+            };
+
+            await client.StartReceivingAsync(token);
+            using WebSocket peer = await server.AcceptAsync(token);
+            int seq = await WebSocketTestServer.ReadChallengeAsync(peer, token);
+            await WebSocketTestServer.SendAsync(peer, new { seq_reply = seq, status = "OK" }, token);
+            await WebSocketTestServer.SendAsync(peer, new { @event = "status_change", data = new { user_id = userId, status = "away" } }, token);
+            UserStatusChangeEventArgs change = await delivered.Task.WaitAsync(token);
+
+            Assert.That(change.IsCurrentUser, Is.EqualTo(expected));
+            await Task.WhenAll(client.LogoutAsync(), WebSocketTestServer.AcknowledgeCloseAsync(peer, token)).WaitAsync(token);
+            Assert.That(duringLogout, Is.EqualTo(expected));
+            Assert.That(change.IsCurrentUser, Is.EqualTo(expected));
+        }
+
         [TestCase(true, false)]
         [TestCase(false, false)]
         [TestCase(false, true)]

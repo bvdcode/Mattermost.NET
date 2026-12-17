@@ -313,7 +313,7 @@ namespace Mattermost
                         break;
 
                     case MattermostEvent.StatusChange:
-                        UserStatusChangeEventArgs statusArgs = new UserStatusChangeEventArgs(this, response, cancellationToken);
+                        UserStatusChangeEventArgs statusArgs = new UserStatusChangeEventArgs(this, response, cancellationToken, currentUserId);
                         OnStatusUpdated?.Invoke(this, statusArgs);
                         break;
 
