@@ -16,6 +16,7 @@ namespace Mattermost
     public partial class MattermostClient
     {
         private static readonly TimeSpan WebSocketHandshakeTimeout = TimeSpan.FromSeconds(30);
+        private static readonly TimeSpan WebSocketCloseTimeout = TimeSpan.FromSeconds(2);
         private static readonly TimeSpan WebSocketReconnectDelay = TimeSpan.FromSeconds(1);
 
         /// <inheritdoc />
@@ -144,13 +145,9 @@ namespace Mattermost
                     WebsocketMessage close = await ReceiveConnectionAsync(socket, session, cancellationToken).ConfigureAwait(false);
                     _isConnected = false;
                     disconnected = new DisconnectionEventArgs(close.CloseStatus, close.CloseStatusDescription, DateTime.UtcNow);
-                    try
+                    if (socket.State == WebSocketState.CloseReceived)
                     {
-                        await socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, cancellationToken).ConfigureAwait(false);
-                    }
-                    catch (WebSocketException ex)
-                    {
-                        Log("Could not acknowledge WebSocket close", ex);
+                        await AcknowledgeCloseAsync(socket).ConfigureAwait(false);
                     }
                 }
                 catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
@@ -217,21 +214,68 @@ namespace Mattermost
                 }
             }
 
-            cancellationToken.ThrowIfCancellationRequested();
-            _isConnected = true;
-            NotifyReceiver(OnConnected, new ConnectionEventArgs(_websocketUri, DateTime.UtcNow), nameof(OnConnected));
+            return await ReceiveUntilClosedAsync(socket, session.User.Id, pending, cancellationToken).ConfigureAwait(false);
+        }
+
+        private async Task<WebsocketMessage> ReceiveUntilClosedAsync(ClientWebSocket socket, string userId,
+            Queue<WebsocketMessage> pending, CancellationToken cancellationToken)
+        {
+            using CancellationTokenSource deadline = new CancellationTokenSource();
+            var stopping = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using CancellationTokenRegistration registration = cancellationToken.Register(() => stopping.TrySetResult(true));
+            if (!cancellationToken.IsCancellationRequested)
+            {
+                _isConnected = true;
+                NotifyReceiver(OnConnected, new ConnectionEventArgs(_websocketUri, DateTime.UtcNow), nameof(OnConnected));
+            }
             while (pending.Count > 0)
             {
-                HandleResponse(pending.Dequeue(), session.User.Id, cancellationToken);
+                HandleResponse(pending.Dequeue(), userId, cancellationToken);
             }
+
+            Task<WebsocketMessage> receive = ReceiveEventsAsync(socket, userId, cancellationToken, deadline.Token);
+            await Task.WhenAny(receive, stopping.Task).ConfigureAwait(false);
+            _isConnected = false;
+            if (!receive.IsCompleted)
+            {
+                deadline.CancelAfter(WebSocketCloseTimeout);
+                try
+                {
+                    Task close = socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, deadline.Token);
+                    await Task.WhenAll(receive, close).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException ex) when (deadline.IsCancellationRequested)
+                {
+                    throw new TimeoutException("The WebSocket close handshake timed out.", ex);
+                }
+            }
+            return await receive.ConfigureAwait(false);
+        }
+
+        private async Task AcknowledgeCloseAsync(ClientWebSocket socket)
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(WebSocketCloseTimeout);
+            try
+            {
+                await socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, timeout.Token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is WebSocketException || ex is OperationCanceledException)
+            {
+                Log("Could not acknowledge WebSocket close", ex);
+            }
+        }
+
+        private async Task<WebsocketMessage> ReceiveEventsAsync(ClientWebSocket socket, string userId,
+            CancellationToken stopping, CancellationToken deadline)
+        {
             while (true)
             {
-                WebsocketMessage response = await socket.ReceiveAsync(cancellationToken).ConfigureAwait(false);
+                WebsocketMessage response = await socket.ReceiveAsync(deadline).ConfigureAwait(false);
                 if (response.MessageType == WebSocketMessageType.Close)
                 {
                     return response;
                 }
-                HandleResponse(response, session.User.Id, cancellationToken);
+                HandleResponse(response, userId, stopping);
             }
         }
 
@@ -249,11 +293,11 @@ namespace Mattermost
 
         private void HandleResponse(WebsocketMessage response, string currentUserId, CancellationToken cancellationToken)
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            if (cancellationToken.IsCancellationRequested) { return; }
             if (OnEventReceived != null)
             {
                 NotifyReceiver(OnEventReceived, new WebSocketEventArgs(this, response, cancellationToken), nameof(OnEventReceived));
-                cancellationToken.ThrowIfCancellationRequested();
+                if (cancellationToken.IsCancellationRequested) { return; }
             }
 
             try

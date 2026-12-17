@@ -45,7 +45,7 @@ namespace Mattermost.Tests
 
             await WebSocketTestServer.SendAsync(peer, new { @event = "typing" }, token);
             Assert.That(await eventUser.Task.WaitAsync(token), Is.EqualTo("first"));
-            await client.StopReceivingAsync().WaitAsync(token);
+            await WebSocketTestServer.StopAsync(client, peer, token);
             await client.LoginWithDesktopTokenAsync("test");
             Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("second"));
         }
@@ -75,7 +75,7 @@ namespace Mattermost.Tests
             delivered = new TaskCompletionSource<MessageEventArgs>(TaskCreationOptions.RunContinuationsAsynchronously);
             await SendPostAsync(peer, "user-1", token);
             Assert.That((await delivered.Task.WaitAsync(token)).IsCurrentUser, Is.True);
-            await client.StopReceivingAsync().WaitAsync(token);
+            await WebSocketTestServer.StopAsync(client, peer, token);
         }
 
         [TestCase(true, false)]
@@ -105,6 +105,7 @@ namespace Mattermost.Tests
             int seq = await WebSocketTestServer.ReadChallengeAsync(peer, token);
             await WebSocketTestServer.SendAsync(peer, new { seq_reply = seq, status = "OK" }, token);
             await SendPostAsync(peer, logout ? "user-1" : "other", token);
+            await WebSocketTestServer.AcknowledgeCloseAsync(peer, token);
             await stopping.Task.Unwrap().WaitAsync(token);
 
             Assert.That(dispatched, Is.False);
@@ -249,7 +250,7 @@ namespace Mattermost.Tests
 
             Assert.That(await received.Task.WaitAsync(token), Is.True);
             Assert.That(client.IsConnected, Is.True);
-            await client.StopReceivingAsync().WaitAsync(token);
+            await WebSocketTestServer.StopAsync(client, peer, token);
         }
 
         [Test]
@@ -281,6 +282,7 @@ namespace Mattermost.Tests
             await WebSocketTestServer.SendAsync(accepted, new { @event = "typing" }, token);
             await WebSocketTestServer.SendAsync(accepted, new { seq_reply = seq, status = "OK" }, token);
             await accepted.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, "shutdown", token);
+            await WebSocketTestServer.ExpectCloseAsync(accepted, token);
             DisconnectionEventArgs close = await disconnected.Task.WaitAsync(token);
             await client.StopReceivingAsync().WaitAsync(token);
 

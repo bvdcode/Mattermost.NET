@@ -100,6 +100,8 @@ await client.StopReceivingAsync();
 
 The client automatically reconnects when the WebSocket connection is lost. You only need `StartReceivingAsync` when you want to receive WebSocket events; regular REST API calls work without it.
 
+Once authenticated, `StopReceivingAsync()` stops dispatching new events and gives the server up to two seconds to complete the WebSocket close handshake. If the handshake times out, `OnDisconnected` reports a null close status. When stopping from an event handler, avoid synchronously waiting on the stop task: the receiver needs the handler to return.
+
 ### Typing notifications
 
 Notify a channel or thread that the authenticated user or bot is typing:

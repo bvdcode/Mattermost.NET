@@ -53,6 +53,22 @@ namespace Mattermost.Tests
         internal static ValueTask SendAsync(WebSocket socket, object payload, CancellationToken token) =>
             socket.SendAsync(JsonSerializer.SerializeToUtf8Bytes(payload).AsMemory(), WebSocketMessageType.Text, true, token);
 
+        internal static async Task ExpectCloseAsync(WebSocket socket, CancellationToken token)
+        {
+            ValueWebSocketReceiveResult result = await socket.ReceiveAsync(new byte[128].AsMemory(), token);
+            Assert.That(result.MessageType, Is.EqualTo(WebSocketMessageType.Close));
+            Assert.That(socket.CloseStatus, Is.EqualTo(WebSocketCloseStatus.NormalClosure));
+        }
+
+        internal static async Task AcknowledgeCloseAsync(WebSocket socket, CancellationToken token)
+        {
+            await ExpectCloseAsync(socket, token);
+            await socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, token);
+        }
+
+        internal static Task StopAsync(MattermostClient client, WebSocket socket, CancellationToken token) =>
+            Task.WhenAll(client.StopReceivingAsync(), AcknowledgeCloseAsync(socket, token)).WaitAsync(token);
+
         public void Dispose() => _listener.Dispose();
     }
 }

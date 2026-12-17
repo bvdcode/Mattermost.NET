@@ -44,7 +44,7 @@ namespace Mattermost.Tests
 
             Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("second"));
             Assert.That(client.IsConnected, Is.True);
-            await client.StopReceivingAsync().WaitAsync(timeout.Token);
+            await WebSocketTestServer.StopAsync(client, peer, timeout.Token);
         }
 
         [TestCase("{")]

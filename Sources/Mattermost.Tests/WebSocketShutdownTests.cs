@@ -33,6 +33,7 @@ namespace Mattermost.Tests
             using WebSocket peer = await server.AcceptAsync(token);
             await SendEventAsync(peer, token);
             Task stop = await stopping.Task.WaitAsync(token);
+            await WebSocketTestServer.AcknowledgeCloseAsync(peer, token);
             AggregateException? error = await Assert.ThrowsAsync<AggregateException>(() => stop.WaitAsync(token));
             Assert.That(error!.InnerException, Is.TypeOf<InvalidOperationException>());
             Assert.That(completedInHandler, Is.False);
@@ -102,6 +103,7 @@ namespace Mattermost.Tests
             {
                 release.Set();
             }
+            await WebSocketTestServer.AcknowledgeCloseAsync(peer, token);
             await Assert.ThrowsAsync<AggregateException>(() => first.WaitAsync(token));
             await Assert.ThrowsAsync<AggregateException>(() => second.WaitAsync(token));
         }
@@ -127,6 +129,7 @@ namespace Mattermost.Tests
             await registered.Task.WaitAsync(token);
 
             Assert.Throws<AggregateException>(client.Dispose);
+            await WebSocketTestServer.AcknowledgeCloseAsync(peer, token);
             Assert.DoesNotThrow(client.Dispose);
             Assert.Throws<ObjectDisposedException>(owned.CancelPendingRequests);
             Assert.DoesNotThrow(http.CancelPendingRequests);
