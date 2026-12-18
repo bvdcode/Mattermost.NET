@@ -20,7 +20,7 @@ namespace Mattermost.Events
         public CancellationToken CancellationToken { get; }
 
         /// <summary>
-        /// Received message.
+        /// JSON payload from the WebSocket message's <c>data</c> field.
         /// </summary>
         public string RawUpdateJson { get; } = null!;
 
@@ -29,9 +29,16 @@ namespace Mattermost.Events
         /// </summary>
         public MattermostEvent Event { get; } = MattermostEvent.Unknown;
 
+        /// <summary>
+        /// Original event name sent by the server, including names not defined in
+        /// <see cref="MattermostEvent"/>. Null if the message has no event name.
+        /// </summary>
+        public string? EventName { get; }
+
         internal WebSocketEventArgs(MattermostClient mattermostClient, WebsocketMessage response, CancellationToken cancellationToken)
         {
             Event = response.Event;
+            EventName = response.EventText;
             Client = mattermostClient;
             RawUpdateJson = response.Json;
             CancellationToken = cancellationToken;

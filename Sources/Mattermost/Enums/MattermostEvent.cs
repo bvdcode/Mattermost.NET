@@ -46,7 +46,7 @@
         UserAdded = 7,
 
         /// <summary>
-        /// Called when ephemeral message received, e.g. when post is edited.
+        /// Called when an ephemeral message is received.
         /// </summary>
         EphemeralMessage = 8,
 
@@ -54,5 +54,15 @@
         /// Called when user updated.
         /// </summary>
         UserUpdated = 9,
+
+        /// <summary>
+        /// Called when a post is edited.
+        /// </summary>
+        PostEdited = 10,
+
+        /// <summary>
+        /// Called when a post is deleted.
+        /// </summary>
+        PostDeleted = 11,
     }
 }
