@@ -80,6 +80,39 @@ namespace Mattermost.Tests
             await WebSocketTestServer.StopAsync(client, peer, token);
         }
 
+        [TestCase("post_edited", MattermostEvent.PostEdited)]
+        [TestCase("post_deleted", MattermostEvent.PostDeleted)]
+        [TestCase("custom_ExamplePlugin_post_changed", MattermostEvent.Unknown)]
+        [TestCase(null, MattermostEvent.Unknown)]
+        public async Task NonPostedEvents_PreserveNameAndDataWithoutDispatchingNewMessages(string? name, MattermostEvent expected)
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(TestTimeout);
+            CancellationToken token = timeout.Token;
+            using WebSocketTestServer server = new WebSocketTestServer();
+            using HttpClient http = ApiTestHttp.Create((_, _) => throw new AssertionException("Unexpected request."));
+            using MattermostClient client = new MattermostClient(server.Address + "/chat", "test-token", http);
+            var received = new TaskCompletionSource<WebSocketEventArgs>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var message = new TaskCompletionSource<MessageEventArgs>(TaskCreationOptions.RunContinuationsAsynchronously);
+            client.OnEventReceived += (_, e) => received.TrySetResult(e);
+            client.OnMessageReceived += (_, e) => message.TrySetResult(e);
+
+            await client.StartReceivingAsync(token);
+            using WebSocket peer = await server.AcceptAsync(token);
+            int seq = await WebSocketTestServer.ReadChallengeAsync(peer, token);
+            await WebSocketTestServer.SendAsync(peer, new { seq_reply = seq, status = "OK" }, token);
+            const string post = """{"id":"existing","user_id":"other"}""";
+            await WebSocketTestServer.SendAsync(peer, new { @event = name, data = new { post } }, token);
+            await SendPostAsync(peer, "new-author", token);
+
+            WebSocketEventArgs update = await received.Task.WaitAsync(token);
+            Assert.That(update.Event, Is.EqualTo(expected));
+            Assert.That(update.EventName, Is.EqualTo(name));
+            using JsonDocument data = JsonDocument.Parse(update.RawUpdateJson);
+            Assert.That(data.RootElement.GetProperty("post").GetString(), Is.EqualTo(post));
+            Assert.That((await message.Task.WaitAsync(token)).Message.Post.UserId, Is.EqualTo("new-author"));
+            await WebSocketTestServer.StopAsync(client, peer, token);
+        }
+
         [TestCase("user-1", true)]
         [TestCase("other", false)]
         public async Task StatusChangeKeepsItsOwnerDuringAndAfterLogout(string userId, bool expected)

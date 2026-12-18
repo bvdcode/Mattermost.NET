@@ -98,6 +98,10 @@ Console.ReadLine();
 await client.StopReceivingAsync();
 ```
 
+`OnMessageReceived` handles new posts only. For edits and deletions, subscribe to `client.OnEventReceived` and check `e.Event` for `MattermostEvent.PostEdited` or `MattermostEvent.PostDeleted`. This handler also receives your own events, regardless of message filters.
+
+`e.EventName` preserves the server's original event name (for example, `post_edited`) even when `e.Event` is `MattermostEvent.Unknown`. `e.RawUpdateJson` contains the event's `data` object.
+
 The client automatically reconnects when the WebSocket connection is lost. You only need `StartReceivingAsync` when you want to receive WebSocket events; regular REST API calls work without it.
 
 Calling `StartReceivingAsync()` again closes the current connection before starting a new one. If you stop receiving, log out of that session, or request another restart while the connection is closing, the pending start is canceled with `OperationCanceledException`.
@@ -119,7 +123,7 @@ Each call publishes one notification; repeat calls while typing continues. Compl
 
 ## Incoming message filtering
 
-By default, `MattermostClient` ignores messages authored by the currently authorized user. This prevents common bot loops where a bot reacts to its own posts.
+By default, `OnMessageReceived` ignores messages authored by the currently authorized user. This prevents common bot loops where a bot reacts to its own posts.
 
 ```csharp
 client.Options.IgnoreOwnMessages = true; // default
