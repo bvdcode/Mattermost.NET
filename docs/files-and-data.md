@@ -30,6 +30,38 @@ Import `Mattermost.Models.PropertySystem` and `System.Text.Json`. Availability d
 
 The PATCH value methods take a dictionary of field IDs and native JSON values. Unlisted fields are left unchanged. Use `JsonSerializer.SerializeToElement` to supply a string, an array, or explicit JSON `null` as supported by the field. Field definition patches use `PropertyFieldPatch`, where null properties are omitted.
 
+### Field options
+
+```csharp
+PropertyPageOptions? cursor = null;
+do
+{
+    var page = await client.GetPropertyFieldOptionsAsync(groupName, objectType, fieldId, cursor, cancellationToken);
+    foreach (var option in page.Options)
+    {
+        Console.WriteLine(option.Name);
+    }
+    cursor = page.HasMore
+        ? new PropertyPageOptions { CursorId = page.NextCursorId, CursorTimestamp = page.NextCursorCreatedAt }
+        : null;
+} while (cursor != null);
+```
+
+Even an empty page can have a continuation. Use the server cursor, not the last visible option. Option pages do not support `Since`.
+
+`CreatePropertyFieldOptionsAsync` and `PatchPropertyFieldOptionsAsync` accept 1–200 named options. Include the ID on updates. A null `Color`, `Attributes` or `Parents` leaves it unchanged; an empty string, dictionary or list clears it. Graph parents are names. `DeletePropertyFieldOptionsAsync` takes 1–200 option IDs.
+
+### Global attributes and missing channel values
+
+```csharp
+var listing = await client.SearchGlobalAttributesAsync(resourceType: "channel", cancellationToken: cancellationToken);
+var preview = await client.GetNewChannelAttributeComplianceSummaryAsync(cancellationToken);
+var summary = await client.GetChannelAttributeComplianceSummaryAsync(fieldId, cancellationToken);
+var missing = await client.GetChannelsMissingAttributeValueAsync(fieldId, page: 0, cancellationToken: cancellationToken);
+```
+
+The missing-value operations require the Channel Attributes feature, an eligible license and system management permission. Existing fields must be system-scoped channel attributes in `access_control` and editable by the caller. Review `summary.MessagePreview` and `summary.NotifyCooldownMilliseconds` before calling `NotifyChannelAdminsOfMissingAttributeAsync(fieldId, cancellationToken)`. This queues direct messages. The result reports queue counts and whether the batch was truncated, not delivery.
+
 ## Data retention
 
 ```csharp

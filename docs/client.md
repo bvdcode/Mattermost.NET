@@ -51,6 +51,8 @@ Console.WriteLine($"Authenticated as @{me.Username}");
 
 You cannot use `LoginAsync` on a client that was constructed with an API token.
 
+Before signing in again with a password or an external provider, await `client.StopReceivingAsync()`. Login throws `InvalidOperationException` while the WebSocket receiver is active. Wait for sign-in to finish before starting another login or calling `StartReceivingAsync()`; overlapping attempts throw `InvalidOperationException`.
+
 ## Receiving real-time events
 
 Call `StartReceivingAsync` to connect to the Mattermost WebSocket API and receive events.
@@ -97,6 +99,10 @@ await client.StopReceivingAsync();
 ```
 
 The client automatically reconnects when the WebSocket connection is lost. You only need `StartReceivingAsync` when you want to receive WebSocket events; regular REST API calls work without it.
+
+Calling `StartReceivingAsync()` again closes the current connection before starting a new one. If you stop receiving, log out of that session, or request another restart while the connection is closing, the pending start is canceled with `OperationCanceledException`.
+
+Once authenticated, `StopReceivingAsync()` stops dispatching new events and gives the server up to two seconds to complete the WebSocket close handshake. If the handshake times out, `OnDisconnected` reports a null close status. When stopping from an event handler, avoid synchronously waiting on the stop task: the receiver needs the handler to return.
 
 ### Typing notifications
 
@@ -184,6 +190,8 @@ Console.WriteLine($"Authenticated as @{me.Username}");
 ```
 
 When an external `HttpClient` is provided, Mattermost.NET uses it only as transport and does not dispose it. The Mattermost server URL still comes from `server` / `serverUri`; `HttpClient.BaseAddress` is not used as the Mattermost server identity.
+
+To intercept both buffered requests and streamed downloads, use a `DelegatingHandler`. `GetFileStreamAsync` uses `ResponseHeadersRead`, which bypasses overrides of `HttpClient.SendAsync(HttpRequestMessage, CancellationToken)`.
 
 Mattermost.NET sends authentication per request and does not mutate `HttpClient.DefaultRequestHeaders.Authorization`. Any default headers configured by the caller remain owned by the caller.
 

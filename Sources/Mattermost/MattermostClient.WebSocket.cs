@@ -3,9 +3,12 @@ using Mattermost.Enums;
 using Mattermost.Events;
 using Mattermost.Exceptions;
 using Mattermost.Extensions;
+using Mattermost.Models.Requests.Websocket;
 using Mattermost.Models.Responses.Websocket;
 using System;
+using System.Collections.Generic;
 using System.Net.WebSockets;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -13,213 +16,330 @@ namespace Mattermost
 {
     public partial class MattermostClient
     {
-        /// <summary>
-        /// Start receiving messages asynchronously with cancellation token.
-        /// </summary>
-        /// <returns>Receiver task.</returns>
+        private static readonly TimeSpan WebSocketHandshakeTimeout = TimeSpan.FromSeconds(30);
+        private static readonly TimeSpan WebSocketCloseTimeout = TimeSpan.FromSeconds(2);
+        private static readonly TimeSpan WebSocketReconnectDelay = TimeSpan.FromSeconds(1);
+        private long _receiverVersion;
+
+        /// <inheritdoc />
         public async Task StartReceivingAsync(CancellationToken cancellationToken = default)
         {
             CheckDisposed();
-            await CheckAuthorizedAsync().ConfigureAwait(false);
-            await StopReceivingAsync().ConfigureAwait(false);
+            cancellationToken.ThrowIfCancellationRequested();
+            (long version, Task stopped) = BeginReceiverStop(null);
+            await stopped.ConfigureAwait(false);
 
-            _linkedReceivingTokenSource?.Dispose();
-            _linkedReceivingTokenSource = CancellationTokenSource.CreateLinkedTokenSource(_receivingTokenSource.Token, cancellationToken);
-            CancellationToken mergedToken = _linkedReceivingTokenSource.Token;
-
-            Log("Starting receiving as user @" + (_cachedUserInfo?.Username ?? "Unknown"));
-            _receiverTask = Task.Run(async () =>
+            CancellationTokenSource source;
+            CancellationToken token;
+            lock (_sessionSync)
             {
-                while (!mergedToken.IsCancellationRequested)
+                CheckDisposed();
+                cancellationToken.ThrowIfCancellationRequested();
+                if (version != _receiverVersion)
                 {
-                    try
+                    throw new OperationCanceledException("The WebSocket receiver was stopped or restarted before startup completed.");
+                }
+                CheckLoginNotInProgress();
+                source = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, CancellationToken.None);
+                token = source.Token;
+                _receivingTokenSource = source;
+            }
+            try
+            {
+                ClientSession authenticated = _session ?? await ReadApiKeySessionAsync(token).ConfigureAwait(false);
+                lock (_sessionSync)
+                {
+                    token.ThrowIfCancellationRequested();
+                    CheckDisposed();
+                    if (_receivingTokenSource != source)
                     {
-                        if (_ws.State != WebSocketState.Open)
-                        {
-                            await ConnectAsync(mergedToken).ConfigureAwait(false);
-                        }
-
-                        WebsocketMessage response = await _ws.ReceiveAsync(mergedToken).ConfigureAwait(false);
-                        await HandleResponseAsync(response, mergedToken).ConfigureAwait(false);
+                        throw new OperationCanceledException(token);
                     }
-                    catch (OperationCanceledException)
+                    ClientSession session = _session ??= authenticated;
+                    _receiverTask = Task.Run(() => ReceiveLoopAsync(session, token));
+                }
+            }
+            catch (Exception ex)
+            {
+                lock (_sessionSync)
+                {
+                    if (_receivingTokenSource == source)
                     {
-                        Log("WebSocket receiving canceled");
-                        OnDisconnected?.Invoke(this, new DisconnectionEventArgs(WebSocketCloseStatus.NormalClosure, "Closed by client", DateTime.UtcNow));
-                        break;
-                    }
-                    catch (Exception ex)
-                    {
-                        Log("Error in receiving messages", ex);
-                        try
-                        {
-                            await Task.Delay(1_000, mergedToken).ConfigureAwait(false);
-                        }
-                        catch (OperationCanceledException)
-                        {
-                            break;
-                        }
+                        _receivingTokenSource = null;
+                        source.Dispose();
                     }
                 }
-            }, mergedToken);
+                Log("WebSocket startup failed", ex);
+                throw;
+            }
         }
 
-        /// <summary>
-        /// Stop receiving messages.
-        /// </summary>
-        public async Task StopReceivingAsync()
+        /// <inheritdoc />
+        public Task StopReceivingAsync() => BeginReceiverStop(null).Completion;
+
+        private (long Version, Task Completion) BeginReceiverStop(ClientSession? loggedOutSession)
         {
-            CheckDisposed();
-
-            _receivingTokenSource.Cancel();
-            _linkedReceivingTokenSource?.Cancel();
-
-            if (_ws.State == WebSocketState.Open
-                || _ws.State == WebSocketState.CloseReceived
-                || _ws.State == WebSocketState.CloseSent)
+            CancellationTokenSource source;
+            TaskCompletionSource<bool> cancelled;
+            Task stopped;
+            long version;
+            lock (_sessionSync)
             {
+                if (loggedOutSession is null)
+                {
+                    CheckDisposed();
+                }
+                else
+                {
+                    if (!ReferenceEquals(_session, loggedOutSession))
+                    {
+                        return (_receiverVersion, Task.CompletedTask);
+                    }
+                    _session = null;
+                }
+                version = ++_receiverVersion;
+                if (_receivingTokenSource is null)
+                {
+                    return (version, _receiverStop ?? Task.CompletedTask);
+                }
+
+                source = _receivingTokenSource;
+                _receivingTokenSource = null;
+                cancelled = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                stopped = FinishReceiverStopAsync(source, cancelled.Task, _receiverTask);
+                _receiverStop = stopped;
+                _receiverTask = null;
+            }
+            try
+            {
+                source.Cancel();
+                cancelled.SetResult(true);
+            }
+            catch (AggregateException ex)
+            {
+                cancelled.SetException(ex);
+                Log("WebSocket cancellation callback failed", ex);
+            }
+            return (version, stopped);
+        }
+
+        private async Task FinishReceiverStopAsync(CancellationTokenSource source, Task cancelled, Task? receiver)
+        {
+            try
+            {
+                await Task.WhenAll(cancelled, receiver ?? Task.CompletedTask).ConfigureAwait(false);
+            }
+            finally
+            {
+                source.Dispose();
+                lock (_sessionSync)
+                {
+                    _receiverStop = null;
+                }
+            }
+        }
+
+        private async Task ReceiveLoopAsync(ClientSession session, CancellationToken cancellationToken)
+        {
+            while (!cancellationToken.IsCancellationRequested)
+            {
+                DisconnectionEventArgs disconnected;
                 try
                 {
-                    await _ws.CloseAsync(WebSocketCloseStatus.NormalClosure, "Closing connection", CancellationToken.None).ConfigureAwait(false);
-                    OnDisconnected?.Invoke(this, new DisconnectionEventArgs(WebSocketCloseStatus.NormalClosure, "Closed by client", DateTime.UtcNow));
+                    using ClientWebSocket socket = new ClientWebSocket();
+                    WebsocketMessage close = await ReceiveConnectionAsync(socket, session, cancellationToken).ConfigureAwait(false);
+                    _isConnected = false;
+                    disconnected = new DisconnectionEventArgs(close.CloseStatus, close.CloseStatusDescription, DateTime.UtcNow);
+                    if (socket.State == WebSocketState.CloseReceived)
+                    {
+                        await AcknowledgeCloseAsync(socket).ConfigureAwait(false);
+                    }
                 }
-                catch (OperationCanceledException)
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
+                    disconnected = new DisconnectionEventArgs(WebSocketCloseStatus.NormalClosure, "Closed by client", DateTime.UtcNow);
                 }
                 catch (Exception ex)
                 {
-                    Log("Error while closing WebSocket", ex);
-                    throw;
-                }
-            }
-
-            if (_receiverTask != null)
-            {
-                try
-                {
-                    await _receiverTask.ConfigureAwait(false);
-                }
-                catch (OperationCanceledException)
-                {
+                    Log("WebSocket connection failed", ex);
+                    disconnected = new DisconnectionEventArgs(null, ex.Message, DateTime.UtcNow);
                 }
                 finally
                 {
-                    if (_receiverTask.IsCompleted)
-                    {
-                        _receiverTask.Dispose();
-                    }
-                    _receiverTask = null;
+                    _isConnected = false;
                 }
-            }
 
-            _linkedReceivingTokenSource?.Dispose();
-            _linkedReceivingTokenSource = null;
-
-            _receivingTokenSource.Dispose();
-            _receivingTokenSource = new CancellationTokenSource();
-
-            _ws.Dispose();
-            _ws = new ClientWebSocket();
-        }
-
-        private Task HandleResponseAsync(WebsocketMessage response, CancellationToken cancellationToken)
-        {
-            try
-            {
-                OnEventReceived?.Invoke(this, new WebSocketEventArgs(this, response, cancellationToken));
-            }
-            catch (Exception ex)
-            {
-                Log("Error when calling OnEventReceived", ex);
-            }
-
-            switch (response.Event)
-            {
-                case MattermostEvent.Posted:
-                    MessageEventArgs messageArgs = new MessageEventArgs(this, response, cancellationToken, _cachedUserInfo?.Id);
-                    if (ShouldDispatchMessage(messageArgs))
-                    {
-                        OnMessageReceived?.Invoke(this, messageArgs);
-                    }
-                    break;
-
-                case MattermostEvent.StatusChange:
-                    UserStatusChangeEventArgs statusArgs = new UserStatusChangeEventArgs(this, response, cancellationToken);
-                    OnStatusUpdated?.Invoke(this, statusArgs);
-                    break;
-
-                default:
-                    Log($"Received event: {response.Event}");
-                    break;
-            }
-
-            // Handle the case when the server closes the connection.
-            if (response.MessageType == WebSocketMessageType.Close)
-            {
-                OnDisconnected?.Invoke(this, new DisconnectionEventArgs(response.CloseStatus, response.CloseStatusDescription, DateTime.UtcNow));
-            }
-
-            return Task.CompletedTask;
-        }
-
-        private bool ShouldDispatchMessage(MessageEventArgs messageArgs)
-        {
-            if (_cachedUserInfo == null)
-            {
-                return false;
-            }
-
-            return Options.ShouldDispatchMessage(messageArgs);
-        }
-
-        private async Task ConnectAsync(CancellationToken cancellationToken)
-        {
-            CheckDisposed();
-
-            if (string.IsNullOrWhiteSpace(_accessToken))
-            {
-                throw new AuthorizationException("Authorization token is not set - call LoginAsync first");
-            }
-
-            Uri uri = _websocketUri;
-            if (_ws.State != WebSocketState.None)
-            {
+                NotifyReceiver(OnDisconnected, disconnected, nameof(OnDisconnected));
                 try
                 {
-                    Log("Closing websocket connection from state " + _ws.State);
-                    await _ws.CloseAsync(WebSocketCloseStatus.NormalClosure, "Closing connection", cancellationToken).ConfigureAwait(false);
-                    _ws.Dispose();
+                    await Task.Delay(WebSocketReconnectDelay, cancellationToken).ConfigureAwait(false);
                 }
-                catch (Exception ex)
+                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                 {
-                    Log("Closing websocket connection with error", ex);
+                    break;
+                }
+            }
+        }
+
+        private async Task<WebsocketMessage> ReceiveConnectionAsync(ClientWebSocket socket, ClientSession session, CancellationToken cancellationToken)
+        {
+            const int maxPendingEvents = 100;
+            var pending = new Queue<WebsocketMessage>();
+            using (CancellationTokenSource timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, CancellationToken.None))
+            {
+                timeout.CancelAfter(WebSocketHandshakeTimeout);
+                await socket.ConnectAsync(_websocketUri, timeout.Token).ConfigureAwait(false);
+                ActionRequest request = new ActionRequest
+                {
+                    Seq = 1,
+                    Action = WebsocketMethods.Authentication,
+                    Data = new { token = session.Token }
+                };
+                await socket.SendAsync(request, timeout.Token).ConfigureAwait(false);
+                while (true)
+                {
+                    WebsocketMessage reply = await socket.ReceiveAsync(timeout.Token).ConfigureAwait(false);
+                    if (reply.MessageType == WebSocketMessageType.Close)
+                    {
+                        return reply;
+                    }
+                    if (reply.Seq == request.Seq)
+                    {
+                        if (reply.Status != MattermostStatus.Ok)
+                        {
+                            throw new AuthorizationException("WebSocket authentication failed.");
+                        }
+                        break;
+                    }
+                    if (pending.Count == maxPendingEvents)
+                    {
+                        throw new WebSocketException("Too many messages before WebSocket authentication.");
+                    }
+                    pending.Enqueue(reply);
                 }
             }
 
-            _ws = new ClientWebSocket();
+            return await ReceiveUntilClosedAsync(socket, session.User.Id, pending, cancellationToken).ConfigureAwait(false);
+        }
+
+        private async Task<WebsocketMessage> ReceiveUntilClosedAsync(ClientWebSocket socket, string userId,
+            Queue<WebsocketMessage> pending, CancellationToken cancellationToken)
+        {
+            using CancellationTokenSource deadline = new CancellationTokenSource();
+            var stopping = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            using CancellationTokenRegistration registration = cancellationToken.Register(() => stopping.TrySetResult(true));
+            if (!cancellationToken.IsCancellationRequested)
+            {
+                _isConnected = true;
+                NotifyReceiver(OnConnected, new ConnectionEventArgs(_websocketUri, DateTime.UtcNow), nameof(OnConnected));
+            }
+            while (pending.Count > 0)
+            {
+                HandleResponse(pending.Dequeue(), userId, cancellationToken);
+            }
+
+            Task<WebsocketMessage> receive = ReceiveEventsAsync(socket, userId, cancellationToken, deadline.Token);
+            await Task.WhenAny(receive, stopping.Task).ConfigureAwait(false);
+            _isConnected = false;
+            if (!receive.IsCompleted)
+            {
+                deadline.CancelAfter(WebSocketCloseTimeout);
+                try
+                {
+                    Task close = socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, deadline.Token);
+                    await Task.WhenAll(receive, close).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException ex) when (deadline.IsCancellationRequested)
+                {
+                    throw new TimeoutException("The WebSocket close handshake timed out.", ex);
+                }
+            }
+            return await receive.ConfigureAwait(false);
+        }
+
+        private async Task AcknowledgeCloseAsync(ClientWebSocket socket)
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(WebSocketCloseTimeout);
             try
             {
-                Log("Opening new websocket connection...");
-                await _ws.ConnectAsync(uri, cancellationToken).ConfigureAwait(false);
+                await socket.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, timeout.Token).ConfigureAwait(false);
+            }
+            catch (Exception ex) when (ex is WebSocketException || ex is OperationCanceledException)
+            {
+                Log("Could not acknowledge WebSocket close", ex);
+            }
+        }
 
-                if (string.IsNullOrWhiteSpace(_accessToken))
+        private async Task<WebsocketMessage> ReceiveEventsAsync(ClientWebSocket socket, string userId,
+            CancellationToken stopping, CancellationToken deadline)
+        {
+            while (true)
+            {
+                WebsocketMessage response;
+                try
                 {
-                    throw new AuthorizationException("Authorization token is not set - call LoginAsync first");
+                    response = await socket.ReceiveAsync(deadline).ConfigureAwait(false);
+                }
+                catch (JsonException ex)
+                {
+                    Log("Invalid WebSocket message", ex);
+                    continue;
                 }
 
-                WebsocketMessage result = await _ws.RequestAsync(WebsocketMethods.Authentication, new { token = _accessToken }).ConfigureAwait(false);
-                if (result.Status != MattermostStatus.Ok)
+                if (response.MessageType == WebSocketMessageType.Close)
                 {
-                    throw new AuthorizationException("Authentication error, server response: " + result.Status);
+                    return response;
                 }
+                HandleResponse(response, userId, stopping);
+            }
+        }
 
-                Log("WebSocket connection established with state " + _ws.State);
-                OnConnected?.Invoke(this, new ConnectionEventArgs(uri, DateTime.UtcNow));
+        private void NotifyReceiver<T>(EventHandler<T>? handler, T args, string eventName)
+        {
+            try
+            {
+                handler?.Invoke(this, args);
             }
             catch (Exception ex)
             {
-                Log("WebSocket connection failed", ex);
-                OnDisconnected?.Invoke(this, new DisconnectionEventArgs(null, ex.Message, DateTime.UtcNow));
+                Log("Error when calling " + eventName, ex);
+            }
+        }
+
+        private void HandleResponse(WebsocketMessage response, string currentUserId, CancellationToken cancellationToken)
+        {
+            if (cancellationToken.IsCancellationRequested) { return; }
+            if (OnEventReceived != null)
+            {
+                NotifyReceiver(OnEventReceived, new WebSocketEventArgs(this, response, cancellationToken), nameof(OnEventReceived));
+                if (cancellationToken.IsCancellationRequested) { return; }
+            }
+
+            try
+            {
+                switch (response.Event)
+                {
+                    case MattermostEvent.Posted:
+                        MessageEventArgs messageArgs = new MessageEventArgs(this, response, cancellationToken, currentUserId);
+                        if (Options.ShouldDispatchMessage(messageArgs) && !cancellationToken.IsCancellationRequested)
+                        {
+                            OnMessageReceived?.Invoke(this, messageArgs);
+                        }
+                        break;
+
+                    case MattermostEvent.StatusChange:
+                        UserStatusChangeEventArgs statusArgs = new UserStatusChangeEventArgs(this, response, cancellationToken, currentUserId);
+                        OnStatusUpdated?.Invoke(this, statusArgs);
+                        break;
+
+                    default:
+                        Log($"Received event: {response.Event}");
+                        break;
+                }
+            }
+            catch (Exception ex)
+            {
+                Log("Error dispatching WebSocket event", ex);
             }
         }
 

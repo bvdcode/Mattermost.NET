@@ -11,6 +11,24 @@ namespace Mattermost.Tests
         private const string ChannelJson = "{\"id\":\"channel-1\",\"name\":\"test\",\"display_name\":\"Test\",\"type\":\"O\",\"header\":\"header\",\"purpose\":\"purpose\"}";
 
         [Test]
+        public async Task CreateDirectChannel_ResolvesTokenOwnerOnFirstCall()
+        {
+            using HttpClient http = ApiTestHttp.Create(async (request, token) =>
+            {
+                Assert.That(request.Method, Is.EqualTo(HttpMethod.Post));
+                Assert.That(request.RequestUri!.AbsolutePath, Is.EqualTo("/chat/api/v4/channels/direct"));
+                string[]? ids = JsonSerializer.Deserialize<string[]>(await request.Content!.ReadAsStringAsync(token));
+                Assert.That(ids, Is.EqualTo(new[] { "user-1", "user-2" }));
+                return ApiTestHttp.Json(HttpStatusCode.OK, ChannelJson);
+            });
+            using MattermostClient client = ApiTestHttp.Client(http);
+
+            Channel channel = await client.CreateDirectChannelAsync("user-2");
+
+            Assert.That(channel.Id, Is.EqualTo("channel-1"));
+        }
+
+        [Test]
         public async Task UpdateChannel_SendsOnlyEditableMetadataWithMatchingId()
         {
             using HttpClient http = ApiTestHttp.Create(async (request, token) =>

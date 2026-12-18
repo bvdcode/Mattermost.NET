@@ -1,10 +1,10 @@
 using Mattermost.Constants;
 using Mattermost.Exceptions;
-using Mattermost.Extensions;
 using Mattermost.Models.Users;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -12,6 +12,10 @@ namespace Mattermost
 {
     public partial class MattermostClient
     {
+        private bool _loginInProgress;
+
+        private ClientSession ActiveSession => _session ?? throw new AuthorizationException("The session has ended.");
+
         /// <summary>
         /// Login with specified login identifier and password.
         /// </summary>
@@ -31,7 +35,11 @@ namespace Mattermost
                 throw new AuthorizationException("You cannot use API key and login with username/password at the same time");
             }
 
-            CheckDisposed();
+            return await RunLoginAsync(() => LoginWithPasswordAsync(username, password)).ConfigureAwait(false);
+        }
+
+        private async Task<User> LoginWithPasswordAsync(string username, string password)
+        {
             var body = new
             {
                 login_id = username,
@@ -49,26 +57,10 @@ namespace Mattermost
                 throw new AuthorizationException("Login error, server response: " + result.StatusCode);
             }
 
-            if (!result.Headers.TryGetValues("Token", out IEnumerable<string>? tokenValues))
-            {
-                throw new AuthorizationException("Token not found in response headers");
-            }
-
-            string? token = null;
-            foreach (string value in tokenValues)
-            {
-                token = value;
-                break;
-            }
-
-            if (string.IsNullOrWhiteSpace(token))
-            {
-                throw new AuthorizationException("Token not found in response headers");
-            }
-
-            _accessToken = token;
-            _cachedUserInfo = await result.GetResponseAsync<User>().ConfigureAwait(false);
-            return _cachedUserInfo.MemberwiseClone();
+            string token = ReadSessionToken(result);
+            User user = await ReadAuthenticatedUserAsync(result).ConfigureAwait(false);
+            SaveSession(user, token);
+            return user;
         }
 
         /// <summary>
@@ -80,43 +72,38 @@ namespace Mattermost
         {
             CheckDisposed();
             await CheckAuthorizedAsync().ConfigureAwait(false);
+            ClientSession session = ActiveSession;
 
             using HttpResponseMessage response = await SendHttpRequestAsync(
                 HttpMethod.Post,
-                Routes.Users + "/logout").ConfigureAwait(false);
+                Routes.Users + "/logout",
+                authorizationTokenOverride: session.Token).ConfigureAwait(false);
 
             if (response.StatusCode != System.Net.HttpStatusCode.OK)
             {
                 throw new MattermostClientException("Logout error, server response: " + response.StatusCode);
             }
 
-            await StopReceivingAsync().ConfigureAwait(false);
-            _accessToken = null;
-            _cachedUserInfo = null;
+            await BeginReceiverStop(session).Completion.ConfigureAwait(false);
         }
 
-        private Task CheckAuthorizedAsync(CancellationToken cancellationToken = default)
+        private async Task CheckAuthorizedAsync(CancellationToken cancellationToken = default)
         {
-            if (string.IsNullOrWhiteSpace(_accessToken))
+            if (_session is null)
             {
-                string? apiKey = _apiKey;
-                if (!string.IsNullOrWhiteSpace(apiKey))
-                {
-                    return LoginWithApiKeyAsync(apiKey!, cancellationToken);
-                }
-
-                throw new AuthorizationException("Authorization token is not set - call LoginAsync first or use constructor with API key (Personal Access Token)");
+                ClientSession session = await ReadApiKeySessionAsync(cancellationToken).ConfigureAwait(false);
+                cancellationToken.ThrowIfCancellationRequested();
+                Interlocked.CompareExchange(ref _session, session, null);
             }
-
-            return Task.CompletedTask;
         }
 
-        private async Task<User> LoginWithApiKeyAsync(string apiKey, CancellationToken cancellationToken = default)
+        private async Task<ClientSession> ReadApiKeySessionAsync(CancellationToken cancellationToken)
         {
             CheckDisposed();
+            string? apiKey = _apiKey;
             if (string.IsNullOrWhiteSpace(apiKey))
             {
-                throw new ApiKeyException("API key is empty");
+                throw new AuthorizationException("Authorization token is not set - call LoginAsync first or use constructor with API key (Personal Access Token)");
             }
 
             using HttpResponseMessage result = await SendHttpRequestAsync(
@@ -131,9 +118,81 @@ namespace Mattermost
                 throw new ApiKeyException("Login with API key error, server response: " + result.StatusCode);
             }
 
-            _cachedUserInfo = await result.GetResponseAsync<User>().ConfigureAwait(false);
-            _accessToken = apiKey;
-            return _cachedUserInfo;
+            User user = await ReadAuthenticatedUserAsync(result).ConfigureAwait(false);
+            return new ClientSession(user, apiKey!);
+        }
+
+        private static async Task<User> ReadAuthenticatedUserAsync(HttpResponseMessage response)
+        {
+            string body = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+            User? user = JsonSerializer.Deserialize<User>(body);
+            if (user is null || string.IsNullOrWhiteSpace(user.Id))
+            {
+                throw new JsonException("Mattermost returned no authenticated user.");
+            }
+            return user;
+        }
+
+        private static string ReadSessionToken(HttpResponseMessage response)
+        {
+            if (response.Headers.TryGetValues("Token", out IEnumerable<string>? values))
+            {
+                foreach (string value in values)
+                {
+                    if (!string.IsNullOrWhiteSpace(value))
+                    {
+                        return value;
+                    }
+                }
+            }
+            throw new AuthorizationException("Mattermost did not issue a session token.");
+        }
+
+        private void SaveSession(User user, string token)
+        {
+            lock (_sessionSync)
+            {
+                CheckDisposed();
+                _session = new ClientSession(user, token);
+            }
+        }
+
+        private Task<TResult> RunLoginAsync<TResult>(Func<Task<TResult>> login)
+        {
+            lock (_sessionSync)
+            {
+                CheckDisposed();
+                CheckLoginNotInProgress();
+                if (_receiverStop is object || (_receivingTokenSource is object && _receiverTask?.IsCompleted != true))
+                {
+                    throw new InvalidOperationException("Call StopReceivingAsync before starting a new session.");
+                }
+                _loginInProgress = true;
+            }
+            return CompleteAsync();
+
+            async Task<TResult> CompleteAsync()
+            {
+                try
+                {
+                    return await login().ConfigureAwait(false);
+                }
+                finally
+                {
+                    lock (_sessionSync)
+                    {
+                        _loginInProgress = false;
+                    }
+                }
+            }
+        }
+
+        private void CheckLoginNotInProgress()
+        {
+            if (_loginInProgress)
+            {
+                throw new InvalidOperationException("Wait for the current login operation to complete.");
+            }
         }
     }
 }

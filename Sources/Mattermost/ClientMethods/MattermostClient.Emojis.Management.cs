@@ -27,7 +27,7 @@ namespace Mattermost
             using ByteArrayContent imageContent = new ByteArrayContent(data);
             using StringContent metadata = new StringContent(JsonSerializer.Serialize(new
             {
-                name = emojiName, creator_id = _cachedUserInfo!.Id
+                name = emojiName, creator_id = ActiveSession.User.Id
             }), Encoding.UTF8, "application/json");
             content.Add(metadata, "emoji");
             content.Add(imageContent, "image", filename);

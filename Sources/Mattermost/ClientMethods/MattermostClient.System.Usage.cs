@@ -1,5 +1,6 @@
 using Mattermost.Constants;
 using Mattermost.Models.Responses;
+using System;
 using System.Net.Http;
 using System.Text.Json;
 using System.Threading;
@@ -18,18 +19,21 @@ namespace Mattermost
         }
 
         /// <inheritdoc />
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         public Task<long> GetPostsUsageAsync(CancellationToken cancellationToken = default)
         {
             return ReadUsageCounterAsync(Routes.Usage + "/posts", "count", cancellationToken);
         }
 
         /// <inheritdoc />
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         public Task<long> GetStorageUsageAsync(CancellationToken cancellationToken = default)
         {
             return ReadUsageCounterAsync(Routes.Usage + "/storage", "bytes", cancellationToken);
         }
 
         /// <inheritdoc />
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         public Task<TeamsUsage> GetTeamsUsageAsync(CancellationToken cancellationToken = default)
         {
             CheckDisposed();

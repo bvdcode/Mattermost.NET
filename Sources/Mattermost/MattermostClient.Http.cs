@@ -28,13 +28,15 @@ namespace Mattermost
             object? payload = null,
             CancellationToken cancellationToken = default,
             Func<TResult>? nullResultFactory = null,
-            bool requiresAuthorization = true)
+            bool requiresAuthorization = true,
+            string? authorizationTokenOverride = null)
         {
             using HttpResponseMessage response = await SendHttpRequestAsync(
                 method,
                 requestUri,
                 payload,
                 requiresAuthorization: requiresAuthorization,
+                authorizationTokenOverride: authorizationTokenOverride,
                 cancellationToken: cancellationToken).ConfigureAwait(false);
 
             string json = await response.Content.ReadAsStringAsync().ConfigureAwait(false);
@@ -98,13 +100,16 @@ namespace Mattermost
             HttpContent? content = null,
             bool requiresAuthorization = true,
             string? authorizationTokenOverride = null,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken = default,
+            HttpCompletionOption completionOption = HttpCompletionOption.ResponseContentRead)
         {
             CheckDisposed();
 
-            if (requiresAuthorization)
+            string? accessToken = authorizationTokenOverride;
+            if (requiresAuthorization && string.IsNullOrWhiteSpace(accessToken))
             {
                 await CheckAuthorizedAsync(cancellationToken).ConfigureAwait(false);
+                accessToken = ActiveSession.Token;
             }
 
             using HttpRequestMessage request = new HttpRequestMessage(method, BuildRequestUri(route));
@@ -119,12 +124,6 @@ namespace Mattermost
                 request.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
             }
 
-            string? accessToken = authorizationTokenOverride;
-            if (requiresAuthorization && string.IsNullOrWhiteSpace(accessToken))
-            {
-                accessToken = _accessToken;
-            }
-
             if (!string.IsNullOrWhiteSpace(accessToken))
             {
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
@@ -132,7 +131,13 @@ namespace Mattermost
 
             try
             {
-                return await _http.SendAsync(request, cancellationToken).ConfigureAwait(false);
+                Task<HttpResponseMessage> send = completionOption switch
+                {
+                    HttpCompletionOption.ResponseContentRead => _http.SendAsync(request, cancellationToken),
+                    HttpCompletionOption.ResponseHeadersRead => _http.SendAsync(request, completionOption, cancellationToken),
+                    _ => throw new ArgumentOutOfRangeException(nameof(completionOption))
+                };
+                return await send.ConfigureAwait(false);
             }
             finally
             {

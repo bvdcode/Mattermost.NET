@@ -1,5 +1,4 @@
 ﻿using Mattermost.Constants;
-using System;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -16,7 +15,7 @@ namespace Mattermost
         public async Task SetChannelCallStateAsync(string channelId, bool isCallsEnabled)
         {
             CheckDisposed();
-            string url = Routes.CallsPlugin + "/" + channelId;
+            string url = Routes.CallsPlugin + "/" + EscapeReadIdentifier(channelId, nameof(channelId));
             var body = new
             {
                 enabled = isCallsEnabled
@@ -32,7 +31,7 @@ namespace Mattermost
         public async Task<bool> GetCallActiveAsync(string channelId)
         {
             CheckDisposed();
-            string escapedChannelId = EscapeCallsIdentifier(channelId, nameof(channelId));
+            string escapedChannelId = EscapeReadIdentifier(channelId, nameof(channelId));
             string url = Routes.CallsPlugin + "/calls/" + escapedChannelId + "/active";
             Dictionary<string, bool> response = await SendRequestAsync<Dictionary<string, bool>>(
                 HttpMethod.Get,
@@ -47,19 +46,9 @@ namespace Mattermost
         public async Task EndCallAsync(string channelId)
         {
             CheckDisposed();
-            string escapedChannelId = EscapeCallsIdentifier(channelId, nameof(channelId));
+            string escapedChannelId = EscapeReadIdentifier(channelId, nameof(channelId));
             string url = Routes.CallsPlugin + "/calls/" + escapedChannelId + "/host/end";
             await SendRequestAsync(HttpMethod.Post, url).ConfigureAwait(false);
-        }
-
-        private static string EscapeCallsIdentifier(string value, string parameterName)
-        {
-            if (string.IsNullOrWhiteSpace(value))
-            {
-                throw new ArgumentException("Identifier cannot be null or empty.", parameterName);
-            }
-
-            return Uri.EscapeDataString(value.Trim());
         }
     }
 }

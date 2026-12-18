@@ -142,9 +142,9 @@ namespace Mattermost.Builders
             {
                 throw new ArgumentException("Channel identifier cannot be empty.", nameof(channelId));
             }
-            if (string.IsNullOrWhiteSpace(text) && files.Count == 0)
+            if (string.IsNullOrWhiteSpace(text) && files.Count == 0 && !(props?.Attachments?.Count > 0))
             {
-                throw new ArgumentException("Post cannot be empty - no text and no files there.");
+                throw new ArgumentException("A post must contain text, files or attachments.");
             }
             return client.CreatePostAsync(
                 channelId,
@@ -152,6 +152,7 @@ namespace Mattermost.Builders
                 replyToPostId,
                 messagePriority,
                 files.Count > 0 ? files : null,
+                props: props,
                 requestedAck: requestedAck,
                 persistentNotifications: persistentNotifications);
         }

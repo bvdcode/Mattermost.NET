@@ -118,11 +118,9 @@ namespace Mattermost
         /// <returns> File bytes. </returns>
         Task<byte[]> GetFileAsync(string fileId);
 
-        /// <summary>
-        /// Get file stream by identifier.
-        /// </summary>
-        /// <param name="fileId"> File identifier. </param>
-        /// <returns> File stream. </returns>
+        /// <summary>Stream a file without first buffering the entire download.</summary>
+        /// <param name="fileId">File identifier.</param>
+        /// <returns>A readable stream that may not support seeking. Dispose it to release the HTTP response.</returns>
         Task<Stream> GetFileStreamAsync(string fileId);
 
         /// <summary>
@@ -137,7 +135,7 @@ namespace Mattermost
         /// </summary>
         /// <param name="channelId"> Channel where file will be posted. </param>
         /// <param name="filePath"> File fullname on local device. </param>
-        /// <param name="progressChanged"> Uploading progress callback in percents - from 0 to 100. </param>
+        /// <param name="progressChanged">Reports whole percentages as the file is read and 100 after a successful upload.</param>
         /// <returns> Created file details. </returns>
         Task<FileDetails> UploadFileAsync(string channelId, string filePath, Action<int>? progressChanged = null);
 
@@ -146,8 +144,9 @@ namespace Mattermost
         /// </summary>
         /// <param name="channelId"> Channel where file will be posted. </param>
         /// <param name="fileName"> Name of the uploaded file. </param>
-        /// <param name="stream"> File content. </param>
-        /// <param name="progressChanged"> Uploading progress callback in percents - from 0 to 100. </param>
+        /// <param name="stream">File content starting at the current position.</param>
+        /// <param name="progressChanged">Reports whole percentages of the remaining content and 100 after a successful upload.
+        /// When the remaining length is unknown, only 100 is reported.</param>
         /// <returns> Created file details. </returns>
         Task<FileDetails> UploadFileAsync(string channelId, string fileName, Stream stream, Action<int>? progressChanged = null);
 

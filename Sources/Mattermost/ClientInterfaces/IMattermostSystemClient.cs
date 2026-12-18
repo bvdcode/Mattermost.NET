@@ -393,17 +393,20 @@ namespace Mattermost
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
         /// <returns>Server-rounded 64-bit count, excluding deleted posts and system messages. Not an exact post count.</returns>
         /// <remarks>Requires authentication. The server may cache and round the count; no client-side recount is performed.</remarks>
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         Task<long> GetPostsUsageAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Read approximate file-storage usage in bytes. Requires Mattermost 7.1 or later.</summary>
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
         /// <returns>Server-rounded 64-bit byte count, not an exact storage inventory.</returns>
         /// <remarks>Requires authentication. Returns the native aggregate, without downloading or scanning files.</remarks>
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         Task<long> GetStorageUsageAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Read active-team and cloud-archived-team counts.</summary>
         /// <param name="cancellationToken">Cancels authentication and the request.</param>
         /// <remarks>Requires authentication. CloudArchived counts teams explicitly archived by cloud limits, not all deleted teams.</remarks>
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         Task<TeamsUsage> GetTeamsUsageAsync(CancellationToken cancellationToken = default);
 
         /// <summary>Patch selected server configuration fields. Requires Mattermost 5.20 or later.</summary>

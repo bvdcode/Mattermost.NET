@@ -195,18 +195,21 @@ Both reads require `manage_system`. The eligibility check completes when the ser
 
 ```csharp
 ServerLimits limits = await client.GetServerLimitsAsync(cancellationToken);
-long posts = await client.GetPostsUsageAsync(cancellationToken);
-long bytes = await client.GetStorageUsageAsync(cancellationToken);
-TeamsUsage teams = await client.GetTeamsUsageAsync(cancellationToken);
 ```
 
-These methods require authentication. `ServerLimits` and `TeamsUsage` are in `Mattermost.Models.Responses`; all counters are 64-bit. User/guest limit and count fields require both system administrator status and `sysconsole_read_user_management_users`. Other users receive zeros for those fields, not proof that the server has no users or limits. Post-history fields remain available. `LastAccessiblePostTime` is a Unix-millisecond boundary, zero when no history limit is reached.
+`GetServerLimitsAsync` requires authentication. `ServerLimits` is in `Mattermost.Models.Responses`. User/guest limit and count fields require both system administrator status and `sysconsole_read_user_management_users`. Other users receive zeros for those fields, not proof that the server has no users or limits. Post-history fields remain available. `LastAccessiblePostTime` is a Unix-millisecond boundary, zero when no history limit is reached.
 
-Post usage requires Mattermost 7.0+ and returns the server-rounded count of non-deleted user posts, excluding system messages. Storage usage requires Mattermost 7.1+ and returns rounded bytes. These are approximate server aggregates, not exact inventories; the library does not recount posts or scan files. Team usage returns active teams and teams specifically archived by cloud limits, not every deleted team.
+Mattermost 12.2 removed the three usage endpoints. Their SDK methods are obsolete but still callable on earlier servers:
+
+- `GetPostsUsageAsync` (7.0+) returns a rounded count of non-deleted user posts, excluding system messages.
+- `GetStorageUsageAsync` (7.1+) returns approximate storage in bytes.
+- `GetTeamsUsageAsync` returns active teams and teams specifically archived by cloud limits, not every deleted team.
 
 ## Cloud diagnostics and billing
 
 Most billing operations require a Mattermost Cloud workspace and the relevant billing permissions. A Cloud Preview license can also return a preview subscription. The CWS connectivity check does not require authentication.
+
+Mattermost 12.2 removed the endpoints for `UpdateCloudCustomerAsync`, `UpdateCloudCustomerAddressAsync`, `GetCloudInvoicesAsync`, `DownloadCloudInvoicePdfAsync` and `CheckHostedCustomerSignupAsync`. These methods are obsolete and remain available for older servers. Reading the current customer and subscription is still supported.
 
 ```csharp
 bool cwsAvailable = await client.CheckCwsConnectionAsync();

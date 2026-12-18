@@ -26,15 +26,17 @@ namespace Mattermost.Events
         public UserStatusUpdate UserStatusUpdate { get; } = null!;
 
         /// <summary>
-        /// Specifies whether the current authorized user is the user whose status has changed.
+        /// Specifies whether the status change belongs to the account that received the event.
         /// </summary>
-        public bool IsCurrentUser => Client.CurrentUserInfo.Id == UserStatusUpdate.UserId;
+        public bool IsCurrentUser { get; }
 
-        internal UserStatusChangeEventArgs(MattermostClient mattermostClient, WebsocketMessage response, CancellationToken cancellationToken)
+        internal UserStatusChangeEventArgs(MattermostClient mattermostClient, WebsocketMessage response,
+            CancellationToken cancellationToken, string currentUserId)
         {
             Client = mattermostClient;
             CancellationToken = cancellationToken;
             UserStatusUpdate = response.GetData<UserStatusUpdate>();
+            IsCurrentUser = string.Equals(currentUserId, UserStatusUpdate.UserId, StringComparison.Ordinal);
         }
     }
 }

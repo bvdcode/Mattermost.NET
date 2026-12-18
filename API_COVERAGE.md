@@ -12,6 +12,24 @@ The SDK uses the `/api/v4` protocol. Its version is independent of the Mattermos
 
 Coverage counts unique HTTP method/path pairs from the canonical core API source, including the WebSocket handshake. It does not measure completeness of optional parameters, response models, or WebSocket messages. Administrative and enterprise operations are included in the denominator; plugin APIs such as Calls and Playbooks are excluded. The three implemented Calls plugin routes are listed separately. `GetMeAsync` uses the `me` alias of `GET /api/v4/users/{user_id}` and is not counted as another operation.
 
+## Mattermost 12.2.0 changes
+
+The [12.2.0 specification](https://github.com/mattermost/mattermost/tree/v12.2.0/api/v4/source) has **609/609** operations implemented: 600 shared with 12.1.1 and nine additions. Paths below are relative to `/api/v4/properties/groups`. The missing-value routes support only `access_control/channel`.
+
+| Operation | SDK method |
+|---|---|
+| [`GET /{group_name}/{object_type}/fields/{field_id}/options`](https://github.com/mattermost/mattermost/blob/v12.2.0/api/v4/source/properties.yaml#L758) | `GetPropertyFieldOptionsAsync` |
+| [`POST /{group_name}/{object_type}/fields/{field_id}/options`](https://github.com/mattermost/mattermost/blob/v12.2.0/api/v4/source/properties.yaml#L848) | `CreatePropertyFieldOptionsAsync` |
+| [`PATCH /{group_name}/{object_type}/fields/{field_id}/options`](https://github.com/mattermost/mattermost/blob/v12.2.0/api/v4/source/properties.yaml#L933) | `PatchPropertyFieldOptionsAsync` |
+| [`DELETE /{group_name}/{object_type}/fields/{field_id}/options`](https://github.com/mattermost/mattermost/blob/v12.2.0/api/v4/source/properties.yaml#L1017) | `DeletePropertyFieldOptionsAsync` |
+| [`POST /access_control/attributes/search`](https://github.com/mattermost/mattermost/blob/v12.2.0/api/v4/source/properties.yaml#L469) | `SearchGlobalAttributesAsync` |
+| [`GET /{group_name}/{object_type}/fields/missing_values/summary`](https://github.com/mattermost/mattermost/blob/v12.2.0/api/v4/source/properties.yaml#L287) | `GetNewChannelAttributeComplianceSummaryAsync` |
+| [`GET /{group_name}/{object_type}/fields/{field_id}/missing_values`](https://github.com/mattermost/mattermost/blob/v12.2.0/api/v4/source/properties.yaml#L1101) | `GetChannelsMissingAttributeValueAsync` |
+| [`GET /{group_name}/{object_type}/fields/{field_id}/missing_values/summary`](https://github.com/mattermost/mattermost/blob/v12.2.0/api/v4/source/properties.yaml#L1167) | `GetChannelAttributeComplianceSummaryAsync` |
+| [`POST /{group_name}/{object_type}/fields/{field_id}/missing_values/notify`](https://github.com/mattermost/mattermost/blob/v12.2.0/api/v4/source/properties.yaml#L1220) | `NotifyChannelAdminsOfMissingAttributeAsync` |
+
+The [three usage](docs/administration.md#server-limits-and-usage) and [five Cloud and signup](docs/administration.md#cloud-diagnostics-and-billing) methods removed from the server in 12.2 remain callable on older servers. They are marked obsolete and count only toward the 12.1.1 totals below.
+
 ## Implemented categories
 
 | Category | Implemented / total |

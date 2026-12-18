@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Text.Json;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace Mattermost
@@ -20,22 +19,19 @@ namespace Mattermost
         public async Task<byte[]> GetFileAsync(string fileId)
         {
             CheckDisposed();
-            string url = Routes.Files + "/" + fileId;
+            string url = Routes.Files + "/" + EscapeReadIdentifier(fileId, nameof(fileId));
             using HttpResponseMessage response = await SendHttpRequestAsync(HttpMethod.Get, url).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
             return await response.Content.ReadAsByteArrayAsync().ConfigureAwait(false);
         }
 
-        /// <summary>
-        /// Get file stream by identifier.
-        /// </summary>
-        /// <param name="fileId"> File identifier. </param>
-        /// <returns> File stream. </returns>
+        /// <inheritdoc />
         public async Task<Stream> GetFileStreamAsync(string fileId)
         {
             CheckDisposed();
-            string url = Routes.Files + "/" + fileId;
-            HttpResponseMessage response = await SendHttpRequestAsync(HttpMethod.Get, url).ConfigureAwait(false);
+            string url = Routes.Files + "/" + EscapeReadIdentifier(fileId, nameof(fileId));
+            HttpResponseMessage response = await SendHttpRequestAsync(HttpMethod.Get, url,
+                completionOption: HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
             try
             {
                 response.EnsureSuccessStatusCode();
@@ -57,16 +53,10 @@ namespace Mattermost
         public Task<FileDetails> GetFileDetailsAsync(string fileId)
         {
             CheckDisposed();
-            return SendRequestAsync<FileDetails>(HttpMethod.Get, Routes.Files + "/" + fileId + "/info");
+            return SendRequestAsync<FileDetails>(HttpMethod.Get, Routes.Files + "/" + EscapeReadIdentifier(fileId, nameof(fileId)) + "/info");
         }
 
-        /// <summary>
-        /// Upload new file.
-        /// </summary>
-        /// <param name="channelId"> Channel where file will be posted. </param>
-        /// <param name="filePath"> File fullname on local device. </param>
-        /// <param name="progressChanged"> Uploading progress callback in percents - from 0 to 100. </param>
-        /// <returns> Created file details. </returns>
+        /// <inheritdoc />
         public async Task<FileDetails> UploadFileAsync(string channelId, string filePath, Action<int>? progressChanged = null)
         {
             FileInfo fileInfo = new FileInfo(filePath);
@@ -74,60 +64,24 @@ namespace Mattermost
             return await UploadFileAsync(channelId, fileInfo.Name, fs, progressChanged).ConfigureAwait(false);
         }
 
-        /// <summary>
-        /// Upload new file.
-        /// </summary>
-        /// <param name="channelId"> Channel where file will be posted. </param>
-        /// <param name="fileName"> Name of the uploaded file. </param>
-        /// <param name="stream"> File content. </param>
-        /// <param name="progressChanged"> Uploading progress callback in percents - from 0 to 100. </param>
-        /// <returns> Created file details. </returns>
+        /// <inheritdoc />
         public async Task<FileDetails> UploadFileAsync(string channelId, string fileName, Stream stream, Action<int>? progressChanged = null)
         {
             CheckDisposed();
-            string url = $"{Routes.Files}?channel_id={channelId}";
+            if (stream is null) { throw new ArgumentNullException(nameof(stream)); }
+            string url = Routes.Files + "?channel_id=" + Uri.EscapeDataString(channelId);
             using MultipartFormDataContent content = new MultipartFormDataContent();
-            using StreamContent file = new StreamContent(stream);
+            using StreamContent file = new StreamContent(UploadProgressStream.Wrap(stream, progressChanged));
             content.Add(file, "files", fileName);
-            using CancellationTokenSource cts = new CancellationTokenSource();
-            if (progressChanged != null)
-            {
-                StartProgressTracker(stream, cts.Token, progressChanged);
-            }
 
             using HttpResponseMessage result = await SendHttpRequestAsync(HttpMethod.Post, url, content: content).ConfigureAwait(false);
             result.EnsureSuccessStatusCode();
-            cts.Cancel();
             string json = await result.Content.ReadAsStringAsync().ConfigureAwait(false);
             FileResponse response = JsonSerializer.Deserialize<FileResponse>(json)
                 ?? throw new JsonException("Failed to deserialize file response: " + json);
-            return response.Files.Single();
-        }
-
-        private void StartProgressTracker(Stream fs, CancellationToken token, Action<int> progressChanged)
-        {
-            _ = Task.Run(async () =>
-            {
-                int progress = 0;
-
-                while (!token.IsCancellationRequested)
-                {
-                    long current = fs.Position;
-                    long total = fs.Length;
-                    int result = (int)((double)current * 100 / total);
-                    if (result != progress)
-                    {
-                        progress = result;
-                        progressChanged?.Invoke(result);
-                    }
-
-                    await Task.Delay(100).ConfigureAwait(false);
-                    if (token.IsCancellationRequested || result >= 100)
-                    {
-                        break;
-                    }
-                }
-            }, token);
+            FileDetails uploaded = response.Files.Single();
+            UploadProgressStream.ReportProgress(progressChanged, 100);
+            return uploaded;
         }
     }
 }

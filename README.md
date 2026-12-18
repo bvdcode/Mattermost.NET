@@ -33,15 +33,15 @@ await client.CreatePostAsync(channelId, "Hello from Mattermost.NET!");
 
 ## Documentation
 
-- [Client setup](docs/client.md): authentication, WebSockets, HTTP transport and client interfaces.
-- [Messages and threads](docs/messaging.md): posts, drafts, attachments, formatting and search.
-- [Users and accounts](docs/users.md): users, bots, access tokens, permissions and presence.
-- [Teams and channels](docs/teams-and-channels.md): membership, channel settings, shared channels and Calls.
-- [Integrations](docs/integrations.md): [slash commands](docs/integrations.md#custom-slash-commands), webhooks, OAuth, interactive messages and plugins.
-- [Server administration](docs/administration.md): configuration, diagnostics, licenses and Cloud billing.
-- [Files and data management](docs/files-and-data.md): downloads, uploads, jobs, imports, exports and retention.
-- [API coverage](API_COVERAGE.md): endpoint-to-method map for the verified Mattermost version.
-- [Compatibility checks](docs/compatibility.md): behavior verified against specific server versions.
+- [Client setup](https://github.com/bvdcode/Mattermost.NET/blob/main/docs/client.md): authentication, WebSockets, HTTP transport and client interfaces.
+- [Messages and threads](https://github.com/bvdcode/Mattermost.NET/blob/main/docs/messaging.md): posts, drafts, attachments, formatting and search.
+- [Users and accounts](https://github.com/bvdcode/Mattermost.NET/blob/main/docs/users.md): users, bots, access tokens, permissions and presence.
+- [Teams and channels](https://github.com/bvdcode/Mattermost.NET/blob/main/docs/teams-and-channels.md): membership, channel settings, shared channels and Calls.
+- [Integrations](https://github.com/bvdcode/Mattermost.NET/blob/main/docs/integrations.md): [slash commands](https://github.com/bvdcode/Mattermost.NET/blob/main/docs/integrations.md#custom-slash-commands), webhooks, OAuth, interactive messages and plugins.
+- [Server administration](https://github.com/bvdcode/Mattermost.NET/blob/main/docs/administration.md): configuration, diagnostics, licenses and Cloud billing.
+- [Files and data management](https://github.com/bvdcode/Mattermost.NET/blob/main/docs/files-and-data.md): downloads, uploads, jobs, imports, exports and retention.
+- [API coverage](https://github.com/bvdcode/Mattermost.NET/blob/main/API_COVERAGE.md): endpoint-to-method map for the verified Mattermost version.
+- [Compatibility checks](https://github.com/bvdcode/Mattermost.NET/blob/main/docs/compatibility.md): behavior verified against specific server versions.
 
 ## Contributing
 
@@ -49,4 +49,4 @@ For a missing method or a compatibility issue, [open an issue](https://github.co
 
 ## License
 
-[MIT](LICENSE.md) · [Contact](mailto:github-mattermost-net@belov.us)
+[MIT](https://github.com/bvdcode/Mattermost.NET/blob/main/LICENSE.md) · [Contact](mailto:github-mattermost-net@belov.us)

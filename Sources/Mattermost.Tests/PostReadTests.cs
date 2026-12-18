@@ -1,5 +1,6 @@
 using Mattermost.Constants;
 using Mattermost.Exceptions;
+using Mattermost.Extensions;
 using Mattermost.Models;
 using Mattermost.Models.Posts;
 using Mattermost.Models.Responses;
@@ -12,6 +13,87 @@ namespace Mattermost.Tests
     [TestFixture]
     internal class PostReadTests
     {
+        [TestCase(null, null, "")]
+        [TestCase("", null, "")]
+        [TestCase(null, 1795000000000L, "?fromCreateAt=1795000000000")]
+        [TestCase(" reply ", 1795000000000L, "?fromCreateAt=1795000000000&fromPost=reply")]
+        public async Task GetThreadPosts_SendsOneRequestWithTheRequestedCursor(string? cursor, long? timestamp, string query)
+        {
+            int requests = 0;
+            using HttpClient http = ApiTestHttp.Create((request, _) =>
+            {
+                requests++;
+                Assert.That(request.Method, Is.EqualTo(HttpMethod.Get));
+                Assert.That(request.RequestUri!.PathAndQuery, Is.EqualTo("/chat/api/v4/posts/root/thread" + query));
+                return Task.FromResult(ApiTestHttp.Json(HttpStatusCode.OK, """{"order":["root"],"posts":{"root":{"id":"root"}}}"""));
+            });
+            using MattermostClient client = ApiTestHttp.Client(http);
+            IMattermostPostsClient api = client;
+
+            ChannelPostsResponse result = await api.GetThreadPostsAsync("root", cursor, timestamp);
+
+            Assert.That(result.Posts["root"].Id, Is.EqualTo("root"));
+            Assert.That(requests, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void GetThreadPosts_RequiresTheCreationTimeForACursorPost()
+        {
+            using HttpClient http = ApiTestHttp.RejectRequests();
+            using MattermostClient client = ApiTestHttp.Client(http);
+
+            ArgumentException? error = Assert.Throws<ArgumentException>(() => client.GetThreadPostsAsync("root", "reply"));
+
+            Assert.That(error!.ParamName, Is.EqualTo("fromCreateAt"));
+        }
+
+        [TestCase(0L)]
+        [TestCase(-1L)]
+        public void GetThreadPosts_RejectsNonPositiveTimestamps(long timestamp)
+        {
+            using HttpClient http = ApiTestHttp.RejectRequests();
+            using MattermostClient client = ApiTestHttp.Client(http);
+
+            Assert.Throws<ArgumentOutOfRangeException>(() => client.GetThreadPostsAsync("root", fromCreateAt: timestamp));
+        }
+
+        [Test]
+        public async Task GetAllChannelPosts_KeepsUnparentedRepliesAndGroupsThreadsAcrossPages()
+        {
+            string[] pages =
+            [
+                """{"posts":{"later":{"id":"later","root_id":"root","create_at":4},"other":{"id":"other","create_at":3}}}""",
+                """{"posts":{"early":{"id":"early","root_id":"root","create_at":2},"later":{"id":"later","root_id":"root","create_at":4}}}""",
+                """{"posts":{"root":{"id":"root","create_at":1},"orphan":{"id":"orphan","root_id":"absent","create_at":0}}}""",
+                """{"posts":{}}"""
+            ];
+            int page = 0;
+            using HttpClient http = ApiTestHttp.Create((request, _) =>
+            {
+                Assert.That(request.RequestUri!.Query, Does.Contain($"page={page}&"));
+                return Task.FromResult(ApiTestHttp.Json(HttpStatusCode.OK, pages[page++]));
+            });
+            using MattermostClient client = ApiTestHttp.Client(http);
+
+            IEnumerable<Post> posts = await client.GetAllChannelPostsAsync("channel");
+
+            Assert.That(posts.Select(post => post.Id), Is.EqualTo(new[] { "orphan", "root", "early", "later", "other" }));
+            Assert.That(page, Is.EqualTo(pages.Length));
+        }
+
+        [TestCase(0L)]
+        [TestCase(1795000000000L)]
+        public async Task GetPost_PreservesLastReplyTimeInMilliseconds(long timestamp)
+        {
+            string json = JsonSerializer.Serialize(new { id = "post-1", last_reply_at = timestamp });
+            using HttpClient http = ApiTestHttp.Create((_, _) => Task.FromResult(ApiTestHttp.Json(HttpStatusCode.OK, json)));
+            using MattermostClient client = ApiTestHttp.Client(http);
+
+            Post post = await client.GetPostAsync("post-1");
+
+            Assert.That(post.LastReplyAt, Is.EqualTo(timestamp));
+        }
+
         [Test]
         public async Task GetPostsByIds_SendsOneArrayRequest_EnumeratesOnce()
         {

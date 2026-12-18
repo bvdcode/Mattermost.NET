@@ -17,6 +17,27 @@ namespace Mattermost.Tests
         private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(10);
 
         [Test]
+        public async Task ExternalTransport_UsesSendAsyncOverrideForLoginProfileAndLogout()
+        {
+            using RecordingHttpClient http = new RecordingHttpClient(new DelegateHttpMessageHandler((request, _) =>
+            {
+                HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, UserJson);
+                if (request.RequestUri!.AbsolutePath == "/api/v4/users/login")
+                {
+                    response.Headers.Add("Token", "login-token");
+                }
+                return Task.FromResult(response);
+            }));
+            using MattermostClient client = new MattermostClient("https://mattermost.example", http);
+
+            await client.LoginAsync("transport", "test-password");
+            await client.GetMeAsync();
+            await client.LogoutAsync();
+
+            Assert.That(http.Paths, Is.EqualTo(new[] { "/api/v4/users/login", "/api/v4/users/me", "/api/v4/users/logout" }));
+        }
+
+        [Test]
         public async Task ApiToken_IgnoresResponseCookiesAndRetainsBearerAuthentication([Values(false, true)] bool uriConstructor)
         {
             using TcpListener listener = new TcpListener(IPAddress.Loopback, 0);

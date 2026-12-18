@@ -36,6 +36,7 @@ namespace Mattermost
         }
 
         /// <inheritdoc />
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         public Task<CloudCustomer> UpdateCloudCustomerAsync(CloudCustomerInfo customer, CancellationToken cancellationToken = default)
         {
             CheckDisposed();
@@ -49,6 +50,7 @@ namespace Mattermost
         }
 
         /// <inheritdoc />
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         public Task<CloudCustomer> UpdateCloudCustomerAddressAsync(CloudAddress address, CancellationToken cancellationToken = default)
         {
             CheckDisposed();
@@ -68,6 +70,7 @@ namespace Mattermost
         }
 
         /// <inheritdoc />
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         public Task<IReadOnlyList<CloudInvoice>> GetCloudInvoicesAsync(CancellationToken cancellationToken = default)
         {
             return SendRequestAsync<IReadOnlyList<CloudInvoice>>(HttpMethod.Get, Routes.Cloud + "/subscription/invoices",
@@ -75,6 +78,7 @@ namespace Mattermost
         }
 
         /// <inheritdoc />
+        [Obsolete(ObsoleteMessages.RemovedIn12_2)]
         public Task<byte[]> DownloadCloudInvoicePdfAsync(string invoiceId, CancellationToken cancellationToken = default)
         {
             CheckDisposed();

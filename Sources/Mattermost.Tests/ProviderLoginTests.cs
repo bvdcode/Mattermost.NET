@@ -1,12 +1,237 @@
 using Mattermost.Exceptions;
 using Mattermost.Models.Users;
 using System.Net;
+using System.Net.WebSockets;
 using System.Text.Json;
 
 namespace Mattermost.Tests
 {
     internal class ProviderLoginTests
     {
+        [Test]
+        public async Task DelayedLogout_DoesNotClearANewerLogin()
+        {
+            var releaseLogout = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler(async (request, token) =>
+            {
+                string path = request.RequestUri!.AbsolutePath;
+                if (path.EndsWith("/logout", StringComparison.Ordinal))
+                {
+                    Assert.That(request.Headers.Authorization!.Parameter, Is.EqualTo("first-session"));
+                    await releaseLogout.Task.WaitAsync(token);
+                    return ApiTestHttp.Json(HttpStatusCode.OK, "{}");
+                }
+                string id = path.EndsWith("/desktop_token", StringComparison.Ordinal) ? "second" : "first";
+                HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, JsonSerializer.Serialize(new { id }));
+                response.Headers.Add("Token", id + "-session");
+                return response;
+            }));
+            using WebSocketTestServer server = new WebSocketTestServer();
+            using MattermostClient client = new MattermostClient(server.Address, http);
+            await client.LoginAsync("first", "fixture password");
+            Task logout = client.LogoutAsync();
+            await client.LoginWithDesktopTokenAsync("test");
+
+            await AssertReceiverSurvivesLogoutAsync(client, server, releaseLogout, logout, "second");
+        }
+
+        [Test]
+        public async Task DelayedLogout_DoesNotClearANewSessionWithTheSameApiKey()
+        {
+            var releaseLogout = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            int logouts = 0;
+            using HttpClient http = ApiTestHttp.Create(async (request, token) =>
+            {
+                Assert.That(request.RequestUri!.AbsolutePath, Is.EqualTo("/chat/api/v4/users/logout"));
+                if (Interlocked.Increment(ref logouts) == 1)
+                {
+                    await releaseLogout.Task.WaitAsync(token);
+                }
+                return ApiTestHttp.Json(HttpStatusCode.OK, "{}");
+            });
+            using WebSocketTestServer server = new WebSocketTestServer();
+            using MattermostClient client = new MattermostClient(server.Address + "/chat", "test-token", http);
+            Task delayedLogout = client.LogoutAsync();
+            await client.LogoutAsync().WaitAsync(TimeSpan.FromSeconds(5));
+            Assert.Throws<AuthorizationException>(() => _ = client.CurrentUserInfo);
+
+            await AssertReceiverSurvivesLogoutAsync(client, server, releaseLogout, delayedLogout, "user-1");
+        }
+
+        private static async Task AssertReceiverSurvivesLogoutAsync(MattermostClient client, WebSocketTestServer server,
+            TaskCompletionSource releaseLogout, Task logout, string expectedUserId)
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            var connected = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            client.OnConnected += (_, _) => connected.TrySetResult();
+            await client.StartReceivingAsync(timeout.Token);
+            using WebSocket peer = await server.AcceptAsync(timeout.Token);
+            int seq = await WebSocketTestServer.ReadChallengeAsync(peer, timeout.Token);
+            await WebSocketTestServer.SendAsync(peer, new { seq_reply = seq, status = "OK" }, timeout.Token);
+            await connected.Task.WaitAsync(timeout.Token);
+            releaseLogout.SetResult();
+            await logout.WaitAsync(timeout.Token);
+
+            Assert.That(client.IsConnected, Is.True);
+            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo(expectedUserId));
+            await WebSocketTestServer.StopAsync(client, peer, timeout.Token);
+        }
+
+        [TestCase("{")]
+        [TestCase("{}")]
+        [TestCase("null")]
+        public async Task InvalidPasswordLoginResponse_PreservesBothIdentityAndToken(string invalidUser)
+        {
+            int attempts = 0;
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler((request, _) =>
+            {
+                if (request.Method == HttpMethod.Get)
+                {
+                    Assert.That(request.Headers.Authorization!.Parameter, Is.EqualTo("original-session"));
+                    return Task.FromResult(ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"original"}"""));
+                }
+                bool first = ++attempts == 1;
+                HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, first ? """{"id":"original"}""" : invalidUser);
+                response.Headers.Add("Token", first ? "original-session" : "replacement-session");
+                return Task.FromResult(response);
+            }));
+            using MattermostClient client = new MattermostClient("https://mattermost.example", http);
+            User original = await client.LoginAsync("first", "fixture password");
+            original.Id = "changed-by-caller";
+
+            await Assert.ThrowsAsync<JsonException>(() => client.LoginAsync("second", "fixture password"));
+
+            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("original"));
+            Assert.That((await client.GetMeAsync()).Id, Is.EqualTo("original"));
+        }
+
+        [Test]
+        public async Task GetMe_RejectsAProfileFromAnotherSession()
+        {
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler((request, _) =>
+            {
+                if (request.Method == HttpMethod.Get)
+                {
+                    return Task.FromResult(ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"second"}"""));
+                }
+                HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"first"}""");
+                response.Headers.Add("Token", "first-session");
+                return Task.FromResult(response);
+            }));
+            using MattermostClient client = new MattermostClient("https://mattermost.example", http);
+            await client.LoginAsync("first", "fixture password");
+
+            await Assert.ThrowsAsync<AuthorizationException>(() => client.GetMeAsync());
+
+            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("first"));
+        }
+
+        [Test]
+        public async Task ConcurrentProfileReadsKeepNewestServerVersion([Values] bool newerFirst)
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var first = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var second = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+            int reads = 0;
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler((request, token) =>
+            {
+                if (request.Method == HttpMethod.Get)
+                {
+                    return (++reads == 1 ? first.Task : second.Task).WaitAsync(token);
+                }
+                HttpResponseMessage login = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"me","update_at":1}""");
+                login.Headers.Add("Token", "session");
+                return Task.FromResult(login);
+            }));
+            using MattermostClient client = new MattermostClient("https://mattermost.example", http);
+            await client.LoginAsync("me", "fixture password");
+            Task<User> older = client.GetMeAsync();
+            Task<User> newer = client.GetMeAsync();
+            HttpResponseMessage oldProfile = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"me","username":"old","update_at":2}""");
+            HttpResponseMessage newProfile = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"me","username":"new","update_at":3}""");
+            if (newerFirst)
+            {
+                second.SetResult(newProfile);
+                await newer.WaitAsync(timeout.Token);
+                first.SetResult(oldProfile);
+            }
+            else
+            {
+                first.SetResult(oldProfile);
+                await older.WaitAsync(timeout.Token);
+                second.SetResult(newProfile);
+            }
+            Assert.That((await older.WaitAsync(timeout.Token)).Username, Is.EqualTo("old"));
+            User latest = await newer.WaitAsync(timeout.Token);
+            latest.Username = "changed by caller";
+            Assert.That(client.CurrentUserInfo.Username, Is.EqualTo("new"));
+            Assert.That(client.CurrentUserInfo.UpdatedAtUnixTimestamp, Is.EqualTo(3));
+        }
+
+        [Test]
+        public async Task CancelledOrRejectedLoginDoesNotBlockRetry()
+        {
+            using CancellationTokenSource cancellation = new CancellationTokenSource();
+            var pending = new TaskCompletionSource<HttpResponseMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+            int requests = 0;
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler((_, token) =>
+            {
+                if (++requests == 1)
+                {
+                    return pending.Task.WaitAsync(token);
+                }
+                if (requests == 2)
+                {
+                    return Task.FromResult(ApiTestHttp.Json(HttpStatusCode.Unauthorized, "{}"));
+                }
+                HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"success"}""");
+                response.Headers.Add("Token", "new-session");
+                return Task.FromResult(response);
+            }));
+            using MattermostClient client = new MattermostClient("https://mattermost.example", http);
+            Task login = client.LoginWithDesktopTokenAsync("test", cancellationToken: cancellation.Token);
+            await cancellation.CancelAsync();
+            await Assert.CatchAsync<OperationCanceledException>(() => login.WaitAsync(TimeSpan.FromSeconds(5)));
+            await Assert.ThrowsAsync<AuthorizationException>(() => client.LoginAsync("user", "rejected"));
+            User user = await client.LoginAsync("user", "fixture password");
+            Assert.That(user.Id, Is.EqualTo("success"));
+        }
+
+        [Test]
+        public async Task DelayedProfileResponse_DoesNotOverwriteANewerLogin()
+        {
+            var requested = new TaskCompletionSource<string?>(TaskCreationOptions.RunContinuationsAsynchronously);
+            var responseReady = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            int attempts = 0;
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler(async (request, token) =>
+            {
+                if (request.Method == HttpMethod.Get)
+                {
+                    if (requested.TrySetResult(request.Headers.Authorization?.Parameter))
+                    {
+                        await responseReady.Task.WaitAsync(token);
+                        return ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"original"}""");
+                    }
+                    Assert.That(request.Headers.Authorization!.Parameter, Is.EqualTo("replacement-session"));
+                    return ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"replacement"}""");
+                }
+                string id = ++attempts == 1 ? "original" : "replacement";
+                HttpResponseMessage response = ApiTestHttp.Json(HttpStatusCode.OK, JsonSerializer.Serialize(new { id }));
+                response.Headers.Add("Token", id + "-session");
+                return response;
+            }));
+            using MattermostClient client = new MattermostClient("https://mattermost.example", http);
+            await client.LoginAsync("original", "fixture password");
+            Task<User> profile = client.GetMeAsync();
+            Assert.That(await requested.Task.WaitAsync(TimeSpan.FromSeconds(5)), Is.EqualTo("original-session"));
+            await client.LoginWithDesktopTokenAsync("replacement");
+            Assert.That((await client.GetMeAsync()).Id, Is.EqualTo("replacement"));
+            responseReady.SetResult();
+
+            Assert.That((await profile).Id, Is.EqualTo("original"));
+            Assert.That(client.CurrentUserInfo.Id, Is.EqualTo("replacement"));
+        }
+
         [TestCase(false, "/api/v4/users/login/desktop_token", "token")]
         [TestCase(true, "/oauth/intune", "access_token")]
         public async Task StoresOnlyTheNewServerIssuedSessionAsync(bool intune, string path, string tokenField)

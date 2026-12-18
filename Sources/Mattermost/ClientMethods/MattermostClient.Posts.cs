@@ -6,6 +6,7 @@ using Mattermost.Models.Posts;
 using Mattermost.Models.Responses;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -165,7 +166,8 @@ namespace Mattermost
                 message = newText,
                 props = rawProps
             };
-            return SendRequestAsync<Post>(HttpMethod.Put, Routes.Posts + "/" + postId + "/patch", body);
+            string url = Routes.Posts + "/" + EscapeReadIdentifier(postId, nameof(postId)) + "/patch";
+            return SendRequestAsync<Post>(HttpMethod.Put, url, body);
         }
 
         /// <summary>
@@ -185,7 +187,8 @@ namespace Mattermost
                 message = newText,
                 props
             };
-            return SendRequestAsync<Post>(HttpMethod.Put, Routes.Posts + "/" + postId + "/patch", body);
+            string url = Routes.Posts + "/" + EscapeReadIdentifier(postId, nameof(postId)) + "/patch";
+            return SendRequestAsync<Post>(HttpMethod.Put, url, body);
         }
 
         /// <inheritdoc />
@@ -232,7 +235,7 @@ namespace Mattermost
         public Task DeletePostAsync(string postId)
         {
             CheckDisposed();
-            return SendRequestAsync(HttpMethod.Delete, Routes.Posts + "/" + postId);
+            return SendRequestAsync(HttpMethod.Delete, Routes.Posts + "/" + EscapeReadIdentifier(postId, nameof(postId)));
         }
 
         /// <summary>
@@ -252,23 +255,30 @@ namespace Mattermost
         {
             CheckDisposed();
             string query = QueryHelpers.BuildChannelPostsQuery(page, perPage, beforePostId, afterPostId, includeDeleted, since);
-            string url = $"{Routes.Channels}/{channelId}/posts?{query}";
+            string url = Routes.Channels + "/" + EscapeReadIdentifier(channelId, nameof(channelId)) + "/posts?" + query;
             return SendRequestAsync<ChannelPostsResponse>(HttpMethod.Get, url);
         }
 
-        /// <summary>
-        /// Get posts related to specified post identifier in thread format.
-        /// </summary>
-        /// <param name="postId"> Post identifier to get thread posts. </param>
-        /// <param name="fromPostId"> Post identifier to start from. </param>
-        /// <returns> Collection of posts in thread format. </returns>
-        public Task<ChannelPostsResponse> GetThreadPostsAsync(string postId, string? fromPostId = null)
+        /// <inheritdoc />
+        public Task<ChannelPostsResponse> GetThreadPostsAsync(string postId, string? fromPostId = null, long? fromCreateAt = null)
         {
             CheckDisposed();
-            string url = $"{Routes.Posts}/{postId}/thread";
-            if (!string.IsNullOrEmpty(fromPostId))
+            string url = Routes.Posts + "/" + EscapeReadIdentifier(postId, nameof(postId)) + "/thread";
+            if (fromCreateAt <= 0)
             {
-                url += $"?fromPost={fromPostId}";
+                throw new ArgumentOutOfRangeException(nameof(fromCreateAt));
+            }
+            if (fromCreateAt.HasValue)
+            {
+                url += "?fromCreateAt=" + fromCreateAt.Value.ToString(CultureInfo.InvariantCulture);
+            }
+            if (!string.IsNullOrWhiteSpace(fromPostId))
+            {
+                if (!fromCreateAt.HasValue)
+                {
+                    throw new ArgumentException("When using fromPostId, pass the cursor post's CreatedAt as fromCreateAt.", nameof(fromCreateAt));
+                }
+                url += "&fromPost=" + Uri.EscapeDataString(fromPostId!.Trim());
             }
             return SendRequestAsync<ChannelPostsResponse>(HttpMethod.Get, url);
         }
@@ -281,7 +291,7 @@ namespace Mattermost
         public Task<Post> GetPostAsync(string postId)
         {
             CheckDisposed();
-            return SendRequestAsync<Post>(HttpMethod.Get, Routes.Posts + "/" + postId);
+            return SendRequestAsync<Post>(HttpMethod.Get, Routes.Posts + "/" + EscapeReadIdentifier(postId, nameof(postId)));
         }
 
         /// <inheritdoc />
