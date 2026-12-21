@@ -71,19 +71,19 @@ namespace Mattermost
                         RequestMethod = HttpMethod.Put.Method, RequestUri = BuildRequestUri(route).ToString()
                     };
                 }
-                results.Add(DeserializeChannelMembershipBatch(line, root));
+                results.Add(DeserializeChannelMembershipBatch(root));
             }
             return results;
         }
 
-        private static ChannelMembersUpdateResult DeserializeChannelMembershipBatch(string line, JsonElement root)
+        private static ChannelMembersUpdateResult DeserializeChannelMembershipBatch(JsonElement root)
         {
             if (!root.TryGetProperty("added", out JsonElement added) || added.ValueKind != JsonValueKind.Array
                 || !root.TryGetProperty("removed", out JsonElement removed) || removed.ValueKind != JsonValueKind.Array)
             {
                 throw new JsonException("A membership batch must contain added and removed arrays.");
             }
-            ChannelMembersUpdateResult result = JsonSerializer.Deserialize<ChannelMembersUpdateResult>(line)!;
+            ChannelMembersUpdateResult result = root.Deserialize<ChannelMembersUpdateResult>()!;
             if (result.Promoted is null || result.Demoted is null || result.Errors is null)
             {
                 throw new JsonException("Membership result collections cannot be null.");
