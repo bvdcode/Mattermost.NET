@@ -5,7 +5,6 @@ using Mattermost.Models.Users;
 using System;
 using System.Net.Http;
 using System.Threading;
-using System.Threading.Tasks;
 
 namespace Mattermost
 {
@@ -87,8 +86,6 @@ namespace Mattermost
         private bool _disposed;
         private volatile bool _isConnected;
         private readonly object _sessionSync = new object();
-        private Task? _receiverTask;
-        private Task? _receiverStop;
         private ClientSession? _session;
         private readonly Uri _serverUri;
         private readonly string? _apiKey;
@@ -96,7 +93,6 @@ namespace Mattermost
         private readonly bool _ownsHttpClient;
         private readonly Uri _websocketUri;
         private const int DefaultHttpClientTimeoutSeconds = 60;
-        private CancellationTokenSource? _receivingTokenSource;
 
         /// <summary>
         /// Create <see cref="MattermostClient"/> with default server address.
@@ -216,7 +212,6 @@ namespace Mattermost
         /// </summary>
         public void Dispose()
         {
-            CancellationTokenSource? source;
             lock (_sessionSync)
             {
                 if (_disposed)
@@ -224,18 +219,14 @@ namespace Mattermost
                     return;
                 }
                 _disposed = true;
-                source = _receivingTokenSource;
-                _receivingTokenSource = null;
-                _receiverTask = null;
             }
 
             try
             {
-                source?.Cancel();
+                BeginReceiverStop(disposing: true);
             }
             finally
             {
-                source?.Dispose();
                 if (_ownsHttpClient)
                 {
                     _http.Dispose();

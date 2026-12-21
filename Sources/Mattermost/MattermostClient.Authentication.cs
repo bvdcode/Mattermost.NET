@@ -163,7 +163,7 @@ namespace Mattermost
             {
                 CheckDisposed();
                 CheckLoginNotInProgress();
-                if (_receiverStop is object || (_receivingTokenSource is object && _receiverTask?.IsCompleted != true))
+                if (IsReceiverBusy)
                 {
                     throw new InvalidOperationException("Call StopReceivingAsync before starting a new session.");
                 }
