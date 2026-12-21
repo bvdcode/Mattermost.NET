@@ -21,7 +21,7 @@ namespace Mattermost.Extensions
         /// <remarks>Replies follow their root in chronological order. Replies without a visible root are retained.</remarks>
         public static async Task<IEnumerable<Post>> GetAllChannelPostsAsync(this IMattermostClient client, string channelId)
         {
-            var allPosts = new Dictionary<string, Post>(StringComparer.Ordinal);
+            Dictionary<string, Post> allPosts = new Dictionary<string, Post>(StringComparer.Ordinal);
             int page = 0;
             while (true)
             {
@@ -42,17 +42,22 @@ namespace Mattermost.Extensions
                     throw new Exception("Too many pages - possible infinite loop detected.");
                 }
             }
+            return GroupChannelPosts(allPosts);
+        }
 
-            var replies = allPosts.Values.Where(post => !post.IsRoot).ToLookup(post => post.RootId);
-            var result = new List<Post>(allPosts.Count);
-            foreach (Post post in allPosts.Values.OrderBy(item => item.CreatedAt))
+        private static List<Post> GroupChannelPosts(IReadOnlyDictionary<string, Post> postsById)
+        {
+            Post[] ordered = postsById.Values.OrderBy(post => post.CreatedAt).ToArray();
+            var replies = ordered.Where(post => !post.IsRoot).ToLookup(post => post.RootId);
+            List<Post> result = new List<Post>(ordered.Length);
+            foreach (Post post in ordered)
             {
                 if (post.IsRoot)
                 {
                     result.Add(post);
-                    result.AddRange(replies[post.Id].OrderBy(reply => reply.CreatedAt));
+                    result.AddRange(replies[post.Id]);
                 }
-                else if (!allPosts.TryGetValue(post.RootId!, out Post root) || !root.IsRoot)
+                else if (!postsById.TryGetValue(post.RootId!, out Post root) || !root.IsRoot)
                 {
                     result.Add(post);
                 }

@@ -31,12 +31,12 @@ namespace Mattermost
             CheckDisposed();
             string url = Routes.Files + "/" + EscapeReadIdentifier(fileId, nameof(fileId));
             HttpResponseMessage response = await SendHttpRequestAsync(HttpMethod.Get, url,
-                completionOption: HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
+                streamResponse: true).ConfigureAwait(false);
             try
             {
                 response.EnsureSuccessStatusCode();
                 Stream stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-                return new ResponseContentStream(stream, response);
+                return new ResponseContentStream(stream, response, _http.Timeout);
             }
             catch
             {

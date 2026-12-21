@@ -121,6 +121,7 @@ namespace Mattermost
         /// <summary>Stream a file without first buffering the entire download.</summary>
         /// <param name="fileId">File identifier.</param>
         /// <returns>A readable stream that may not support seeking. Dispose it to release the HTTP response.</returns>
+        /// <remarks>The HTTP client timeout limits each read that waits for file data.</remarks>
         Task<Stream> GetFileStreamAsync(string fileId);
 
         /// <summary>

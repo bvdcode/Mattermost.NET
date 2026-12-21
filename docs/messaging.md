@@ -131,7 +131,7 @@ Bulk lookup accepts 1–1000 post IDs. Results may omit missing or inaccessible 
 
 `GetPostFilesAsync` returns file metadata, not file contents. Its optional `includeDeleted: true` flag requires system administrator permissions.
 
-Use `GetFileAsync(file.Id)` for a byte array or `GetFileStreamAsync(file.Id)` to start reading before the download finishes. Dispose the stream after reading. Network streams may not support `Length`, `Position` or `Seek`.
+Use `GetFileAsync(file.Id)` for a byte array or `GetFileStreamAsync(file.Id)` to start reading before the download finishes. Each read waits for data for up to the configured `HttpClient.Timeout`. A stalled read throws `TimeoutException`. Dispose the stream after reading. Network streams may not support `Length`, `Position` or `Seek`.
 
 ## Post history, location and reminders
 

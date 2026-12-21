@@ -2,7 +2,6 @@ using Mattermost.Models.PropertySystem;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -88,7 +87,7 @@ namespace Mattermost
                 if (option.Parents is object) { item.Add("parents", option.Parents); }
                 body.Add(item);
             }
-            return SendRequestAsync<IList<PropertyFieldOption>>(method, route, JsonSerializer.SerializeToElement(body), cancellationToken);
+            return SendRequestAsync<IList<PropertyFieldOption>>(method, route, body, cancellationToken);
         }
 
         private static void ValidatePropertyOptionCount(int count, string parameterName)

@@ -50,10 +50,10 @@ namespace Mattermost
                 throw new ArgumentException("A view title and type are required.", nameof(view));
             }
             cancellationToken.ThrowIfCancellationRequested();
-            JsonElement body = JsonSerializer.SerializeToElement(new
+            var body = new
             {
                 title = view.Title, type = view.Type, description = view.Description, sort_order = view.SortOrder, props = view.Props
-            });
+            };
             return SendRequestAsync<ChannelView>(HttpMethod.Post, route, body, cancellationToken);
         }
 

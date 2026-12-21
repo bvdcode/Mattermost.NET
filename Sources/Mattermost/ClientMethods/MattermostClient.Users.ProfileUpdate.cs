@@ -2,7 +2,6 @@ using Mattermost.Constants;
 using Mattermost.Models.Users;
 using System;
 using System.Net.Http;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -25,7 +24,7 @@ namespace Mattermost
                 throw new ArgumentException("A supplied confirmation password cannot be empty.", nameof(profile));
             }
             cancellationToken.ThrowIfCancellationRequested();
-            JsonElement body = JsonSerializer.SerializeToElement(new
+            var body = new
             {
                 id = userId.Trim(), username, email, locale,
                 nickname = profile.Nickname?.Trim() ?? string.Empty,
@@ -37,7 +36,7 @@ namespace Mattermost
                 props = profile.Props,
                 notify_props = profile.NotifyProps,
                 allow_marketing = profile.AllowMarketing
-            });
+            };
             return SendRequestAsync<User>(HttpMethod.Put, Routes.Users + "/" + identifier, body, cancellationToken);
         }
 

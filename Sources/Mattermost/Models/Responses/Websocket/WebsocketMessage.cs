@@ -8,6 +8,8 @@ namespace Mattermost.Models.Responses.Websocket
 {
     internal class WebsocketMessage
     {
+        private const string EmptyData = "{}";
+
         public WebSocketMessageType MessageType { get; set; }
         public WebSocketCloseStatus? CloseStatus { get; private set; }
         public string? CloseStatusDescription { get; private set; }
@@ -28,32 +30,17 @@ namespace Mattermost.Models.Responses.Websocket
         public int Seq { get; set; }
 
         [JsonPropertyName("data")]
-        public object? Data { get; set; }
+        public JsonElement? Data { get; set; }
 
         public MattermostEvent Event => GetEvent();
 
         public MattermostStatus Status => GetStatus();
 
-        public string Json
-        {
-            get
-            {
-                if (Data == null)
-                {
-                    return "{}";
-                }
-                string json = JsonSerializer.Serialize(Data);
-                if (string.IsNullOrWhiteSpace(json))
-                {
-                    return "{}";
-                }
-                return json;
-            }
-        }
+        public string Json => Data is JsonElement data ? JsonSerializer.Serialize(data) : EmptyData;
 
         internal TObj GetData<TObj>()
         {
-            return JsonSerializer.Deserialize<TObj>(Json) ?? default!;
+            return (Data is JsonElement data ? data.Deserialize<TObj>() : JsonSerializer.Deserialize<TObj>(EmptyData)) ?? default!;
         }
 
         private MattermostEvent GetEvent()

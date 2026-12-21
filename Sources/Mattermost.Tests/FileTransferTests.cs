@@ -2,6 +2,7 @@ using Mattermost.Exceptions;
 using Mattermost.Models;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Net.Sockets;
 using System.Text.Json;
 
 namespace Mattermost.Tests
@@ -26,6 +27,44 @@ namespace Mattermost.Tests
             Assert.That(await stream.ReadAsync(buffer), Is.EqualTo(1));
             Assert.That(buffer[0], Is.EqualTo(42));
             Assert.That(body.Position, Is.EqualTo(1));
+        }
+
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        public async Task GetFileStream_StopsWaitingForData(bool synchronous, bool cancelRead)
+        {
+            using CancellationTokenSource testTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(10));
+            using CancellationTokenSource cancellation = new CancellationTokenSource();
+            using TcpListener listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            using TcpClient download = new TcpClient();
+            await download.ConnectAsync((IPEndPoint)listener.LocalEndpoint, testTimeout.Token);
+            using TcpClient peer = await listener.AcceptTcpClientAsync(testTimeout.Token);
+            using HttpClient http = ApiTestHttp.Create((_, _) => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StreamContent(download.GetStream())
+            }));
+            http.Timeout = TimeSpan.FromMilliseconds(500);
+            using MattermostClient client = ApiTestHttp.Client(http);
+            using Stream stream = await client.GetFileStreamAsync("file-1");
+            await peer.GetStream().WriteAsync(new byte[] { 42 }, testTimeout.Token);
+            byte[] buffer = new byte[1];
+            Assert.That(await stream.ReadAsync(buffer.AsMemory(), testTimeout.Token), Is.EqualTo(1));
+
+            Task<int> read = synchronous
+                ? Task.Run(() => stream.Read(buffer, 0, buffer.Length), testTimeout.Token)
+                : stream.ReadAsync(buffer.AsMemory(), cancellation.Token).AsTask();
+            if (cancelRead)
+            {
+                cancellation.Cancel();
+                await Assert.CatchAsync<OperationCanceledException>(() => read.WaitAsync(testTimeout.Token));
+                Assert.That(read.IsCanceled, Is.True);
+            }
+            else
+            {
+                await Assert.ThrowsAsync<TimeoutException>(() => read.WaitAsync(testTimeout.Token));
+            }
         }
 
         [TestCase("headers", "HEAD", "/files/id%2F1%3F%23")]
