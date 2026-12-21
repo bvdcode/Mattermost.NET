@@ -4,12 +4,27 @@ on:
   push:
     branches:
       - main
+      - develop
     paths:
       - Sources/**
       - .github/workflows/publish-release.yml
-      
+  pull_request:
+    branches:
+      - main
+      - develop
+
 jobs:
+  checks:
+    permissions:
+      contents: read
+    uses: bvdcode/github-workflows/.github/workflows/dotnet-checks.yml@v1
+    with:
+      project: Sources/Mattermost.sln
+      dotnet-version: 10.0.x
+
   build:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: checks
     runs-on: ubuntu-latest    
     outputs: 
       Version: ${{ steps.gitversion.outputs.SemVer }}
