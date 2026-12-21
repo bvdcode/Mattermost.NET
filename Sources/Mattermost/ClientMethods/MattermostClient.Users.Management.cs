@@ -3,7 +3,6 @@ using Mattermost.Models.Users;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -50,8 +49,7 @@ namespace Mattermost
                 body.Add("password", password);
             }
             cancellationToken.ThrowIfCancellationRequested();
-            JsonElement snapshot = JsonSerializer.SerializeToElement(body);
-            return SendRequestAsync<User>(HttpMethod.Put, route, snapshot, cancellationToken);
+            return SendRequestAsync<User>(HttpMethod.Put, route, body, cancellationToken);
         }
 
         /// <inheritdoc />

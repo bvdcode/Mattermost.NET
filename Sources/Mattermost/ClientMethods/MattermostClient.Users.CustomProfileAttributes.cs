@@ -27,7 +27,7 @@ namespace Mattermost
             CheckDisposed();
             cancellationToken.ThrowIfCancellationRequested();
             Dictionary<string, object> body = BuildPropertyFieldPayload(field);
-            return SendRequestAsync<PropertyField>(HttpMethod.Post, CustomProfileFieldsRoute, JsonSerializer.SerializeToElement(body), cancellationToken);
+            return SendRequestAsync<PropertyField>(HttpMethod.Post, CustomProfileFieldsRoute, body, cancellationToken);
         }
 
         /// <inheritdoc />

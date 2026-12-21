@@ -101,10 +101,11 @@ namespace Mattermost
             bool requiresAuthorization = true,
             string? authorizationTokenOverride = null,
             CancellationToken cancellationToken = default,
-            HttpCompletionOption completionOption = HttpCompletionOption.ResponseContentRead)
+            bool streamResponse = false)
         {
             CheckDisposed();
 
+            string? jsonPayload = content is null && payload is object ? JsonSerializer.Serialize(payload) : null;
             string? accessToken = authorizationTokenOverride;
             if (requiresAuthorization && string.IsNullOrWhiteSpace(accessToken))
             {
@@ -113,36 +114,23 @@ namespace Mattermost
             }
 
             using HttpRequestMessage request = new HttpRequestMessage(method, BuildRequestUri(route));
-            bool hasExternalContent = content != null;
-            if (hasExternalContent)
-            {
-                request.Content = content;
-            }
-            else if (payload != null)
-            {
-                string jsonPayload = JsonSerializer.Serialize(payload);
-                request.Content = new StringContent(jsonPayload, Encoding.UTF8, "application/json");
-            }
-
             if (!string.IsNullOrWhiteSpace(accessToken))
             {
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
             }
 
+            request.Content = jsonPayload is null ? content : new StringContent(jsonPayload, Encoding.UTF8, "application/json");
             try
             {
-                Task<HttpResponseMessage> send = completionOption switch
-                {
-                    HttpCompletionOption.ResponseContentRead => _http.SendAsync(request, cancellationToken),
-                    HttpCompletionOption.ResponseHeadersRead => _http.SendAsync(request, completionOption, cancellationToken),
-                    _ => throw new ArgumentOutOfRangeException(nameof(completionOption))
-                };
+                Task<HttpResponseMessage> send = streamResponse
+                    ? _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                    : _http.SendAsync(request, cancellationToken);
                 return await send.ConfigureAwait(false);
             }
             finally
             {
                 // External content ownership belongs to the caller.
-                if (hasExternalContent)
+                if (content is object)
                 {
                     request.Content = null;
                 }

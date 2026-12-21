@@ -3,7 +3,6 @@ using Mattermost.Models.Posts;
 using System;
 using System.Collections.Generic;
 using System.Net.Http;
-using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -17,7 +16,7 @@ namespace Mattermost
             CheckDisposed();
             cancellationToken.ThrowIfCancellationRequested();
             Dictionary<string, object?> body = BuildScheduledPostPayload(post);
-            return SendRequestAsync<ScheduledPost>(HttpMethod.Post, Routes.Posts + "/schedule", JsonSerializer.SerializeToElement(body), cancellationToken);
+            return SendRequestAsync<ScheduledPost>(HttpMethod.Post, Routes.Posts + "/schedule", body, cancellationToken);
         }
 
         /// <inheritdoc />
@@ -49,8 +48,7 @@ namespace Mattermost
             body.Add("id", post.Id.Trim());
             body.Add("user_id", post.UserId.Trim());
             body.Add("create_at", post.CreatedAt);
-            return SendRequestAsync<ScheduledPost>(HttpMethod.Put, Routes.Posts + "/schedule/" + id,
-                JsonSerializer.SerializeToElement(body), cancellationToken);
+            return SendRequestAsync<ScheduledPost>(HttpMethod.Put, Routes.Posts + "/schedule/" + id, body, cancellationToken);
         }
 
         /// <inheritdoc />

@@ -61,7 +61,7 @@ namespace Mattermost
             {
                 body.Add(new { field_id = item.Key, value = item.Value });
             }
-            return SendRequestAsync<IList<PropertyValue>>(new HttpMethod("PATCH"), route, JsonSerializer.SerializeToElement(body), cancellationToken,
+            return SendRequestAsync<IList<PropertyValue>>(new HttpMethod("PATCH"), route, body, cancellationToken,
                 nullResultFactory: () => new List<PropertyValue>());
         }
 

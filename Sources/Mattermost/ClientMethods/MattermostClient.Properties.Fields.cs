@@ -55,7 +55,7 @@ namespace Mattermost
             Dictionary<string, object> body = BuildPropertyFieldPayload(field);
             AddPropertyFilter(body, "target_type", field.TargetType);
             AddPropertyFilter(body, "target_id", field.TargetId);
-            return SendRequestAsync<PropertyField>(HttpMethod.Post, route, JsonSerializer.SerializeToElement(body), cancellationToken);
+            return SendRequestAsync<PropertyField>(HttpMethod.Post, route, body, cancellationToken);
         }
 
         /// <inheritdoc />

@@ -67,6 +67,38 @@ namespace Mattermost.Tests
         }
 
         [Test]
+        public async Task WriteCapturesMutableOptionsBeforeAuthentication()
+        {
+            using CancellationTokenSource timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            var lookupStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            var releaseLookup = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            using HttpClient http = new HttpClient(new DelegateHttpMessageHandler(async (request, token) =>
+            {
+                if (request.RequestUri!.AbsolutePath.EndsWith("/users/me", StringComparison.Ordinal))
+                {
+                    lookupStarted.SetResult();
+                    await releaseLookup.Task.WaitAsync(token);
+                    return ApiTestHttp.Json(HttpStatusCode.OK, """{"id":"user-1"}""");
+                }
+
+                using JsonDocument json = JsonDocument.Parse(await request.Content!.ReadAsStringAsync(token));
+                JsonElement option = json.RootElement[0];
+                Assert.That(option.GetProperty("parents")[0].GetString(), Is.EqualTo("Colors"));
+                Assert.That(option.GetProperty("attrs").GetProperty("code").GetInt32(), Is.EqualTo(4));
+                return ApiTestHttp.Json(HttpStatusCode.Created, "[" + Option + "]");
+            }));
+            using MattermostClient client = ApiTestHttp.Client(http);
+            PropertyFieldOption input = JsonSerializer.Deserialize<PropertyFieldOption>(Option)!;
+
+            Task<IList<PropertyFieldOption>> creation = client.CreatePropertyFieldOptionsAsync("group/1", "type/2", "field/3", [input], timeout.Token);
+            await lookupStarted.Task.WaitAsync(timeout.Token);
+            input.Parents![0] = "Changed";
+            input.Attributes!["code"] = JsonSerializer.SerializeToElement(8);
+            releaseLookup.SetResult();
+            await creation.WaitAsync(timeout.Token);
+        }
+
+        [Test]
         public async Task PatchDistinguishesOmittedValuesFromExplicitClears()
         {
             using HttpClient http = ApiTestHttp.Create(async (request, token) =>
