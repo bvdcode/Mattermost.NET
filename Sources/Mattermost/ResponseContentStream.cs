@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Threading;
@@ -10,15 +11,17 @@ namespace Mattermost
     {
         private readonly Stream _innerStream;
         private readonly HttpResponseMessage _response;
+        private readonly TimeSpan _readTimeout;
         private long _bytesRead;
         private bool _disposed;
 
         internal long? RemainingLength => _response.Content.Headers.ContentLength - _bytesRead;
 
-        public ResponseContentStream(Stream innerStream, HttpResponseMessage response)
+        public ResponseContentStream(Stream innerStream, HttpResponseMessage response, TimeSpan readTimeout)
         {
             _innerStream = innerStream ?? throw new ArgumentNullException(nameof(innerStream));
             _response = response ?? throw new ArgumentNullException(nameof(response));
+            _readTimeout = readTimeout;
         }
 
         public override bool CanRead => !_disposed && _innerStream.CanRead;
@@ -47,6 +50,11 @@ namespace Mattermost
 
         public override int Read(byte[] buffer, int offset, int count)
         {
+            if (_readTimeout != Timeout.InfiniteTimeSpan)
+            {
+                return ReadAsync(buffer, offset, count, CancellationToken.None).GetAwaiter().GetResult();
+            }
+
             int read = _innerStream.Read(buffer, offset, count);
             _bytesRead += read;
             return read;
@@ -54,19 +62,24 @@ namespace Mattermost
 
         public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
         {
-            int read = await _innerStream.ReadAsync(buffer, offset, count, cancellationToken).ConfigureAwait(false);
-            _bytesRead += read;
-            return read;
-        }
+            using CancellationTokenSource? deadline = _readTimeout == Timeout.InfiniteTimeSpan
+                ? null
+                : CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, CancellationToken.None);
+            deadline?.CancelAfter(_readTimeout);
 
-#if NETSTANDARD2_1
-        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
-        {
-            int read = await _innerStream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false);
-            _bytesRead += read;
-            return read;
+            try
+            {
+                int read = await _innerStream.ReadAsync(buffer, offset, count, deadline?.Token ?? cancellationToken).ConfigureAwait(false);
+                _bytesRead += read;
+                return read;
+            }
+            catch (OperationCanceledException ex) when (deadline?.IsCancellationRequested == true && !cancellationToken.IsCancellationRequested)
+            {
+                TimeoutException timeout = new TimeoutException("The Mattermost file read timed out.", ex);
+                Trace.TraceWarning(timeout.Message);
+                throw timeout;
+            }
         }
-#endif
 
         public override void Write(byte[] buffer, int offset, int count)
         {

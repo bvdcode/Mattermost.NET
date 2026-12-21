@@ -36,7 +36,7 @@ namespace Mattermost
             {
                 response.EnsureSuccessStatusCode();
                 Stream stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
-                return new ResponseContentStream(stream, response);
+                return new ResponseContentStream(stream, response, _http.Timeout);
             }
             catch
             {
